@@ -41,6 +41,10 @@ updates:
       # typescript-eslint ships a release that supports the new major.
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
+      # Why: the types follow the Node.js version of the project, 22 in the
+      # `engines` of package.json. Change their major by hand along with it.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: 'github-actions'
     directory: '/'
