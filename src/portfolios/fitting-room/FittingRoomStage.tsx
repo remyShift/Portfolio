@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, type ReactNode, useCallback, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import type { Translated } from '@/language/inEveryLanguage';
 import { useWords } from '@/language/useLanguage';
@@ -44,11 +44,7 @@ export default function FittingRoomStage({ words }: { words: Translated<StageWor
   const [wordsOnScreen] = useState(createWordsOnScreen);
   const [music] = useState(() => createMusic(roomMusicSwitch));
   useMusic(music, playLookbook);
-  const [isUnavailable, setIsUnavailable] = useState(false);
-  const giveUp = useCallback((reason: unknown) => {
-    console.error(reason);
-    setIsUnavailable(true);
-  }, []);
+  const { isUnavailable, giveUp } = useAvailability();
 
   const told = (
     <>
@@ -77,6 +73,22 @@ export default function FittingRoomStage({ words }: { words: Translated<StageWor
     </main>
   );
 }
+
+/** Whether the browser can draw the avatar and lay the words over it. */
+function useAvailability() {
+  const canLayWordsOver = useSyncExternalStore(neverChanges, knowsWhetherItRunsScripts, () => true);
+  const [hasFailed, setHasFailed] = useState(false);
+  const giveUp = useCallback((reason: unknown) => {
+    console.error(reason);
+    setHasFailed(true);
+  }, []);
+  return { isUnavailable: hasFailed || !canLayWordsOver, giveUp };
+}
+
+const neverChanges = () => () => {};
+
+/** What the `stage` variant of the style sheet asks. Before Safari 17, the answer is no, and no word would go over the scene. */
+const knowsWhetherItRunsScripts = () => window.matchMedia('(scripting: enabled)').matches;
 
 interface StageProps {
   tour: Tour;

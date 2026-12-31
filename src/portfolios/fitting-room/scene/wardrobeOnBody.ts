@@ -76,7 +76,12 @@ function createPatterns() {
 
 /** One shape for all that moves together in the same stuff: the fewer there are, the faster a phone draws them. */
 function sew(pieces: Piece[]): Part[] {
-  const seams = Map.groupBy(pieces, ({ joint, stuff }) => `${joint} ${stuff}`);
+  // Why not Map.groupBy: Safari has it since 17.4 only.
+  const seams = new Map<string, Piece[]>();
+  for (const piece of pieces) {
+    const seam = `${piece.joint} ${piece.stuff}`;
+    seams.set(seam, [...(seams.get(seam) ?? []), piece]);
+  }
   return [...seams.values()].flatMap((together) => {
     const [first] = together;
     const shapes = together.map(({ shape }) => shape);

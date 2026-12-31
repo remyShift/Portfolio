@@ -1,5 +1,5 @@
 import { type Material, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Scan, scanAt } from '../scanner';
 import { type Stop, STOPS } from '../stops';
 import { outfitAt } from '../wardrobe';
@@ -31,6 +31,16 @@ const colourOf = (material: unknown) =>
 const at = (stop: Stop) => scanAt(STOPS.indexOf(stop));
 
 describe('the clothes of the avatar', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('are sewn in a browser that cannot group a list by itself yet', () => {
+    vi.spyOn(Map, 'groupBy').mockImplementation(() => {
+      throw new TypeError('Map.groupBy is not a function');
+    });
+
+    expect(dress(at('name')).over).toContain(outfitAt('name').top.color);
+  });
+
   it.each(STOPS)('are those of the stop, from head to toe: %s', (stop) => {
     const { over, under } = dress(at(stop));
 

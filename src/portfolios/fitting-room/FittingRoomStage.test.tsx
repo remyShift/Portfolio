@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import LanguageProvider from '@/language/LanguageProvider';
 import FittingRoomStage from './FittingRoomStage';
 import { roomWordsIn } from './roomWords';
@@ -28,6 +28,20 @@ describe('the page of the fitting room', () => {
       <FittingRoomStage words={WORDS} />
     </LanguageProvider>
   );
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is a page to read in a browser too old to lay its words over the scene', () => {
+    // Before Safari 17, this question about the browser has no meaning, and the answer to it is no.
+    vi.stubGlobal('matchMedia', (query: string) =>
+      Object.assign(new EventTarget(), { matches: !query.includes('scripting') }),
+    );
+
+    const { container } = render(page);
+
+    expect(container.querySelector('[data-stage]')).toBeNull();
+    expect(screen.getByRole('status')).toBeVisible();
+  });
 
   it('leads back to the wheel in the language of the visitor, before anything else', () => {
     render(page);
