@@ -1,5 +1,6 @@
 import type { Experience } from '@/content/experiences';
 import { type ProjectId, PROJECTS } from '@/content/facts';
+import { projectMadeAt } from '@/content/projectPeriods';
 
 /** A picture of the strip, at a month like 2026-05. */
 export type Frame = { month: string } & (
@@ -29,13 +30,11 @@ function monthOf(day: string): string {
   return day.slice(0, MONTH_LENGTH);
 }
 
-/** What was made at the end of a school, which has no step of its own. */
-const MADE_AT_SCHOOL: Partial<Record<string, ProjectId>> = { 'le-wagon': 'drumn-learn', ada: 'enigma' };
-
 function framesOf({ id, from, until }: Experience): Frame[] {
   if (isProject(id)) return [{ kind: 'project', id, month: from }];
   const step: Frame = { kind: 'step', id, month: from };
-  const project = MADE_AT_SCHOOL[id];
+  // What was made at the end of a school has no step of its own.
+  const project = projectMadeAt(id);
   return project ? [{ kind: 'project', id: project, month: until || from }, step] : [step];
 }
 
