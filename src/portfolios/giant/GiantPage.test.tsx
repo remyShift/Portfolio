@@ -49,6 +49,13 @@ describe('the page of the giant', () => {
     for (const words of said) expect(container).toHaveTextContent(words.replaceAll('\u00a0', ' '));
   });
 
+  it('dates each project on its own tag', () => {
+    render(page);
+
+    const tags = regionOf(jacket.title).getAllByRole('article');
+    tags.forEach((tag, place) => expect(within(tag).getByText(jacket.tags[place]!.months)).toBeVisible());
+  });
+
   it('leads to the work, to the talk and to the address of Rémy, each by its own name', () => {
     render(page);
     const linksIn = (name: string) =>
