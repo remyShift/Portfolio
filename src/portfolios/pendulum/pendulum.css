@@ -1,0 +1,10 @@
+@import 'tailwindcss' source(none);
+
+@source '.';
+@source '../../app/(pendulum)';
+@source '../../app/provisional';
+
+@theme {
+  --color-ground: #c8102e;
+  --color-ink: #fff4ee;
+}

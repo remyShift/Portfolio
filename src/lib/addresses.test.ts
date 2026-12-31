@@ -10,6 +10,16 @@ const ADDRESSES = [
   { page: 'sneakers', locale: 'en', address: '/en/sneakers' },
   { page: 'shift24', locale: 'fr', address: '/fr/shift24' },
   { page: 'shift24', locale: 'en', address: '/en/shift24' },
+  { page: 'pendulum', locale: 'fr', address: '/fr/pendulum' },
+  { page: 'pendulum', locale: 'en', address: '/en/pendulum' },
+  { page: 'giant', locale: 'fr', address: '/fr/giant' },
+  { page: 'giant', locale: 'en', address: '/en/giant' },
+  { page: 'reel', locale: 'fr', address: '/fr/reel' },
+  { page: 'reel', locale: 'en', address: '/en/reel' },
+  { page: 'hello', locale: 'fr', address: '/fr/hello' },
+  { page: 'hello', locale: 'en', address: '/en/hello' },
+  { page: 'fitting-room', locale: 'fr', address: '/fr/fitting-room' },
+  { page: 'fitting-room', locale: 'en', address: '/en/fitting-room' },
 ] as const;
 
 describe('the address of a page', () => {

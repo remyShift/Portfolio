@@ -50,6 +50,11 @@ function sharingImageOf(page: SitePage, locale: Locale): string {
     'door-to-door': 'sharing-door-to-door.jpg',
     sneakers: 'sharing-sneakers.jpg',
     shift24: 'sharing-shift24.jpg',
+    pendulum: 'sharing-pendulum.jpg',
+    giant: 'sharing-giant.jpg',
+    reel: 'sharing-reel.jpg',
+    hello: 'sharing-hello.jpg',
+    'fitting-room': 'sharing-fitting-room.jpg',
     wheel: `sharing-wheel-${locale}.jpg`,
   };
   return `/assets/img/${images[page]}`;

@@ -61,6 +61,41 @@
     "unavailable": "The shop cannot be shown in this browser.",
     "otherLanguage": "Version française"
   },
+  "pendulum": {
+    "title": "Rémy Cassagne, developer by sheer stubbornness",
+    "description": "I'm Rémy Cassagne, a developer, and this is my portfolio in questions and answers. Swing the pendulum to see what I can bring to your team.",
+    "sharingImage": "Rémy Cassagne. A red and pink page cut by the string of a pendulum, with the words \"Demande à Rémy\", ask Rémy.",
+    "unavailable": "The pendulum cannot be shown in this browser.",
+    "otherLanguage": "Version française"
+  },
+  "giant": {
+    "title": "Rémy Cassagne, developer by sheer stubbornness",
+    "description": "I'm Rémy Cassagne, a developer, and this is my portfolio, giant size. Climb down my clothes: my projects and my career are in the pockets.",
+    "sharingImage": "Rémy Cassagne, drawn as a giant in the clouds, with a red beanie, dark glasses and a blue puffer jacket.",
+    "unavailable": "The giant cannot be shown in this browser.",
+    "otherLanguage": "Version française"
+  },
+  "reel": {
+    "title": "Rémy Cassagne, developer by sheer stubbornness",
+    "description": "I'm Rémy Cassagne, a developer, and this is my portfolio on a reel of film. Rewind it, from my latest project to my first steps.",
+    "sharingImage": "Rémy Cassagne. A strip of film unrolling between two reels, on a pink background.",
+    "unavailable": "The reel cannot be shown in this browser.",
+    "otherLanguage": "Version française"
+  },
+  "hello": {
+    "title": "Rémy Cassagne, developer by sheer stubbornness",
+    "description": "I'm Rémy Cassagne, a developer, and this is my portfolio behind a big inflated hello. Press it, then scroll to my projects and my career.",
+    "sharingImage": "Rémy Cassagne. The word \"salut\", hello in French, in big inflated letters on a blue background.",
+    "unavailable": "The hello cannot be shown in this browser.",
+    "otherLanguage": "Version française"
+  },
+  "fittingRoom": {
+    "title": "Rémy Cassagne, developer by sheer stubbornness",
+    "description": "I'm Rémy Cassagne, a developer, and this is my portfolio in a fitting room. Every project has its outfit, and a scanner changes it.",
+    "sharingImage": "Rémy Cassagne. His 3D character in front of his first name in huge letters, with his projects floating around.",
+    "unavailable": "The fitting room cannot be shown in this browser.",
+    "otherLanguage": "Version française"
+  },
   "wheel": {
     "title": "Rémy Cassagne, developer: spin the wheel",
     "description": "A wheel of fortune draws one of the portfolios of Rémy Cassagne, a developer. Throw it, or cheat and pick your card.",

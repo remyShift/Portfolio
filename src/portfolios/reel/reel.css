@@ -1,0 +1,10 @@
+@import 'tailwindcss' source(none);
+
+@source '.';
+@source '../../app/(reel)';
+@source '../../app/provisional';
+
+@theme {
+  --color-ground: #ffb8d9;
+  --color-ink: #16110d;
+}

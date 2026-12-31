@@ -4,11 +4,17 @@ import { pageMetadata, type PageWords } from '@/lib/pageMetadata';
 import { FIRST_PORTFOLIO, type Portfolio } from '@/lib/portfolioChoice';
 import type { Locale } from '@/types/locale';
 
-const NAMESPACES = {
+/** Where the labels of each page are in `messages/`. */
+export const NAMESPACES = {
   gameboy: 'gameboy',
   'door-to-door': 'doorToDoor',
   sneakers: 'sneakers',
   shift24: 'shift24',
+  pendulum: 'pendulum',
+  giant: 'giant',
+  reel: 'reel',
+  hello: 'hello',
+  'fitting-room': 'fittingRoom',
   wheel: 'wheel',
 } as const;
 
