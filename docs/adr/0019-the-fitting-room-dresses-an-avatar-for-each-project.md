@@ -6,9 +6,9 @@ So the page is a classic one. It scrolls down eight stops: his name, the five pr
 
 A trap beat plays behind, once the visitor asks for it. Like the music of the other portfolios, it is written as notes and played with Web Audio, without any file.
 
-The words are in the HTML, in `TextVersion.tsx`, in the order of the visit (ADR 0002). They say what the avatar wears too: it is part of what the page tells. Until the avatar comes, they are the page.
+The words are in the HTML, in `TextVersion.tsx`, in the order of the visit (ADR 0002). They say what the avatar wears too: it is part of what the page tells. The same words are laid over the scene, where only those of the stop in view show, and the focus of the keyboard brings its stop. Without the scene, or without JavaScript, they are a page to read.
 
-The scene will be drawn with React Three Fiber (ADR 0006), first with a plain dummy, then with the model of Rémy, one mesh for each garment, within 1 MB compressed.
+The scene is drawn with React Three Fiber (ADR 0006). A shop dummy without a face stands there until the model of Rémy, within 1 MB compressed, takes its place. Both are dressed the same way: one body, and the garments of every outfit on its joints. The line of the scanner is a plane that cuts the materials of the two outfits, each on its side.
 
 ## Considered Options
 
@@ -21,3 +21,4 @@ The scene will be drawn with React Three Fiber (ADR 0006), first with a plain du
 - A new project is one more stop, and needs its outfit: TypeScript refuses a stop without one, and a test refuses one without its words.
 - The outfits are those of the mock-up until Rémy gives his own.
 - The portfolio is built in production, at its own address, before the wheel can give it, as the pile was (ADR 0011).
+- The avatar never stops floating, so the scene draws at every image while the tab is in view, except for a visitor who asked for less motion.
