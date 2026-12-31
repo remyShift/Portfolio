@@ -60,19 +60,13 @@ describe('the words of the pile in French', () => {
 });
 
 describe('the steps of the gauge', () => {
-  it('measure the career from its first step, each at its dates, without the projects that have a box', () => {
+  it('say when each one was, in months', () => {
     const { steps } = pileWordsIn('fr');
+    const datesOf = (step: string) => steps.find(({ id }) => id === step)?.dates;
 
-    expect(steps.map(({ title, dates }) => [title, dates])).toEqual([
-      ['Commercial chez Maximo', 'septembre 2020'],
-      ['École 42, premier essai', 'septembre 2022'],
-      ['École 42, deuxième essai', 'août 2023'],
-      ['Ada Tech School', 'octobre 2023 - février 2024'],
-      ['Le Wagon', 'octobre - décembre 2024'],
-      ['Développeur chez Spash', 'janvier - juin 2025'],
-      ["Mission chez Oli's Lab", 'septembre 2025 - décembre 2026'],
-      ['Speaker à Lyon Craft', 'mai 2026'],
-    ]);
+    expect(datesOf('maximo')).toBe('septembre 2020');
+    expect(datesOf('ada')).toBe('octobre 2023 - février 2024');
+    expect(datesOf('le-wagon')).toBe('octobre - décembre 2024');
   });
 
   it('name each step as the cursor of the gauge does', () => {

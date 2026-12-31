@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { routing } from '@/i18n/routing';
+import { type Portfolio, PORTFOLIOS } from '@/lib/portfolioChoice';
+import { careerIn, type Experience, EXPERIENCES, fromTheLatest, periodOfExperience, wordsOf } from './experiences';
+
+const experienceFrom = (from: Experience['from'], id: string = from): Experience => ({
+  id,
+  from,
+  fr: { title: 'Un poste', text: 'Ce que j’y ai fait.' },
+  en: { title: 'A job', text: 'What I did there.' },
+});
+
+describe('the order of the experiences', () => {
+  it('is from the latest to the first, wherever each one is written in the file', () => {
+    const written = [experienceFrom('2020-09'), experienceFrom('2028-02'), experienceFrom('2025-01')];
+
+    expect(fromTheLatest(written).map(({ id }) => id)).toEqual(['2028-02', '2025-01', '2020-09']);
+  });
+});
+
+describe('the words of an experience', () => {
+  it('are the shared ones in a portfolio that has none of its own', () => {
+    expect(wordsOf(experienceFrom('2028-02'), { locale: 'en', portfolio: 'shift24' })).toEqual({
+      title: 'A job',
+      text: 'What I did there.',
+    });
+  });
+
+  it('are those of the portfolio where it has some, and the shared ones for the rest', () => {
+    const experience = {
+      ...experienceFrom('2028-02'),
+      variants: { sneakers: { fr: { text: 'Son histoire est dans sa boîte.' } } },
+    };
+
+    expect(wordsOf(experience, { locale: 'fr', portfolio: 'sneakers' })).toEqual({
+      title: 'Un poste',
+      text: 'Son histoire est dans sa boîte.',
+    });
+  });
+
+  it('are the shared ones where the form left a field empty', () => {
+    const experience = {
+      ...experienceFrom('2028-02'),
+      variants: { sneakers: { fr: { title: '', text: ' ' } } },
+    };
+
+    expect(wordsOf(experience, { locale: 'fr', portfolio: 'sneakers' })).toEqual(experience.fr);
+  });
+});
+
+describe('the career', () => {
+  it('leaves out Kasten and KicksFolio, which are told as projects', () => {
+    const written = ['kasten', 'a-new-job', 'kicksfolio'].map((id) => experienceFrom('2028-02', id));
+
+    expect(careerIn(written).map(({ id }) => id)).toEqual(['a-new-job']);
+  });
+});
+
+describe('the period of an experience', () => {
+  it('has no end when the form left it empty', () => {
+    expect(periodOfExperience({ ...experienceFrom('2028-02'), until: '' })).toEqual({ from: '2028-02' });
+  });
+});
+
+// Why: what fits under the gauge of the pile and on the ticket of the shop, on a phone, almost without scrolling.
+const LONGEST_TEXT: Partial<Record<Portfolio, number>> = { sneakers: 160, shift24: 165 };
+const MONTH = /^20\d\d-(0[1-9]|1[0-2])$/;
+const DATE_OR_LINK = /\b(19|20)\d\d\b|https?:|@/;
+
+describe('the file of the experiences', () => {
+  it('names each one once', () => {
+    const ids = EXPERIENCES.map(({ id }) => id);
+
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it.each(EXPERIENCES)('writes the months of $id as 2026-05, the first one before the last', (experience) => {
+    const { from, until = from } = periodOfExperience(experience);
+
+    expect(from).toMatch(MONTH);
+    expect(until).toMatch(MONTH);
+    expect(until >= from).toBe(true);
+  });
+
+  const readings = careerIn(EXPERIENCES).flatMap((experience) =>
+    PORTFOLIOS.flatMap((portfolio) =>
+      routing.locales.map((locale) => ({ id: experience.id, portfolio, locale, experience })),
+    ),
+  );
+
+  it.each(readings)('tells $id in $portfolio, in $locale, without a date or a link', (reading) => {
+    const { title, text } = wordsOf(reading.experience, reading);
+
+    expect(title).toBeTruthy();
+    expect(text).toBeTruthy();
+    expect(`${title} ${text}`).not.toMatch(DATE_OR_LINK);
+    expect(text.length, text).toBeLessThanOrEqual(LONGEST_TEXT[reading.portfolio] ?? Infinity);
+  });
+});

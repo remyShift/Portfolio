@@ -1,5 +1,6 @@
-import { AVAILABLE_FROM, CAREER, type Period, type ProjectId, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
+import { AVAILABLE_FROM, type Period, type ProjectId, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { type AvailabilityWords, sayAvailability } from '@/content/availability';
+import { periodNamed } from '@/content/experiences';
 import { writePeriods } from '@/content/periods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
@@ -38,15 +39,15 @@ interface FloorFacts {
 }
 
 const FACTS: Record<Floor, FloorFacts> = {
-  maximo: { periods: [CAREER.maximo] },
-  'school-42': { periods: [CAREER['first-piscine'], CAREER['second-piscine']] },
-  ada: { periods: [CAREER.ada], project: 'enigma' },
-  'le-wagon': { periods: [CAREER['le-wagon']], project: 'drumn-learn' },
-  spash: { periods: [CAREER.spash] },
-  kicksfolio: { periods: [CAREER.kicksfolio], project: 'kicksfolio' },
-  'olis-lab': { periods: [CAREER['e-commerce']], project: 'e-commerce' },
-  'lyon-craft': { periods: [CAREER.talk], url: TALK_VIDEO_URL },
-  kasten: { periods: [CAREER.kasten], project: 'kasten' },
+  maximo: { periods: [periodNamed('maximo')] },
+  'school-42': { periods: [periodNamed('first-piscine'), periodNamed('second-piscine')] },
+  ada: { periods: [periodNamed('ada')], project: 'enigma' },
+  'le-wagon': { periods: [periodNamed('le-wagon')], project: 'drumn-learn' },
+  spash: { periods: [periodNamed('spash')] },
+  kicksfolio: { periods: [periodNamed('kicksfolio')], project: 'kicksfolio' },
+  'olis-lab': { periods: [periodNamed('e-commerce')], project: 'e-commerce' },
+  'lyon-craft': { periods: [periodNamed('talk')], url: TALK_VIDEO_URL },
+  kasten: { periods: [periodNamed('kasten')], project: 'kasten' },
   'your-place': { periods: [] },
 };
 

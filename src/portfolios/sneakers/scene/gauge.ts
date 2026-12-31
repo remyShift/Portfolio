@@ -13,13 +13,13 @@ import {
   type Vector3,
 } from 'three';
 import { contextOf, paint, printTexture } from '@/scene/canvases';
-import { MEASURED_STEPS, monthOf } from '../gaugeCursor';
+import { FIRST_STEP, LAST_STEP, monthOf, monthsOnTheGauge } from '../gaugeCursor';
 import { STEEL } from '../looks';
 
 const PLATE_WIDTH = 2.4;
 const PLATE_LENGTH = 5.6;
-// The scale, in the pixels of its canvas: from 2020 to 2027, a mark for each month.
-const SCALE = { width: 900, height: 2100, foot: 420, months: 84 };
+// The scale, in the pixels of its canvas: from 2020 to the January after the last step, a mark for each month.
+const SCALE = { width: 900, height: 2100, foot: 420, months: monthsOnTheGauge(monthOf(LAST_STEP)) };
 // In the same pixels: the length of the plate without a mark, under the first one and over the last.
 const UNGRADUATED = 560;
 const MONTHS_IN_A_YEAR = 12;
@@ -101,7 +101,7 @@ function cursorOf(steel: Material, red: Material): Group {
     partOf(new CylinderGeometry(0.16, 0.16, 0.16, 40), red, [-PLATE_WIDTH / 2 - 0.02, 0.27, 0]),
     pointer,
   );
-  slide.position.z = alongTheScale(monthOf(MEASURED_STEPS[0]));
+  slide.position.z = alongTheScale(monthOf(FIRST_STEP));
   return slide;
 }
 

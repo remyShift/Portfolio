@@ -1,19 +1,11 @@
 import { type AvailabilityWords, sayAvailability } from '@/content/availability';
-import {
-  AVAILABLE_FROM,
-  CAREER,
-  EMAIL_ADDRESS,
-  type Period,
-  type ProjectId,
-  PROJECTS,
-  TALK_VIDEO_URL,
-} from '@/content/facts';
+import { AVAILABLE_FROM, EMAIL_ADDRESS, type Period, type ProjectId, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
+import { careerIn, EXPERIENCES, periodOfExperience, wordsOf } from '@/content/experiences';
 import { writePeriods } from '@/content/periods';
 import { periodOf } from '@/content/projectPeriods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
-import { MEASURED_STEPS, type MeasuredStep } from './gaugeCursor';
 import { PILE } from './pile';
 import en from './words/en.json';
 import fr from './words/fr.json';
@@ -38,7 +30,7 @@ export interface Box {
 
 /** A step of the career, on the gauge at the foot of the pile. */
 export interface Step {
-  id: MeasuredStep;
+  id: string;
   title: string;
   dates: string;
   text: string;
@@ -77,13 +69,12 @@ export interface PileWords {
 }
 
 /** Where a step leads, when it can be seen somewhere. */
-const STEP_LINKS: Partial<Record<MeasuredStep, string>> = { talk: TALK_VIDEO_URL };
+const STEP_LINKS: Partial<Record<string, string>> = { talk: TALK_VIDEO_URL };
 
 interface Words {
   availability: AvailabilityWords;
   boxes: Record<ProjectId, { name: string; line: string; story: string }>;
   links: Partial<Record<ProjectId, string>>;
-  steps: Record<MeasuredStep, { title: string; text: string }>;
   emptyBox: { name: string; line: string; colourway: string; title: string; text: string; volvic: string };
   label: { colourway: string; size: string };
   controls: {
@@ -140,18 +131,21 @@ function boxesIn({ boxes, links }: Words): Box[] {
   });
 }
 
-function stepsIn({ steps, controls }: Words, locale: Locale): Step[] {
-  return MEASURED_STEPS.map((step) => {
-    const { title, text } = steps[step];
-    const url = STEP_LINKS[step];
-    return {
-      id: step,
-      title: keepMarksWithTheirWord(title),
-      dates: writePeriods(locale, [CAREER[step]]),
-      text: keepMarksWithTheirWord(text),
-      link: url ? { url, label: controls.watchTalk } : null,
-    };
-  });
+function stepsIn({ controls }: Words, locale: Locale): Step[] {
+  return careerIn(EXPERIENCES)
+    .toReversed()
+    .map((experience) => {
+      const { id } = experience;
+      const { title, text } = wordsOf(experience, { locale, portfolio: 'sneakers' });
+      const url = STEP_LINKS[id];
+      return {
+        id,
+        title: keepMarksWithTheirWord(title),
+        dates: writePeriods(locale, [periodOfExperience(experience)]),
+        text: keepMarksWithTheirWord(text),
+        link: url ? { url, label: controls.watchTalk } : null,
+      };
+    });
 }
 
 function emptyBoxIn(

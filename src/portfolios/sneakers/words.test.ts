@@ -1,25 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { type CAREER, PROJECTS } from '@/content/facts';
+import { PROJECTS } from '@/content/facts';
 import { routing } from '@/i18n/routing';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
 const WORDS = { fr, en };
-/** What the pedometer measures, from the bottom of the pile. */
-const STEPS: (keyof typeof CAREER)[] = [
-  'maximo',
-  'first-piscine',
-  'second-piscine',
-  'ada',
-  'le-wagon',
-  'spash',
-  'e-commerce',
-  'talk',
-];
-// Why: two lines of the label on a phone, and what fits under the pedometer without scrolling.
+// Why: two lines of the label on a phone, and what fits under an open box.
 const LONGEST_LINE = 60;
 const STORY_LENGTH = { shortest: 300, longest: 450 };
-const LONGEST_STEP = 160;
 
 /** Every text with where it sits, as in boxes.kasten.line. */
 function textsOf(value: unknown, path = ''): [string, string][] {
@@ -42,9 +30,8 @@ describe('the words of the pile', () => {
       expect(placeholdersOf(text), path).toEqual(placeholdersOf(french.get(path)!));
   });
 
-  it('have a box for every project and a text for every step of the pedometer', () => {
+  it('have a box for every project', () => {
     expect(Object.keys(fr.boxes).toSorted()).toEqual(Object.keys(PROJECTS).toSorted());
-    expect(Object.keys(fr.steps)).toEqual(STEPS);
   });
 });
 
@@ -70,10 +57,6 @@ describe.each(routing.locales)('the words of the pile in %s', (locale) => {
       expect(story.length, story).toBeGreaterThanOrEqual(STORY_LENGTH.shortest);
       expect(story.length, story).toBeLessThanOrEqual(STORY_LENGTH.longest);
     }
-  });
-
-  it('keep each step of the pedometer short', () => {
-    for (const { text } of Object.values(words.steps)) expect(text.length, text).toBeLessThanOrEqual(LONGEST_STEP);
   });
 
   it('say in the empty box when Rémy is available, and where to write', () => {

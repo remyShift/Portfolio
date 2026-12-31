@@ -43,7 +43,8 @@ pnpm weight
 | `src/portfolios/door-to-door/` | The second portfolio, a building to climb |
 | `src/wheel/` | The wheel of the home page: the visitor spins it, then goes into the portfolio that it gives, or picks one |
 | `src/scene/` | What every 3D scene shares |
-| `src/content/facts.ts` | The facts about the projects and the career: dates, links, stacks |
+| `src/content/facts.ts` | The facts about the projects: links, stacks, images |
+| `src/content/experiences.json` | The career: dates and words, in both languages |
 | `messages/` | Titles, descriptions and labels, in both languages |
 | `docs/adr/` | The decisions behind the code, and why |
 

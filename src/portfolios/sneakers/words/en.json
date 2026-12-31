@@ -46,40 +46,6 @@
     "drumn-learn": "See the code of Drum'n Learn",
     "enigma": "Play Enigma"
   },
-  "steps": {
-    "maximo": {
-      "title": "Sales rep at Maximo",
-      "text": "I sold frozen food door to door. It taught me to ring without shaking, and to listen before I sell."
-    },
-    "first-piscine": {
-      "title": "School 42, first try",
-      "text": "Four intensive weeks of C to get into the school. I discover code, it clicks right away, and it's a no, with no explanation."
-    },
-    "second-piscine": {
-      "title": "School 42, second try",
-      "text": "I go back a year later, having taught myself C in between. Faster, more organized, and it's still a no. I keep going anyway."
-    },
-    "ada": {
-      "title": "Ada Tech School",
-      "text": "The basics of the web, my first team projects and my first developer meetups. The school wasn't right for me, so I carried on alone."
-    },
-    "le-wagon": {
-      "title": "Le Wagon",
-      "text": "An intensive bootcamp, after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure and Drum'n Learn."
-    },
-    "spash": {
-      "title": "Developer at Spash",
-      "text": "They film padel matches, and an AI analyzes them. I built the tool that shows what it sees, and what it misses."
-    },
-    "e-commerce": {
-      "title": "Developer at Oli's Lab",
-      "text": "An online store to rebuild as a team, without ever closing up shop. Its story is in its box."
-    },
-    "talk": {
-      "title": "Speaker at Lyon Craft",
-      "text": "My first talk, in French: how I became a developer by sheer stubbornness. 45 minutes on slammed doors, and what you make of them."
-    }
-  },
   "emptyBox": {
     "name": "Your project?",
     "line": "The next box is empty. It's missing its pair.",

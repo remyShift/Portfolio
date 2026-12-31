@@ -1,5 +1,6 @@
 import { type AvailabilityWords, sayAvailability } from '@/content/availability';
-import { AVAILABLE_FROM, CAREER, type Period, type ProjectId, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
+import { AVAILABLE_FROM, type Period, type ProjectId, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
+import { careerIn, EXPERIENCES, periodOfExperience, wordsOf } from '@/content/experiences';
 import { periodOf, PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
@@ -36,23 +37,12 @@ export interface Product {
   link: ProductLink | null;
 }
 
-type CareerStep = Exclude<keyof typeof CAREER, 'kasten' | 'kicksfolio'>;
-
-/** The latest first, as on a bank statement. Kasten and KicksFolio are printed with the projects (ADR 0013). */
-export const PRINTED_STEPS = [
-  'talk',
-  'e-commerce',
-  'spash',
-  'le-wagon',
-  'ada',
-  'second-piscine',
-  'first-piscine',
-  'maximo',
-] as const satisfies readonly CareerStep[];
+/** The latest first, as on a bank statement. */
+const PRINTED_EXPERIENCES = careerIn(EXPERIENCES);
 
 /** A step of the career, on the ticket. */
 export interface Step {
-  id: CareerStep;
+  id: string;
   title: string;
   years: string;
   text: string;
@@ -86,7 +76,6 @@ interface Words {
   availability: AvailabilityWords;
   products: Record<ProjectId, { kind: string; story: string }>;
   links: Partial<Record<ProjectId, Omit<ProductLink, 'url'>>>;
-  steps: Record<CareerStep, { title: string; text: string }>;
   ticket: {
     customer: string;
     place: string;
@@ -126,7 +115,7 @@ interface Words {
 const WORDS: Record<Locale, Words> = { en, fr };
 
 /** Where a step leads, when it can be seen somewhere. */
-const STEP_LINKS: Partial<Record<CareerStep, string>> = { talk: TALK_VIDEO_URL };
+const STEP_LINKS: Partial<Record<string, string>> = { talk: TALK_VIDEO_URL };
 
 /** The words of the shop joined with the facts that every portfolio shares (ADR 0003). */
 export function shopWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): ShopWords {
@@ -136,7 +125,7 @@ export function shopWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Sho
     products: productsIn(words),
     ticket: {
       ...words.ticket,
-      steps: stepsIn(words),
+      steps: stepsIn(words, locale),
       availability: keepMarksWithTheirWord(words.ticket.availability.replace('{availability}', start)),
       thanks: keepMarksWithTheirWord(words.ticket.thanks),
     },
@@ -163,14 +152,15 @@ function productsIn({ products, links }: Words): Product[] {
   });
 }
 
-function stepsIn({ steps, controls }: Words): Step[] {
-  return PRINTED_STEPS.map((step) => {
-    const { title, text } = steps[step];
-    const url = STEP_LINKS[step];
+function stepsIn({ controls }: Words, locale: Locale): Step[] {
+  return PRINTED_EXPERIENCES.map((experience) => {
+    const { id } = experience;
+    const { title, text } = wordsOf(experience, { locale, portfolio: 'shift24' });
+    const url = STEP_LINKS[id];
     return {
-      id: step,
+      id,
       title: keepMarksWithTheirWord(title),
-      years: writeYears(CAREER[step]),
+      years: writeYears(periodOfExperience(experience)),
       text: keepMarksWithTheirWord(text),
       link: url ? { url, label: controls.watchTalk } : null,
     };
@@ -179,14 +169,14 @@ function stepsIn({ steps, controls }: Words): Step[] {
 
 /** Between the first year of the career on the ticket and the last one. */
 function countSteps(sentence: string): string {
-  const years = PRINTED_STEPS.flatMap((step) => {
-    const { from, until = from }: Period = CAREER[step];
+  const years = PRINTED_EXPERIENCES.flatMap((experience) => {
+    const { from, until = from } = periodOfExperience(experience);
     return [from, until];
   })
     .map(yearOf)
     .toSorted();
   return sentence
-    .replace('{count}', String(PRINTED_STEPS.length))
+    .replace('{count}', String(PRINTED_EXPERIENCES.length))
     .replace('{from}', years.at(0) ?? '')
     .replace('{until}', years.at(-1) ?? '');
 }

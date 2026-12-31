@@ -1,0 +1,136 @@
+[
+  {
+    "id": "kasten",
+    "from": "2026-12",
+    "fr": {
+      "title": "Kasten",
+      "text": "Mes notes rangées comme une vieille bibliothèque, avec un archiviste qui répond en citant ses sources. Fait pour moi, puis ouvert à tout le monde."
+    },
+    "en": {
+      "title": "Kasten",
+      "text": "My notes, filed like an old library, with an archivist who answers and cites its sources. Built for myself, then opened to everyone."
+    }
+  },
+  {
+    "id": "talk",
+    "from": "2026-05",
+    "fr": {
+      "title": "Speaker à Lyon Craft",
+      "text": "Mon premier talk : « Développeur par obstination ». 45 minutes sur les portes qui claquent, et sur ce qu'on en fait."
+    },
+    "en": {
+      "title": "Speaker at Lyon Craft",
+      "text": "My first talk, in French: how I became a developer by sheer stubbornness. 45 minutes on slammed doors, and what you make of them."
+    }
+  },
+  {
+    "id": "e-commerce",
+    "from": "2025-09",
+    "until": "2026-12",
+    "fr": {
+      "title": "Mission chez Oli's Lab",
+      "text": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. J'ai porté le nouveau CMS et travaillé sur la recherche, le panier et la commande."
+    },
+    "en": {
+      "title": "Developer at Oli's Lab",
+      "text": "An online store to rebuild as a team, without ever closing up shop. I led the way on the new CMS and worked on search, the cart and checkout."
+    },
+    "variants": {
+      "sneakers": {
+        "fr": {
+          "text": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. Son histoire est dans sa boîte."
+        },
+        "en": {
+          "text": "An online store to rebuild as a team, without ever closing up shop. Its story is in its box."
+        }
+      }
+    }
+  },
+  {
+    "id": "kicksfolio",
+    "from": "2025-09",
+    "fr": {
+      "title": "KicksFolio",
+      "text": "Je cherchais une app pour gérer mes sneakers, alors je l'ai codée. Plus de cent téléchargements le premier week-end."
+    },
+    "en": {
+      "title": "KicksFolio",
+      "text": "I wanted an app to keep track of my sneakers, so I built it. Over a hundred downloads on its first weekend."
+    }
+  },
+  {
+    "id": "spash",
+    "from": "2025-01",
+    "until": "2025-06",
+    "fr": {
+      "title": "Développeur chez Spash",
+      "text": "Une IA y analyse des matchs de padel filmés. J'ai codé l'outil qui montre ce qu'elle voit, et ce qu'elle rate."
+    },
+    "en": {
+      "title": "Developer at Spash",
+      "text": "They film padel matches, and an AI analyzes them. I built the tool that shows what it sees, and what it misses."
+    }
+  },
+  {
+    "id": "le-wagon",
+    "from": "2024-10",
+    "until": "2024-12",
+    "fr": {
+      "title": "Le Wagon",
+      "text": "Un bootcamp intensif, après six mois à apprendre seul TypeScript, React et Next.js. J'en ressors avec Ruby on Rails, un cadre et Drum'n Learn."
+    },
+    "en": {
+      "title": "Le Wagon",
+      "text": "An intensive bootcamp, after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure and Drum'n Learn."
+    }
+  },
+  {
+    "id": "ada",
+    "from": "2023-10",
+    "until": "2024-02",
+    "fr": {
+      "title": "Ada Tech School",
+      "text": "Les bases du web, mes premiers projets en équipe et mes premiers meetups entre devs. L'école ne me correspondait pas, j'ai continué seul."
+    },
+    "en": {
+      "title": "Ada Tech School",
+      "text": "The basics of the web, my first team projects and my first developer meetups. The school wasn't right for me, so I carried on alone."
+    }
+  },
+  {
+    "id": "second-piscine",
+    "from": "2023-08",
+    "fr": {
+      "title": "École 42, deuxième essai",
+      "text": "J'y retourne un an après, avec le C appris seul entre-temps. Plus rapide, plus structuré, et c'est encore non. Je continue quand même."
+    },
+    "en": {
+      "title": "School 42, second try",
+      "text": "I go back a year later, having taught myself C in between. Faster, more organized, and it's still a no. I keep going anyway."
+    }
+  },
+  {
+    "id": "first-piscine",
+    "from": "2022-09",
+    "fr": {
+      "title": "École 42, premier essai",
+      "text": "Quatre semaines intensives de C pour entrer à l'école. Je découvre le code, j'accroche tout de suite, et c'est non, sans explication."
+    },
+    "en": {
+      "title": "School 42, first try",
+      "text": "Four intensive weeks of C to get into the school. I discover code, it clicks right away, and it's a no, with no explanation."
+    }
+  },
+  {
+    "id": "maximo",
+    "from": "2020-09",
+    "fr": {
+      "title": "Commercial chez Maximo",
+      "text": "Je vendais des surgelés en porte à porte. J'y ai appris à sonner sans trembler, et à écouter avant de vendre."
+    },
+    "en": {
+      "title": "Sales rep at Maximo",
+      "text": "I sold frozen food door to door. It taught me to ring without shaking, and to listen before I sell."
+    }
+  }
+]
