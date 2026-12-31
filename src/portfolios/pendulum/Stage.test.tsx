@@ -52,6 +52,17 @@ describe('the stage of the pendulum', () => {
     expect(cutAround(FIRST?.question ?? '')).toBeNull();
   });
 
+  it('hangs each side on the half of the screen that the rope leaves it', () => {
+    const { swing, container } = openStage();
+    const halves = Array.from({ length: LAST_STOP + 1 }, (_, stop) => {
+      swing.startAt(scrollToStop(stop));
+      const { left, right } = swing.sides();
+      return [left, right].map((side) => container.querySelector<HTMLElement>(`[data-side="${side}"]`)?.dataset.half);
+    });
+
+    expect(new Set(halves.map(String))).toEqual(new Set(['left,right']));
+  });
+
   it('shows the rope as it sweeps the screen, not once it is flat along the top', () => {
     const { swing, container } = openStage();
     const rope = container.querySelector('[data-rope]');
