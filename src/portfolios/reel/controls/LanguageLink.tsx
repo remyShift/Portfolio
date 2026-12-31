@@ -1,13 +1,13 @@
 import { useOtherLanguage } from '@/language/useOtherLanguage';
 import { NAVIGATION_WORD } from './styles';
 
-/** The same reel in the other language, which changes in place (ADR 0010). A phone has room for its two letters only. */
+/** The same reel in the other language, which changes in place (ADR 0010). Beside the film there is only room for its two letters, except on a wide screen. */
 export default function LanguageLink({ label }: { label: string }) {
   const link = useOtherLanguage('reel');
   return (
     <a {...link} className={NAVIGATION_WORD}>
-      <span className="max-md:sr-only">{label}</span>
-      <span aria-hidden="true" className="uppercase md:hidden">
+      <span className="max-xl:sr-only">{label}</span>
+      <span aria-hidden="true" className="uppercase xl:hidden">
         {link.lang}
       </span>
     </a>

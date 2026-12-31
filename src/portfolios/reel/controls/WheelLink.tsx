@@ -7,7 +7,7 @@ export default function WheelLink({ label }: { label: string }) {
   return (
     <a href={addressOf('wheel', useLocale())} className={NAVIGATION_WORD}>
       <ReelWheel />
-      <span className="max-md:sr-only">{label}</span>
+      <span className="max-xl:sr-only">{label}</span>
     </a>
   );
 }
