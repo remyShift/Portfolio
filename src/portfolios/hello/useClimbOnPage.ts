@@ -4,7 +4,7 @@ import { stepRead } from './stepRead';
 import type { Visit } from './visit';
 
 // The top of the section is there on the screen when its first step starts to pass.
-const COMING = 0.2;
+const COMING = 0.08;
 
 /** The ball climbs with the reader: each child of the list is a step of the career. Returns the one that is read. */
 export function useClimbOnPage(visit: Visit, listRef: RefObject<HTMLElement | null>): number {
@@ -37,7 +37,7 @@ function isSideways({ scrollWidth, clientWidth }: HTMLElement): boolean {
 }
 
 function stepInFront({ scrollLeft, scrollWidth, clientWidth, children }: HTMLElement): number {
-  return Math.round((scrollLeft / (scrollWidth - clientWidth)) * (children.length - 1));
+  return Math.round(partOf(scrollLeft, { from: 0, to: scrollWidth - clientWidth }) * (children.length - 1));
 }
 
 /** How much of the section has passed, from 0 to 1, once its end shows. */

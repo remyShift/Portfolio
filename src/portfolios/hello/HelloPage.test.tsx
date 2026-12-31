@@ -137,4 +137,24 @@ describe('the page of the greeting', () => {
 
     expect(ways.map(({ textContent }) => textContent)).toEqual([fr.wheel.link, fr.hello.otherLanguage]);
   });
+
+  it('leads from its menu to every section', async () => {
+    const user = userEvent.setup();
+    HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.open = true;
+    });
+    const { container } = render(page);
+    const { menu } = WORDS.fr.hello;
+
+    await user.click(screen.getByRole('button', { name: menu.open }));
+
+    const links = within(screen.getByRole('dialog')).getAllByRole('link');
+    expect(links.map(({ textContent }) => textContent)).toEqual([
+      ...projects.map(({ name }) => name),
+      menu.career,
+      menu.contact,
+    ]);
+    const sections = [...container.querySelectorAll('section')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(sections.map(({ id }) => `#${id}`));
+  });
 });

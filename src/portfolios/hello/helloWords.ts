@@ -44,11 +44,15 @@ export type ColourWords = Record<Colour | 'legend', string>;
 /** The names of the languages of the greeting. */
 export type LanguageWords = Record<Greeting['language'], string>;
 
+/** Of the menu, with the names of the two sections that are not a project. */
+export type MenuWords = Record<'open' | 'title' | 'career' | 'contact' | 'close', string>;
+
 /** What is told around the line, in the order of what it draws. */
 export interface HelloWords {
   /** Beside the first word. */
   welcome: string;
   languages: LanguageWords;
+  menu: MenuWords;
   colours: ColourWords;
   projects: Project[];
   stairs: { title: string; steps: Step[] };
@@ -60,6 +64,7 @@ interface Words {
   availability: AvailabilityWords;
   welcome: string;
   languages: LanguageWords;
+  menu: MenuWords;
   colours: ColourWords;
   projects: Record<ProjectId, { name: string; line: string; story: string }>;
   links: Partial<Record<ProjectId, string>>;
@@ -75,11 +80,12 @@ const WORDS: Record<Locale, Words> = { en, fr };
 /** The words around the line joined with the facts that every portfolio shares (ADR 0003). */
 export function helloWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): HelloWords {
   const words = WORDS[locale];
-  const { goodbye, availability, welcome, languages, colours } = words;
+  const { goodbye, availability, welcome, languages, menu, colours } = words;
   const start = sayAvailability(availability, { locale, availableFrom }).text;
   return {
     welcome: keepMarksWithTheirWord(welcome),
     languages,
+    menu,
     colours,
     projects: projectsIn(words),
     stairs: stairsIn(words, locale),

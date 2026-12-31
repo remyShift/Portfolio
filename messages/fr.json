@@ -84,8 +84,8 @@
   },
   "hello": {
     "title": "Rémy Cassagne, développeur par obstination",
-    "description": "Le portfolio de Rémy Cassagne, développeur, derrière un grand salut gonflé. Appuie dessus, puis défile vers ses projets et son parcours.",
-    "sharingImage": "Rémy Cassagne. Le mot « salut » en grosses lettres gonflées, sur un fond bleu.",
+    "description": "Le portfolio de Rémy Cassagne, développeur. Un seul trait gonflé écrit salut en six langues, puis dessine ses projets et son parcours.",
+    "sharingImage": "Rémy Cassagne. Le mot « salut », écrit d'un trait gonflé en argent sur des vagues orange.",
     "unavailable": "Le salut ne peut pas s'afficher dans ce navigateur.",
     "otherLanguage": "English version"
   },

@@ -12,7 +12,7 @@ interface ColourPickerProps {
 /** A ball of each colour that the line can have. */
 export default function ColourPicker({ words, picked, onPick }: ColourPickerProps) {
   return (
-    <fieldset className={`${PUFF} upright:col-start-2 upright:flex-col upright:justify-self-end flex rounded-full`}>
+    <fieldset className={`${PUFF} upright:col-start-2 upright:justify-self-end flex rounded-full`}>
       <legend className="sr-only">{words.legend}</legend>
       {COLOURS.map((colour) => (
         <label key={colour} title={words[colour]} className="grid size-12 cursor-pointer place-items-center">

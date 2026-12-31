@@ -13,7 +13,7 @@ export interface ColourChoice {
   restore: () => void;
 }
 
-const STORAGE_KEY = 'hello-colour';
+export const STORAGE_KEY = 'hello-colour';
 
 export function createColourChoice(): ColourChoice {
   const colour = createObservable<Colour>(COLOURS[0]);
