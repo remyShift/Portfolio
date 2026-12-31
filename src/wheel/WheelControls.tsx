@@ -119,6 +119,7 @@ const CORNERS: Record<PortfolioOnTheWheel, Pick<ComponentProps<typeof PlayingCar
   sneakers: { rank: 'J', corner: 'club' },
   shift24: { rank: '10', corner: 'spade' },
   pendulum: { rank: '9', corner: 'diamond' },
+  reel: { rank: '8', corner: 'heart' },
 };
 
 function Choice({ draw, words }: WheelControlsProps) {
@@ -133,8 +134,8 @@ function Choice({ draw, words }: WheelControlsProps) {
             onClick={() => draw.choose(portfolio)}
           />
         ))}
+        <JokerCard draw={draw} words={words} />
       </div>
-      <JokerCard draw={draw} words={words} />
     </>
   );
 }

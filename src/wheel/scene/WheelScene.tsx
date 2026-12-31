@@ -12,6 +12,7 @@ import { type Draw, SEATS } from '../draw';
 import { pegCountFor } from '../seats';
 import { ENTRY_SECONDS } from '../stages';
 import { assembleWheel, type Wheel as AssembledWheel } from './assembleWheel';
+import { lastPictureOf } from './lastPicture';
 import { type Moment, momentAfter, STARTING_MOMENT } from './moment';
 import { createLightRoom } from './rooms';
 import { FIELD_OF_VIEW, placeCamera, shotAt, shotsFor, viewOf } from './shots';
@@ -119,7 +120,7 @@ function Wheel({ model, draw, onIn, onLeave }: WheelProps) {
     // Why once: the wheel can be drawn again while the browser leaves, and each departure is a page to go back through.
     if (moment.stage !== before.stage) {
       if (moment.stage === 'waking') onIn(copyOf(scene));
-      if (moment.stage === 'leaving') onLeave(pictureOf(scene));
+      if (moment.stage === 'leaving') onLeave(lastPictureOf(seenBy(scene)));
     }
     if (moment.stage === 'waiting' || !moment.isAtRest) scene.invalidate();
   });
@@ -143,11 +144,6 @@ function copyOf(state: RootState): HTMLCanvasElement {
   Object.assign(copy, { width: seen.width, height: seen.height });
   contextOf(copy).drawImage(seen, 0, 0);
   return copy;
-}
-
-/** What the camera sees, as the address of an image. */
-function pictureOf(state: RootState): string {
-  return seenBy(state).toDataURL('image/jpeg', 0.8);
 }
 
 /** Why drawn here: a browser throws a drawing away as soon as it has shown it. */
