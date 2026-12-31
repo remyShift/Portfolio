@@ -10,7 +10,7 @@ export function useHand(tour: Tour) {
     const { signal } = listening;
     const takeBackWithAKey = ({ key, target }: KeyboardEvent) => {
       // Why: the space bar presses the button that has the focus, and the page does not move.
-      const isPressing = target instanceof Element && target.closest('button, a') !== null && key === ' ';
+      const isPressing = target instanceof Element && target.closest('button') !== null && key === ' ';
       if (SCROLLING_KEYS.includes(key) && !isPressing) tour.takeBack();
     };
     window.addEventListener('wheel', tour.takeBack, { passive: true, signal });

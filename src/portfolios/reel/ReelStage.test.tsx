@@ -124,6 +124,16 @@ describe('the page of the reel', () => {
     expect(screen.getByRole('button', { name: controls.rewind })).toBeInTheDocument();
   });
 
+  it('stops with the space bar on a link, which scrolls the page and does not press it', async () => {
+    const user = open();
+    await user.click(screen.getByRole('button', { name: controls.rewind }));
+
+    act(() => screen.getByRole('link', { name: fr.wheel.link }).focus());
+    await user.keyboard(' ');
+
+    expect(screen.getByRole('button', { name: controls.rewind })).toBeInTheDocument();
+  });
+
   it('goes along the film with the arrows', async () => {
     const user = open();
 
