@@ -124,19 +124,17 @@ const CORNERS: Record<PortfolioOnTheWheel, Pick<ComponentProps<typeof PlayingCar
 
 function Choice({ draw, words }: WheelControlsProps) {
   return (
-    <>
-      <div className={styles.cards}>
-        {ON_THE_WHEEL.map((portfolio) => (
-          <PlayingCard
-            key={portfolio}
-            label={words.names[portfolio]}
-            {...CORNERS[portfolio]}
-            onClick={() => draw.choose(portfolio)}
-          />
-        ))}
-        <JokerCard draw={draw} words={words} />
-      </div>
-    </>
+    <div className={styles.cards}>
+      {ON_THE_WHEEL.map((portfolio) => (
+        <PlayingCard
+          key={portfolio}
+          label={words.names[portfolio]}
+          {...CORNERS[portfolio]}
+          onClick={() => draw.choose(portfolio)}
+        />
+      ))}
+      <JokerCard draw={draw} words={words} />
+    </div>
   );
 }
 
