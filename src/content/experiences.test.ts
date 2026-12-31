@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { routing } from '@/i18n/routing';
 import { type Portfolio, PORTFOLIOS } from '@/lib/portfolioChoice';
-import { careerIn, type Experience, EXPERIENCES, fromTheLatest, periodOfExperience, wordsOf } from './experiences';
+import {
+  careerIn,
+  type Experience,
+  EXPERIENCES,
+  fromTheLatest,
+  periodOfExperience,
+  readExperience,
+  wordsOf,
+} from './experiences';
 
 const experienceFrom = (from: Experience['from'], id: string = from): Experience => ({
   id,
@@ -74,6 +82,14 @@ describe('the career', () => {
   });
 });
 
+describe('the months of an experience', () => {
+  it('are written with the year last, and read with the year first, so that they sort', () => {
+    const written = { ...experienceFrom('09-2020'), until: '06-2022' };
+
+    expect(readExperience(written)).toEqual({ ...written, from: '2020-09', until: '2022-06' });
+  });
+});
+
 describe('the period of an experience', () => {
   it('has no end when the form left it empty', () => {
     expect(periodOfExperience({ ...experienceFrom('2028-02'), until: '' })).toEqual({ from: '2028-02' });
@@ -97,7 +113,7 @@ describe('the file of the experiences', () => {
     expect(fromTheLatest(EXPERIENCES).at(-1)?.id).toBe('maximo');
   });
 
-  it.each(EXPERIENCES)('writes the months of $id as 2026-05, the first one before the last', (experience) => {
+  it.each(EXPERIENCES)('writes the months of $id as 05-2026, the first one before the last', (experience) => {
     const { from, until = from } = periodOfExperience(experience);
 
     expect(from).toMatch(MONTH);

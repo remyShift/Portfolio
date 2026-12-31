@@ -1,7 +1,7 @@
 [
   {
     "id": "kasten",
-    "from": "2026-12",
+    "from": "12-2026",
     "fr": {
       "title": "Kasten",
       "text": "Mes notes rangées comme une vieille bibliothèque, avec un archiviste qui répond en citant ses sources. Fait pour moi, puis ouvert à tout le monde.",
@@ -25,7 +25,7 @@
   },
   {
     "id": "talk",
-    "from": "2026-05",
+    "from": "05-2026",
     "fr": {
       "title": "Speaker à Lyon Craft",
       "text": "Mon premier talk : « Développeur par obstination ». 45 minutes sur les portes qui claquent, et sur ce qu'on en fait.",
@@ -51,8 +51,8 @@
   },
   {
     "id": "e-commerce",
-    "from": "2025-09",
-    "until": "2026-12",
+    "from": "09-2025",
+    "until": "12-2026",
     "fr": {
       "title": "Mission chez Oli's Lab",
       "text": "Une boutique en ligne à reconstruire en équipe, sans baisser le rideau. J'ai porté le nouveau CMS et travaillé sur la recherche, le panier et la commande.",
@@ -95,7 +95,7 @@
   },
   {
     "id": "kicksfolio",
-    "from": "2025-09",
+    "from": "09-2025",
     "fr": {
       "title": "KicksFolio",
       "text": "Je cherchais une app pour gérer mes sneakers, alors je l'ai codée. Plus de cent téléchargements le premier week-end.",
@@ -119,8 +119,8 @@
   },
   {
     "id": "spash",
-    "from": "2025-01",
-    "until": "2025-06",
+    "from": "01-2025",
+    "until": "06-2025",
     "fr": {
       "title": "Développeur chez Spash",
       "text": "Une IA y analyse des matchs de padel filmés. J'ai codé l'outil qui montre ce qu'elle voit, et ce qu'elle rate.",
@@ -146,8 +146,8 @@
   },
   {
     "id": "le-wagon",
-    "from": "2024-10",
-    "until": "2024-12",
+    "from": "10-2024",
+    "until": "12-2024",
     "fr": {
       "title": "Le Wagon",
       "text": "Un bootcamp intensif, après six mois à apprendre seul TypeScript, React et Next.js. J'en ressors avec Ruby on Rails, un cadre et Drum'n Learn.",
@@ -173,8 +173,8 @@
   },
   {
     "id": "ada",
-    "from": "2023-10",
-    "until": "2024-02",
+    "from": "10-2023",
+    "until": "02-2024",
     "fr": {
       "title": "Ada Tech School",
       "text": "Les bases du web, mes premiers projets en équipe et mes premiers meetups entre devs. L'école ne me correspondait pas, j'ai continué seul.",
@@ -202,7 +202,7 @@
   },
   {
     "id": "second-piscine",
-    "from": "2023-08",
+    "from": "08-2023",
     "fr": {
       "title": "École 42, deuxième essai",
       "text": "J'y retourne un an après, avec le C appris seul entre-temps. Plus rapide, plus structuré, et c'est encore non. Je continue quand même.",
@@ -216,7 +216,7 @@
   },
   {
     "id": "first-piscine",
-    "from": "2022-09",
+    "from": "09-2022",
     "fr": {
       "title": "École 42, premier essai",
       "text": "Quatre semaines intensives de C pour entrer à l'école. Je découvre le code, j'accroche tout de suite, et c'est non, sans explication.",
@@ -244,7 +244,7 @@
   },
   {
     "id": "maximo",
-    "from": "2020-09",
+    "from": "09-2020",
     "fr": {
       "title": "Commercial chez Maximo",
       "text": "Je vendais des surgelés en porte à porte. J'y ai appris à sonner sans trembler, et à écouter avant de vendre.",
