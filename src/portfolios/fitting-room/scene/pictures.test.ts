@@ -6,7 +6,7 @@ import { createPictures } from './pictures';
 
 const show = (place: number) => {
   const pictures = createPictures({ onPicture: () => undefined });
-  pictures.show({ place, floating: 0 }, 5);
+  pictures.show({ place, floating: 0, adrift: 0 }, 5);
   return pictures;
 };
 
