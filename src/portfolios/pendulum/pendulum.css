@@ -2,9 +2,41 @@
 
 @source '.';
 @source '../../app/(pendulum)';
-@source '../../app/provisional';
+
+@theme inline {
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --font-display: var(--font-unbounded), sans-serif;
+}
 
 @theme {
-  --color-ground: #c8102e;
-  --color-ink: #fff4ee;
+  --color-ground: #c4122f;
+  --color-ink: #fff4e6;
+  --color-question: #f3c6d8;
+  --color-question-ink: #3a0716;
+}
+
+/* Thick paint over the colour of the element: the relief of the brush, then a light from the top left. */
+@utility painted {
+  position: relative;
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  &::before {
+    background: url('/assets/img/paint.webp') 0 0 / 900px;
+    mix-blend-mode: overlay;
+  }
+
+  &::after {
+    background:
+      radial-gradient(120% 90% at 28% 8%, #ffffff2e, #fff0 55%),
+      radial-gradient(130% 110% at 50% 40%, #0000 55%, #00000038);
+  }
 }
