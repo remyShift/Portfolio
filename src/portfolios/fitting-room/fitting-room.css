@@ -3,6 +3,20 @@
 @source '.';
 @source '../../app/(fitting-room)';
 
+/* A phone held upright has the words under the avatar. Any other screen has them beside it. */
+@custom-variant lying (@media (min-aspect-ratio: 85/100));
+@custom-variant upright (@media not all and (min-aspect-ratio: 85/100));
+/* A phone on its side. */
+@custom-variant short (@media (min-aspect-ratio: 85/100) and (max-height: 32rem));
+/* The words over the scene. Without it, or without JavaScript, they are a page to read. */
+@custom-variant stage {
+  @media (scripting: enabled) {
+    [data-stage] & {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-archivo), sans-serif;
   --font-display: var(--font-michroma), sans-serif;
@@ -13,8 +27,19 @@
   --color-ink: #111111;
   /* The line of the scanner. */
   --color-scan: #ff2f4d;
+  /* A letter of the first name, when the gravity goes or comes back. */
+  --ease-drift: cubic-bezier(0.3, 0, 0.2, 1);
   /* A bar beside the name of the button, while the music plays. */
   --animate-beat: beat 500ms ease-in-out infinite alternate;
+
+  /* The arrow of the invitation to scroll. */
+  --animate-nudge: nudge 1.6s ease-in-out infinite;
+
+  @keyframes nudge {
+    50% {
+      translate: 0 0.25rem;
+    }
+  }
 
   @keyframes beat {
     from {

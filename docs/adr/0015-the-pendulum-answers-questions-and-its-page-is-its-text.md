@@ -1,6 +1,6 @@
 # The pendulum answers questions, and its page is its text
 
-This portfolio sells what Rémy can bring to a client. A string hangs from the top of the screen and cuts it in two. As the page scrolls, it swings one way to ask what a client asks, and back to answer: a few words, a fact that proves them, and three things that the client gains. There are six questions, and the last one, "Tu es libre quand ?", leads to the email address. On the home page the string swings by itself, between "Demande à Rémy" and four needs that take turns, and the visitor can catch its tile and throw it. It answers at `/fr/pendulum` and `/en/pendulum`, and its name in the code is `pendulum`. Rémy approved the mock-up on 31 December 2026, and asked for questions and answers rather than a list of projects.
+This portfolio sells what Rémy can bring to a client. A string hangs from the top of the screen and cuts it in two. As the page scrolls, it swings one way to ask what a client asks, and back to answer: a few words, a fact that proves them, and three things that the client gains. There are six questions, and the last one, "Tu es libre quand ?", leads to the email address. On the home page the string swings by itself, between "Demande à Rémy" and four needs that take turns, and the visitor can catch its tile and throw it. For who prefers less motion it hangs straight and still, with the call on one half of the screen and the four needs on the other. It answers at `/fr/pendulum` and `/en/pendulum`, and its name in the code is `pendulum`. Rémy approved the mock-up on 31 December 2026, and asked for questions and answers rather than a list of projects.
 
 Every answer is a fact of `src/content/` told in the words of this portfolio (ADR 0003), never a promise. The questions keep the same pink, and each answer has its own colour. All of them are thick paint, with the relief of the brush: Rémy chose it among three mock-ups, with canvas and screen print, because the flat colours of the first one looked poor. One grey picture that repeats, `public/assets/img/paint.webp`, gives that relief to every colour, through `mix-blend-mode: overlay`.
 
@@ -8,7 +8,7 @@ There is no 3D here, so no text version either. The questions and the answers ar
 
 ## Considered Options
 
-- **A scene of three.js, as in the other portfolios:** rejected. A string, a tile and two flat sides need no camera and no light, and the page sends about 45 kB less JavaScript than those of the other portfolios.
+- **A scene of three.js, as in the other portfolios:** rejected. A string, a tile and two flat sides need no camera and no light, and without them the page sends 160 kB of JavaScript, when the other portfolios send about 410.
 - **A `TextVersion.tsx` beside the scene, as in the other portfolios (ADR 0002):** rejected. It exists because a canvas cannot be read. Here it would say everything twice.
 - **Canvas, or screen print, as the material:** shown to Rémy on 31 December 2026, who chose the paint.
 - **A texture for each colour:** rejected. Six pictures to download, for a relief that is the same.

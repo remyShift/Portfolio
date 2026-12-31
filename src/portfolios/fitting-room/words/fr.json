@@ -65,5 +65,11 @@
   "music": {
     "play": "Mettre le son",
     "stop": "Couper le son"
-  }
+  },
+  "rail": {
+    "label": "Aller à",
+    "start": "Accueil"
+  },
+  "weightless": "Apesanteur",
+  "scroll": "Fais défiler, je me change"
 }

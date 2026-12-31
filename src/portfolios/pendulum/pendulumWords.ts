@@ -48,8 +48,17 @@ interface Home {
   hooks: string[];
 }
 
+/** What the menu of the questions says, and what invites to scroll. */
+export interface ControlWords {
+  open: string;
+  title: string;
+  close: string;
+  scroll: string;
+}
+
 export interface PendulumWords {
   home: Home;
+  controls: ControlWords;
   exchanges: Exchange[];
 }
 
@@ -65,6 +74,7 @@ interface WrittenExchange extends Partial<Answer> {
 interface Words {
   availability: AvailabilityWords;
   home: Home;
+  controls: ControlWords;
   questions: Record<Question, WrittenExchange>;
 }
 
@@ -85,9 +95,10 @@ const PICTURES: Partial<Record<Question, string | undefined>> = {
 
 /** The words of the pendulum joined with the facts that every portfolio shares (ADR 0003). */
 export function pendulumWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): PendulumWords {
-  const { availability, home, questions } = WORDS[locale];
+  const { availability, home, controls, questions } = WORDS[locale];
   const { when: answer, text: proof } = sayAvailability(availability, { locale, availableFrom });
   return {
+    controls: { ...controls, title: keepMarksWithTheirWord(controls.title) },
     home: { call: home.call, hooks: home.hooks.map(keepMarksWithTheirWord) },
     exchanges: QUESTIONS.map((id) => joinFacts(id, { answer, proof, ...questions[id] })),
   };

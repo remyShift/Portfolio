@@ -103,6 +103,16 @@ describe('the rope on the home page', () => {
 
     expect(Math.max(...anglesDuring(5, swing))).toBeGreaterThan(0.5);
   });
+
+  it('has the needs of a client on its right until the page takes it to the first question', () => {
+    const swing = createSwing(LAST_STOP);
+    const alone = swing.sides();
+    swing.followScroll(0.2);
+    anglesDuring(1, swing);
+
+    expect(alone).toEqual({ left: 0, right: 'needs' });
+    expect(swing.sides()).toEqual({ left: 0, right: 1 });
+  });
 });
 
 /** The rope once the page has rested there. */
@@ -134,7 +144,6 @@ describe('the rope under a page that scrolls', () => {
   });
 
   it.each([
-    { stop: 0, sides: { left: 0, right: 1 } },
     { stop: 1, sides: { left: 2, right: 1 } },
     { stop: 2, sides: { left: 2, right: 3 } },
     { stop: LAST_STOP, sides: { left: LAST_STOP, right: LAST_STOP - 1 } },
@@ -148,7 +157,7 @@ describe('the rope under a page that scrolls', () => {
     anglesDuring(20, swing);
     const angles = anglesDuring(5, swing);
 
-    expect(swing.sides()).toEqual({ left: 0, right: 1 });
+    expect(swing.sides()).toEqual({ left: 0, right: 'needs' });
     expect(Math.min(...angles)).toBeLessThan(-0.5);
     expect(Math.max(...angles)).toBeGreaterThan(0.5);
     expect(Math.max(...angles)).toBeLessThan(0.85);
@@ -180,15 +189,147 @@ describe('the rope under a page that scrolls', () => {
     expect(taken).toBeLessThan(-WIDEST);
     expect(swing.angle()).toBeCloseTo(taken + 0.01);
   });
+
+  it('is already at its question when the page opens further down', () => {
+    const swing = createSwing(LAST_STOP);
+    swing.startAt(scrollToStop(3));
+
+    expect(swing.angle()).toBeCloseTo(EDGE);
+    expect(swing.sides()).toEqual({ left: 4, right: 3 });
+  });
+
+  it('rests once it is where the page took it, and nothing has to be drawn until the page moves', () => {
+    const swing = restingAt(2);
+    const atTheStop = swing.isAtRest();
+    swing.followScroll(scrollToStop(3));
+
+    expect(atTheStop).toBe(true);
+    expect(swing.isAtRest()).toBe(false);
+    expect(createSwing(LAST_STOP).isAtRest()).toBe(false);
+  });
+
+  it('asks the page to go to the stop that the visitor wants', () => {
+    const swing = createSwing(LAST_STOP);
+    const asked: number[] = [];
+    swing.onScrollRequest((scroll) => asked.push(scroll));
+    swing.goTo(4);
+
+    expect(asked).toEqual([scrollToStop(4)]);
+  });
+});
+
+describe('going far along the page without scrolling it', () => {
+  /** On a page that scrolls where it is asked to, at once. */
+  function onAPageAt(stop: number): Swing {
+    const swing = createSwing(LAST_STOP);
+    swing.onScrollRequest(swing.followScroll);
+    swing.goTo(stop);
+    anglesDuring(4, swing);
+    return swing;
+  }
+
+  it('swings by itself again when the visitor goes back to the home page', () => {
+    const swing = onAPageAt(4);
+    swing.goTo(0);
+    anglesDuring(4, swing);
+
+    expect(swing.sides()).toEqual({ left: 0, right: 'needs' });
+  });
+
+  it.each([
+    { from: 2, to: 10, seen: ['2 9', '10 9'] },
+    { from: 10, to: 2, seen: ['10 1', '2 1'] },
+    { from: 3, to: 10, seen: ['10 3'] },
+    { from: 9, to: 1, seen: ['2 9', '2 1'] },
+    { from: 4, to: 6, seen: ['4 5', '6 5'] },
+  ])('goes from stop $from to $to past none of the others', ({ from, to, seen }) => {
+    const swing = onAPageAt(from);
+    const startedAt = swing.angle();
+    swing.goTo(to);
+    const sides = new Set<string>();
+    const angles = Array.from({ length: 180 }, () => {
+      swing.advance(IMAGE);
+      sides.add(Object.values(swing.sides()).join(' '));
+      return swing.angle();
+    });
+
+    expect([...sides].filter((pair) => pair !== `${to} ${to + 1}`)).toEqual(seen);
+    expect(Math.abs((angles[0] ?? 0) - startedAt)).toBeLessThan(0.4);
+    expect(swing.isAtRest()).toBe(true);
+  });
+
+  it.each([
+    { from: 3.6, to: 10, seen: ['4 3', '4 9', '10 9'] },
+    { from: 4.4, to: 10, seen: ['4 5', '4 9', '10 9'] },
+    { from: 7.7, to: 2, seen: ['8 7', '8 1', '2 1'] },
+    { from: 9.3, to: 1, seen: ['10 9', '2 9', '2 1'] },
+  ])('leaves for stop $to from $from, between two stops, without changing what is in view', ({ from, to, seen }) => {
+    const swing = onAPageAt(0);
+    const [before, after] = [Math.floor(from), Math.ceil(from)].map(scrollToStop) as [number, number];
+    // The rope swings after the stop, not all along the way to the next one.
+    const swung = (from % 1) * 0.85 + 0.175;
+    expect(after - before).toBeGreaterThan(swung);
+    swing.followScroll(before + swung);
+    anglesDuring(6, swing);
+    const startedAt = swing.angle();
+    const sides = new Set([Object.values(swing.sides()).join(' ')]);
+    swing.goTo(to);
+    swing.advance(IMAGE);
+    expect(Math.abs(swing.angle() - startedAt)).toBeLessThan(0.4);
+    expect([...sides]).toEqual([Object.values(swing.sides()).join(' ')]);
+    for (let image = 0; image < 180; image += 1) {
+      sides.add(Object.values(swing.sides()).join(' '));
+      swing.advance(IMAGE);
+    }
+
+    expect([...sides].filter((pair) => pair !== `${to} ${to + 1}`)).toEqual(seen);
+  });
+
+  it('goes to the next stop, or back to the one before, and no further than the last', () => {
+    const swing = onAPageAt(LAST_STOP - 1);
+    const asked: number[] = [];
+    swing.onScrollRequest((scroll) => asked.push(scroll));
+    swing.goForward();
+    swing.goForward();
+    swing.goBack();
+
+    expect(asked).toEqual([LAST_STOP, LAST_STOP, LAST_STOP - 1].map(scrollToStop));
+  });
 });
 
 describe('the rope for who prefers less motion', () => {
-  it('hangs still on the home page, and stays where a hand leaves it', () => {
+  it('hangs straight and still on the home page, so that both sides are read at once', () => {
     const swing = createSwing(LAST_STOP);
     swing.preferLessMotion(true);
-    const [first, ...others] = anglesDuring(2, swing);
 
-    expect(others.every((angle) => angle === first)).toBe(true);
+    expect(anglesDuring(2, swing).every((angle) => angle === 0)).toBe(true);
+  });
+
+  it('rests on the home page until a hand takes it, then once the hand leaves it', () => {
+    const swing = createSwing(LAST_STOP);
+    let stirred = 0;
+    swing.preferLessMotion(true);
+    swing.onStir(() => (stirred += 1));
+    const atFirst = swing.isAtRest();
+    swing.grab();
+
+    expect([atFirst, swing.isAtRest(), stirred]).toEqual([true, false, 1]);
+
+    swing.dragTo(0.3);
+    swing.letGo();
+    expect(swing.isAtRest()).toBe(true);
+    expect(swing.angle()).toBe(0.3);
+  });
+
+  it('swings again when the visitor accepts motion again', () => {
+    const swing = createSwing(LAST_STOP);
+    let stirred = 0;
+    swing.preferLessMotion(true);
+    swing.onStir(() => (stirred += 1));
+    swing.preferLessMotion(false);
+
+    expect(stirred).toBe(1);
+    expect(Math.max(...anglesDuring(20, swing))).toBeGreaterThan(0.5);
   });
 
   it('goes from a stop to the next at once, without crossing the screen', () => {

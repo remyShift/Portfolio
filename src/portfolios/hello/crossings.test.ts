@@ -29,4 +29,14 @@ describe('a line that crosses itself', () => {
 
     expect(Math.abs(line[0]!.z - line.at(-1)!.z)).toBeLessThan(THICKNESS / 100);
   });
+
+  it('passes in front of a ring too, however far the ring has gone before it', () => {
+    const ring = '-1,0 0,1 1,0 0,-1 -1,0';
+    const line = traceLine(readStrokes(`${ring} / -1.02,.1 1.02,.1`));
+
+    const across = line.slice(line.findLastIndex(({ ink }) => ink === 0) + 1);
+
+    expect(across[0]!.z).toBeGreaterThan(0.05);
+    expect(across.at(-1)!.z).toBeGreaterThan(0.05);
+  });
 });
