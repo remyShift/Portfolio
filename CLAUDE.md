@@ -90,6 +90,7 @@ Also:
 - A squash turns every other author of the branch into a co-author: give it an explicit message, then read the commit on `main`.
 - Claude commits, pushes, opens pull requests and merges them without asking. It asks Rémy about the product, the content, the repository settings and the secrets.
 - A pull request merges when the CI and the `claude-review` status both pass on its last commit. After a fix, add the `claude-review` label to ask for a new pass.
+- Vercel deploys `main` and the branch `preview`, no other: the free plan stops at 100 deployments a day, production included. To try a branch on a real phone before it merges, push it there: `git push --force origin HEAD:preview`. One branch at a time.
 - A pull request fills `.github/PULL_REQUEST_TEMPLATE.md`, and says which tests came first.
 - **A pull request that changes what is on screen shows it with real captures**: screenshots for a static change, a recording for anything that moves, before and after for something that existed, on a phone and on a wide screen when the two differ. They are published without asking Rémy again. Text stands in for them only when nothing changes on screen, in one line.
 - Captures hold no real person's data, and nothing about a client. When one is impossible in the session, say so to Rémy and in the Visuals section, instead of describing the screen.
