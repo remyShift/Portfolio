@@ -1,0 +1,65 @@
+{
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "Je cherche un poste ou une mission à temps plein à partir du {date}"
+    },
+    "now": {
+      "when": "Disponible maintenant",
+      "text": "Je suis disponible maintenant pour un poste ou une mission à temps plein"
+    }
+  },
+  "outfit": "La tenue :",
+  "outfits": {
+    "name": "bonnet noir, doudoune noire, baggy noir et paires rouges",
+    "kasten": "casquette noire, doudoune orange, baggy écru et paires blanches",
+    "e-commerce": "bonnet crème, hoodie crème, baggy vert sapin et paires crème",
+    "kicksfolio": "casquette marron, hoodie marron, baggy beige et paires jaunes",
+    "drumn-learn": "bonnet rose, doudoune violette, baggy bleu nuit et paires roses",
+    "enigma": "casquette vert gobelin, hoodie rouge, baggy bleu marine et paires jaunes",
+    "career": "bonnet bleu, hoodie gris, denim large et paires blanches",
+    "contact": "bonnet rouge, doudoune blanche, baggy noir et paires rouges"
+  },
+  "projects": {
+    "kasten": {
+      "name": "Kasten",
+      "line": "Mes notes, rangées comme une vieille bibliothèque.",
+      "story": "Des fiches, des tiroirs, un tableau de liège pour les liens. On interroge l'archiviste, il cherche dans les notes et répond en citant ses sources. Publié en open source sur npm."
+    },
+    "e-commerce": {
+      "name": "Oli's Lab",
+      "line": "Une boutique refaite en équipe, sans baisser le rideau.",
+      "story": "On remplaçait petit à petit un ancien code par Next.js, TypeScript et un nouveau CMS, pendant que les clients achetaient. J'ai porté ce CMS et travaillé sur la recherche, le panier et la commande."
+    },
+    "kicksfolio": {
+      "name": "KicksFolio",
+      "line": "L'app que je cherchais pour gérer mes sneakers.",
+      "story": "On scanne le code-barres de la boîte, la paire s'ajoute et l'app estime sa valeur. Menée seul jusqu'à l'App Store, avec plus de cent téléchargements le premier week-end."
+    },
+    "drumn-learn": {
+      "name": "Drum'n Learn",
+      "line": "Une boîte à rythmes, faite à quatre en deux semaines.",
+      "story": "Pour apprendre des rythmes par style de musique et partager les siens. Notre projet de fin au Wagon. Avec une camarade, j'ai codé la boîte à rythmes elle-même."
+    },
+    "enigma": {
+      "name": "Enigma",
+      "line": "Des gobelins ont enlevé un papi. À toi de le sauver.",
+      "story": "Un jeu d'aventure écrit à trois à Ada Tech School. Un labyrinthe dans la brume, de la lave et une île dans le ciel. Il se joue dans le navigateur."
+    }
+  },
+  "links": {
+    "kasten": "Voir le code de Kasten",
+    "e-commerce": "Voir le site d'Oli's Lab",
+    "drumn-learn": "Voir le code de Drum'n Learn",
+    "enigma": "Jouer à Enigma"
+  },
+  "career": {
+    "title": "Mon parcours",
+    "watchTalk": "Voir le talk en vidéo"
+  },
+  "contact": {
+    "title": "On se voit ?",
+    "text": "{availability}, côté front ou fullstack, à Lyon ou en télétravail. Écris-moi, je m'habille.",
+    "write": "M'écrire"
+  }
+}

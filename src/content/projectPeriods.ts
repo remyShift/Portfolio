@@ -17,3 +17,7 @@ const SCHOOLS: Partial<Record<ProjectId, string>> = { 'drumn-learn': 'le-wagon',
 export function periodOf(project: ProjectId): Period {
   return periodNamed(SCHOOLS[project] ?? project);
 }
+
+export function projectMadeAt(school: string): ProjectId | undefined {
+  return PROJECTS_FROM_THE_LATEST.find((project) => SCHOOLS[project] === school);
+}

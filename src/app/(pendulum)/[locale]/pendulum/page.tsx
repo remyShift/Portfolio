@@ -1,8 +1,8 @@
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { portfolioMetadata } from '@/app/metadata';
-import { pageWordsIn } from '@/app/provisional/pageWords';
-import ProvisionalPage from '@/app/provisional/ProvisionalPage';
 import { inEveryLanguage } from '@/language/inEveryLanguage';
+import PendulumPage, { type PageWords } from '@/portfolios/pendulum/PendulumPage';
+import { pendulumWordsIn } from '@/portfolios/pendulum/pendulumWords';
 import type { Locale } from '@/types/locale';
 
 type Params = Promise<{ locale: string }>;
@@ -12,14 +12,20 @@ export async function generateMetadata({ params }: { params: Params }) {
   return portfolioMetadata('pendulum', locale as Locale);
 }
 
-export default async function PendulumPage({ params }: { params: Params }) {
+export default async function Page({ params }: { params: Params }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return (
-    <ProvisionalPage
-      portfolio="pendulum"
-      words={await inEveryLanguage((language) => pageWordsIn('pendulum', language))}
-    />
-  );
+  return <PendulumPage words={await inEveryLanguage(pageWordsIn)} />;
+}
+
+async function pageWordsIn(locale: Locale): Promise<PageWords> {
+  const t = await getTranslations({ locale, namespace: 'pendulum' });
+  const tWheel = await getTranslations({ locale, namespace: 'wheel' });
+  return {
+    title: t('title'),
+    otherLanguage: t('otherLanguage'),
+    wheel: tWheel('link'),
+    pendulum: pendulumWordsIn(locale),
+  };
 }

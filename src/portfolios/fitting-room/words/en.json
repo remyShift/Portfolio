@@ -1,0 +1,65 @@
+{
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "I'm looking for a full-time job or contract from {date}"
+    },
+    "now": {
+      "when": "Available now",
+      "text": "I'm available now for a full-time job or contract"
+    }
+  },
+  "outfit": "The outfit:",
+  "outfits": {
+    "name": "black beanie, black puffer, black baggy trousers and red sneakers",
+    "kasten": "black cap, orange puffer, ecru baggy trousers and white sneakers",
+    "e-commerce": "cream beanie, cream hoodie, dark green baggy trousers and cream sneakers",
+    "kicksfolio": "brown cap, brown hoodie, beige baggy trousers and yellow sneakers",
+    "drumn-learn": "pink beanie, purple puffer, midnight blue baggy trousers and pink sneakers",
+    "enigma": "goblin green cap, red hoodie, navy baggy trousers and yellow sneakers",
+    "career": "blue beanie, grey hoodie, wide denim and white sneakers",
+    "contact": "red beanie, white puffer, black baggy trousers and red sneakers"
+  },
+  "projects": {
+    "kasten": {
+      "name": "Kasten",
+      "line": "My notes, filed like an old library.",
+      "story": "Index cards, drawers, a corkboard for the links. You ask the archivist, it searches the notes and answers with its sources. Released as open source on npm."
+    },
+    "e-commerce": {
+      "name": "Oli's Lab",
+      "line": "A store rebuilt as a team, without closing up shop.",
+      "story": "We were replacing older code, bit by bit, with Next.js, TypeScript and a new CMS, while people were shopping. I led the way on that CMS and worked on search, the cart and checkout."
+    },
+    "kicksfolio": {
+      "name": "KicksFolio",
+      "line": "The app I wanted for my own sneakers.",
+      "story": "Scan the barcode on the box, the pair is added and the app estimates what it's worth. I took it to the App Store on my own, and it passed a hundred downloads on its first weekend."
+    },
+    "drumn-learn": {
+      "name": "Drum'n Learn",
+      "line": "A drum machine, built by four of us in two weeks.",
+      "story": "To learn rhythms by style of music and share your own. It was our final project at Le Wagon. With a teammate, I coded the drum machine itself."
+    },
+    "enigma": {
+      "name": "Enigma",
+      "line": "Goblins kidnapped a grandpa. Go and get him back.",
+      "story": "An adventure game that three of us wrote at Ada Tech School. A maze in the fog, lava and an island in the sky. You can play it in your browser."
+    }
+  },
+  "links": {
+    "kasten": "See the code of Kasten",
+    "e-commerce": "Visit Oli's Lab",
+    "drumn-learn": "See the code of Drum'n Learn",
+    "enigma": "Play Enigma"
+  },
+  "career": {
+    "title": "My career",
+    "watchTalk": "Watch the talk, in French"
+  },
+  "contact": {
+    "title": "Shall we meet?",
+    "text": "{availability}, front end or full stack, in Lyon or remote. Write to me, I'm getting dressed.",
+    "write": "Write to me"
+  }
+}

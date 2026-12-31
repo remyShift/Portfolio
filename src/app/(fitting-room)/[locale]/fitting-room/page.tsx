@@ -1,8 +1,8 @@
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { portfolioMetadata } from '@/app/metadata';
-import { pageWordsIn } from '@/app/provisional/pageWords';
-import ProvisionalPage from '@/app/provisional/ProvisionalPage';
 import { inEveryLanguage } from '@/language/inEveryLanguage';
+import FittingRoomStage, { type StageWords } from '@/portfolios/fitting-room/FittingRoomStage';
+import { roomWordsIn } from '@/portfolios/fitting-room/roomWords';
 import type { Locale } from '@/types/locale';
 
 type Params = Promise<{ locale: string }>;
@@ -16,10 +16,16 @@ export default async function FittingRoomPage({ params }: { params: Params }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return (
-    <ProvisionalPage
-      portfolio="fitting-room"
-      words={await inEveryLanguage((language) => pageWordsIn('fitting-room', language))}
-    />
-  );
+  return <FittingRoomStage words={await inEveryLanguage(stageWordsIn)} />;
+}
+
+async function stageWordsIn(locale: Locale): Promise<StageWords> {
+  const t = await getTranslations({ locale, namespace: 'fittingRoom' });
+  const tWheel = await getTranslations({ locale, namespace: 'wheel' });
+  return {
+    title: t('title'),
+    otherLanguage: t('otherLanguage'),
+    wheel: tWheel('link'),
+    room: roomWordsIn(locale),
+  };
 }

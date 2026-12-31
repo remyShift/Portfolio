@@ -1,0 +1,60 @@
+{
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "I'm looking for a full-time job or contract from {date}"
+    },
+    "now": {
+      "when": "Available now",
+      "text": "I'm available now for a full-time job or contract"
+    }
+  },
+  "welcome": "Here I am, slightly larger than life. Climb down my clothes: everything is tucked inside.",
+  "jacket": {
+    "title": "Inside my jacket",
+    "line": "My projects hang in the lining.",
+    "tags": {
+      "kasten": {
+        "name": "Kasten",
+        "line": "My notes, filed like an old library.",
+        "story": "Index cards, drawers, a corkboard for the links. You ask the archivist, it searches my Obsidian notes and answers with its sources. I built it for myself, then released it as open source on npm. Anyone can write a plugin and submit it."
+      },
+      "e-commerce": {
+        "name": "Oli's Lab",
+        "line": "A store rebuilt as a team, without closing up shop.",
+        "story": "Bit by bit, we were replacing older code with Next.js, TypeScript and a new CMS, while people were shopping. I led the way on that CMS, from the first prototype to building it with the team, and worked on search, the cart and checkout."
+      },
+      "kicksfolio": {
+        "name": "KicksFolio",
+        "line": "The app I wanted for my own sneakers.",
+        "story": "Scan the barcode on the box, the pair is added and the app estimates what it's worth. A simple link shows your collection to anyone. I took it to the App Store on my own, and it passed a hundred downloads on its first weekend."
+      },
+      "drumn-learn": {
+        "name": "Drum'n Learn",
+        "line": "An online drum machine, built by four of us in two weeks.",
+        "story": "Learn rhythms by style of music, and share your own. It was our final project at Le Wagon. With a teammate, I coded the drum machine itself. Four days before the end, we moved the whole app from mobile to desktop."
+      },
+      "enigma": {
+        "name": "Enigma",
+        "line": "Goblins kidnapped a grandpa. Go and get him back.",
+        "story": "An adventure game on Pico-8, a retro console that only exists as software. Three of us wrote it at Ada Tech School. A maze in the fog, lava and an island in the sky. You can play it right in your browser."
+      }
+    },
+    "links": {
+      "kasten": "See the code of Kasten",
+      "e-commerce": "Visit Oli's Lab",
+      "drumn-learn": "See the code of Drum'n Learn",
+      "enigma": "Play Enigma"
+    }
+  },
+  "jeans": {
+    "title": "My career, sewn by hand",
+    "line": "One patch for each step, from the latest to the first.",
+    "talk": "Watch the talk, in French"
+  },
+  "sneakers": {
+    "title": "You've reached my feet",
+    "text": "{availability}, front end or full stack, in Lyon or remote. No need to shout, write to me at {address}.",
+    "write": "Write to me"
+  }
+}
