@@ -13,10 +13,6 @@ name: Claude review
 # only change the version of a package or an action, which the CI checks. So the status is
 # set to success, without a review, on every head that Dependabot pushes. A head
 # pushed by someone else is reviewed when they add the label.
-#
-# A pull request that only changes the career, which Rémy writes in a form (ADR 0014), gets
-# the same: the CI checks what the file says, and a review would cost more than the change.
-# Adding the label asks for one all the same.
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review, labeled]
@@ -42,39 +38,8 @@ jobs:
           STATUS_URL: repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}
         run: gh api "$STATUS_URL" -f state=success -f context=claude-review -f description="Dependency update, checked by the CI"
 
-  career-update:
-    if: >-
-      github.actor != 'dependabot[bot]' &&
-      github.event.action != 'labeled'
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: read
-      statuses: write
-    outputs:
-      is-alone: ${{ steps.files.outputs.is-alone }}
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - name: Look for anything else than the career
-        id: files
-        env:
-          FILES_URL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files
-        run: |
-          is_alone=$(gh api "$FILES_URL" --jq 'map([.filename, .status]) == [["src/content/experiences.json", "modified"]]')
-          echo "is-alone=$is_alone" >> "$GITHUB_OUTPUT"
-
-      - name: Let the career through
-        if: steps.files.outputs.is-alone == 'true'
-        env:
-          STATUS_URL: repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}
-        run: gh api "$STATUS_URL" -f state=success -f context=claude-review -f description="Career update, checked by the CI"
-
-  # Without an answer from the job before, it reviews.
   review:
-    needs: career-update
     if: >-
-      !cancelled() &&
-      needs.career-update.outputs.is-alone != 'true' &&
       github.event.pull_request.draft == false &&
       github.actor != 'dependabot[bot]' &&
       github.event.action != 'synchronize' &&

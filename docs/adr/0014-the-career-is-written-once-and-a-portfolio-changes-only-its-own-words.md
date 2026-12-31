@@ -2,7 +2,7 @@
 
 An experience is one entry of `src/content/experiences.json`: its months, then its title, its text and, when there is more to tell, its story, in French and in English. Every portfolio that tells the career reads that entry, so adding one adds it everywhere. A portfolio that says it differently has its own words in `variants`, under its name, and takes the shared ones for whatever it leaves out. Rémy chose it on 31 December 2026, to add an experience or change its words by himself, without paying for a session of Claude.
 
-He edits the file through a form, Pages CMS, described in `.pages.yml`, which commits to a branch of the repository. The form, then the CI, refuse a missing language, a month that is not one, or a text too long for where it is shown. A pull request that changes only this file merges without a review by Claude.
+He edits the file through a form, Pages CMS, described in `.pages.yml`, which commits to a branch of the repository. The form, then the CI, refuse a missing language, a month that is not one, or a text too long for where it is shown.
 
 This changes ADR 0003 for the career only. The words of the projects still belong to each portfolio.
 
