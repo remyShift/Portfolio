@@ -8,7 +8,7 @@ export function scrollsAnswer(key: string, swing: Pick<Swing, 'angle' | 'sides'>
   const side = document.activeElement?.closest<HTMLElement>('[data-side]');
   // Why the rope: the focus stays in an answer after the rope has covered it.
   if (!way || side?.dataset.side !== String(widestSide(swing))) return false;
-  return [...side.children].some((content) => canScroll(content, way));
+  return [...(side.querySelector('[data-upright]')?.children ?? [])].some((content) => canScroll(content, way));
 }
 
 function widestSide({ angle, sides }: Pick<Swing, 'angle' | 'sides'>) {
