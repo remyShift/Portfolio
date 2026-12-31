@@ -12,7 +12,7 @@ const LETTERS_OF_THE_OPENING = { film: DARK, letters: '#ffb8d9' };
 const LOOKS: Partial<Record<string, Look>> = {
   opening: { ground: '#ffb8d9', ink: DARK, ...LETTERS_OF_THE_OPENING },
   kasten: { ground: '#ff5a1f', ink: DARK, ...LETTERS_OF_THE_OPENING },
-  talk: { ground: '#ffd9cf', ink: DARK, film: '#d9301a', letters: '#ffe9d6' },
+  talk: { ground: '#ffd9cf', ink: DARK, film: '#0d2240', letters: '#ffe9d6' },
   'e-commerce': { ground: '#164534', ink: '#ffe3d6', ...LETTERS_OF_THE_OPENING },
   kicksfolio: { ground: '#ffc42e', ink: DARK, ...LETTERS_OF_THE_OPENING },
   spash: { ground: '#c9f0df', ink: '#0c2a22', film: '#1f6f5c', letters: '#e9ffd1' },

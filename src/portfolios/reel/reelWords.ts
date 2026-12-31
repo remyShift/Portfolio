@@ -25,7 +25,9 @@ interface Told {
 
 export type FrameWords = Frame &
   Told & {
-    /** Written on the film, as large as the frame. A project shows its picture instead. */
+    /** Shown on the film: where it is, from `public/`. None when letters say it. */
+    picture: string | null;
+    /** Written on the film, as large as the frame, when there is no picture. */
     letters: string;
     /** Its months, as in a sentence. */
     dates: string;
@@ -57,6 +59,7 @@ export function reelWordsIn(locale: Locale, { today, availableFrom = AVAILABLE_F
     return {
       ...frame,
       ...told,
+      picture: pictureOf(frame),
       letters: lettersOf({ id: frame.id, title: told.title }, locale),
       dates: writePeriods(locale, periodsOf(frame)),
       stacks: frame.kind === 'project' ? nameStacks(PROJECTS[frame.id].stacks) : '',
@@ -89,6 +92,13 @@ function toldOf({ kind, id }: Frame, { words, locale, availableFrom }: Teller): 
 function periodsOf(frame: Frame): Period[] {
   if (frame.kind === 'project') return [periodOf(frame.id)];
   return frame.kind === 'step' ? [periodNamed(frame.id)] : [];
+}
+
+/** The first slide of the talk, cut to the shape of a frame. */
+const STEP_PICTURES: Partial<Record<string, string>> = { talk: '/assets/img/reel/talk.jpg' };
+
+function pictureOf({ kind, id }: Frame): string | null {
+  return (kind === 'project' ? PROJECTS[id].image : STEP_PICTURES[id]) ?? null;
 }
 
 /** Where a step leads, when it can be seen somewhere. */

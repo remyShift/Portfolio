@@ -41,8 +41,14 @@ describe('the words of the reel', () => {
   });
 
   it('write on the film what a step is known for, or its title when nobody chose any letters', () => {
-    expect(frameOf('talk').letters).toBe('45 MIN');
+    expect(frameOf('maximo').letters).toBe('DING DONG');
     expect(lettersOf({ id: 'next-job', title: 'Chez Kiwi' }, 'fr')).toBe('CHEZ KIWI');
+  });
+
+  it('show the picture of a project, the first slide of the talk, and letters elsewhere', () => {
+    expect(frameOf('kasten').picture).toBe(PROJECTS.kasten.image);
+    expect(frameOf('talk').picture).toBe('/assets/img/reel/talk.jpg');
+    expect(frameOf('spash').picture).toBeNull();
   });
 
   it('give the months of what is told, its stack and where it can be seen', () => {
