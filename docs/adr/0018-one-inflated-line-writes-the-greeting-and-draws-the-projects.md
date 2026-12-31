@@ -10,7 +10,7 @@ There are three colours, and the visitor changes them on the page: silver on ora
 
 The page is its own text version. Each section fills the screen and leaves room for its drawing, and the scene stays behind them, so what is read is the same with or without it.
 
-On the wheel it has a periwinkle seat, and with seven portfolios the wheel has seven seats, one for each. Its miniature is the first word of the page, in silver over the orange waves, so that the line writes it again in the same place once the camera is in.
+On the wheel it has a periwinkle seat, and with seven portfolios the wheel has seven seats, one for each. Its miniature is the word "salut", in silver over the orange waves, where the page writes its first word. It is the same for everyone: an English visitor goes in through "salut" and reads "hello", and a visitor who picked another colour before goes in through the orange one.
 
 ## Considered Options
 
