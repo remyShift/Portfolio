@@ -23,6 +23,7 @@ describe('the words of an experience', () => {
     expect(wordsOf(experienceFrom('2028-02'), { locale: 'en', portfolio: 'shift24' })).toEqual({
       title: 'A job',
       text: 'What I did there.',
+      story: 'What I did there.',
     });
   });
 
@@ -35,7 +36,24 @@ describe('the words of an experience', () => {
     expect(wordsOf(experience, { locale: 'fr', portfolio: 'sneakers' })).toEqual({
       title: 'Un poste',
       text: 'Son histoire est dans sa boîte.',
+      story: 'Son histoire est dans sa boîte.',
     });
+  });
+
+  it('tell its story in the short text when nothing longer is written', () => {
+    expect(wordsOf(experienceFrom('2028-02'), { locale: 'en', portfolio: 'gameboy' }).story).toBe('What I did there.');
+  });
+
+  it('tell the story of the portfolio, or the shared one', () => {
+    const shared = experienceFrom('2028-02');
+    const experience = {
+      ...shared,
+      fr: { ...shared.fr, story: 'Toute l’histoire.' },
+      variants: { gameboy: { fr: { story: 'La suite est dans la cartouche.' } } },
+    };
+
+    expect(wordsOf(experience, { locale: 'fr', portfolio: 'gameboy' }).story).toBe('La suite est dans la cartouche.');
+    expect(wordsOf(experience, { locale: 'fr', portfolio: 'shift24' }).story).toBe('Toute l’histoire.');
   });
 
   it('are the shared ones where the form left a field empty', () => {
@@ -44,7 +62,7 @@ describe('the words of an experience', () => {
       variants: { sneakers: { fr: { title: '', text: ' ' } } },
     };
 
-    expect(wordsOf(experience, { locale: 'fr', portfolio: 'sneakers' })).toEqual(experience.fr);
+    expect(wordsOf(experience, { locale: 'fr', portfolio: 'sneakers' })).toMatchObject(experience.fr);
   });
 });
 

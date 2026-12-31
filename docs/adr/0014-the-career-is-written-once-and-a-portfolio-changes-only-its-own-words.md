@@ -1,12 +1,12 @@
 # The career is written once and a portfolio changes only its own words
 
-An experience is one entry of `src/content/experiences.json`: its months, then its title and its text in French and in English. Every portfolio that tells the career reads that entry, so adding one adds it everywhere. A portfolio that says it differently has its own words in `variants`, under its name, and takes the shared ones for whatever it leaves out. Rémy chose it on 31 December 2026, to add an experience or change its words by himself, without paying for a session of Claude.
+An experience is one entry of `src/content/experiences.json`: its months, then its title, its text and, when there is more to tell, its story, in French and in English. Every portfolio that tells the career reads that entry, so adding one adds it everywhere. A portfolio that says it differently has its own words in `variants`, under its name, and takes the shared ones for whatever it leaves out. Rémy chose it on 31 December 2026, to add an experience or change its words by himself, without paying for a session of Claude.
 
 He edits the file through a form, Pages CMS, which commits to a branch of the repository. The CI then refuses a missing language, a month that is not one, or a text too long for where it is shown.
 
 This changes ADR 0003 for the career only. The words of the projects still belong to each portfolio.
 
-The portfolios move to the file one after the other. The pile and the shop read their words there. The mountain and the building only take their dates from it until their steps can stand without a drawing of their own.
+The portfolios move to the file one after the other. The pile, the shop and the mountain read their words there. A step that nobody has drawn stands on the mountain beside an office, and the trail gets longer. The building only takes its dates from the file until it has a room for such a step.
 
 ## Considered Options
 

@@ -1,7 +1,8 @@
 import { hasReached } from '@/portfolios/gameboy/mountain/climber';
+import { entryAt, yearAt } from '@/portfolios/gameboy/mountain/entries';
 import type { Place } from '@/portfolios/gameboy/mountain/trail';
 import { INK, RED, SUN, WHITE } from './colors';
-import { CAREER_POINTS, STOP_POINTS } from './geography';
+import { CAREER_POINTS, pointOfStop } from './geography';
 import type { MountainFrame } from './mountainPicture';
 import { LETTER, type Pixels, type Point, SCREEN_WIDTH } from './pixels';
 
@@ -13,30 +14,30 @@ export function paintSigns(pixels: Pixels, frame: MountainFrame) {
   const signAt = (place: Place, text: string, [x, y]: Point) =>
     paintSign(pixels, text, { x, y: y - viewTop, color: screen.place === place ? RED : INK });
 
-  const [summitX, summitY] = STOP_POINTS.summit;
+  const [summitX, summitY] = pointOfStop('summit');
   paintFlag(pixels, RED, { x: summitX, y: summitY - viewTop, height: 30, beat });
   signAt('summit', copy.years.summit, [summitX - 34, summitY - 24]);
 
   for (const [step, [x, y]] of CAREER_POINTS) {
     paintFlag(pixels, SUN, { x: x + 15, y: y - viewTop, height: 20, beat });
-    signAt(step, copy.years[step], [x - 34, y - 12]);
+    signAt(step, yearAt(step, copy), [x - 34, y - 12]);
   }
   if (screen.view.kind === 'reading') return;
 
   for (const side of ['tent', 'radio'] as const) {
-    signAt(side, copy.signs[side], [CAMP_SIGNS[side], STOP_POINTS.camp[1] + 8]);
+    signAt(side, copy.signs[side], [CAMP_SIGNS[side], pointOfStop('camp')[1] + 8]);
   }
   const { place } = screen;
   if (place !== 'camp' && place !== 'tent' && place !== 'radio') {
-    const [x, y] = STOP_POINTS[place];
-    signAt(place, copy.entries[place].title, [x, y + 8]);
+    const [x, y] = pointOfStop(place);
+    signAt(place, entryAt(place, copy).title, [x, y + 8]);
   }
 }
 
 /** At the camp, where everybody starts: the ways out, and the button that opens the menu. */
 export function paintWaysOut(pixels: Pixels, { copy, screen, climber, viewTop, beat }: MountainFrame) {
   if (screen.place !== 'camp' || screen.view.kind !== 'trail' || !hasReached(climber, 'camp')) return;
-  const [x, campY] = STOP_POINTS.camp;
+  const [x, campY] = pointOfStop('camp');
   const y = campY - viewTop;
 
   paintSign(pixels, copy.signs.menu, { x: SCREEN_WIDTH, y: 22, color: INK });

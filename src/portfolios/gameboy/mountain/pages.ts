@@ -8,9 +8,17 @@ export type Page = readonly string[];
 export function pagesOf(text: string): Page[] {
   const lines = linesOf(text);
   const pageCount = Math.ceil(lines.length / LINES_PER_PAGE);
-  return Array.from({ length: pageCount }, (_, page) =>
+  const pages = Array.from({ length: pageCount }, (_, page) =>
     lines.slice(page * LINES_PER_PAGE, (page + 1) * LINES_PER_PAGE),
   );
+  return withoutLoneWord(pages);
+}
+
+/** Nobody turns a page for a single word: the line before it comes along. */
+function withoutLoneWord(pages: string[][]): Page[] {
+  const [last, beforeLast, ...others] = pages.toReversed();
+  if (!last || !beforeLast || last.length > 1 || last[0]?.includes(' ')) return pages;
+  return [...others.toReversed(), beforeLast.slice(0, -1), [...beforeLast.slice(-1), ...last]];
 }
 
 /** The whole text again, for where no line is too long. */

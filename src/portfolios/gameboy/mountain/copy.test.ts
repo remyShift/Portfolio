@@ -3,8 +3,10 @@ import { AVAILABLE_FROM, PROJECTS } from '@/content/facts';
 import { routing } from '@/i18n/routing';
 import type { Locale } from '@/types/locale';
 import { mountainCopyIn } from './copy';
+import { entryAt } from './entries';
 import { SHOWN_PROJECTS } from './mountainScreen';
 import { LINE_LENGTH } from './pages';
+import { CAREER_STEPS } from './trail';
 
 const COPIES = { fr: mountainCopyIn('fr'), en: mountainCopyIn('en') };
 
@@ -24,7 +26,7 @@ describe.each(COPIES_OVER_TIME)('the copy of the mountain in $locale, $moment', 
   const entries = Object.entries(copy.entries);
 
   it('has something to read at every place', () => {
-    expect(entries).toHaveLength(13);
+    expect(Object.keys(copy.entries).toSorted()).toEqual(['summit', 'tent', 'radio', ...CAREER_STEPS].toSorted());
     for (const [, { title, subtitle, pages }] of entries) {
       expect(title).toBeTruthy();
       expect(subtitle).toBeTruthy();
@@ -77,7 +79,7 @@ describe.each(COPIES_OVER_TIME)('the copy of the mountain in $locale, $moment', 
       "Drum'n Learn",
       'Enigma',
     ]);
-    expect(copy.entries['e-commerce'].title).toContain(copy.projects['e-commerce']);
+    expect(entryAt('e-commerce', copy).title).toContain(copy.projects['e-commerce']);
   });
 });
 
@@ -104,9 +106,9 @@ describe('the dates of the mountain', () => {
   });
 
   it('tells a step of one month, and one of several', () => {
-    expect(COPIES.fr.entries.talk.subtitle).toBe('05 / 2026');
-    expect(COPIES.fr.entries.spash.subtitle).toBe('01 / 2025 - 06 / 2025');
-    expect(COPIES.en.entries['e-commerce'].subtitle).toBe('09 / 2025 - 12 / 2026');
+    expect(entryAt('talk', COPIES.fr).subtitle).toBe('05 / 2026');
+    expect(entryAt('spash', COPIES.fr).subtitle).toBe('01 / 2025 - 06 / 2025');
+    expect(entryAt('e-commerce', COPIES.en).subtitle).toBe('09 / 2025 - 12 / 2026');
   });
 
   it('marks each step with the year it started', () => {

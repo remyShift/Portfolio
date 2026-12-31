@@ -1,11 +1,11 @@
 import { AVAILABLE_FROM, EMAIL_ADDRESS, type Period, PROJECTS } from '@/content/facts';
 import { sayAvailability } from '@/content/availability';
-import { periodNamed } from '@/content/experiences';
+import { type Experience, EXPERIENCES, periodOfExperience, wordsOf } from '@/content/experiences';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
-import { type MenuChoice, type ReadablePlace, SHOWN_PROJECTS, type ShownProject } from './mountainScreen';
+import { type MenuChoice, SHOWN_PROJECTS, type ShownProject } from './mountainScreen';
 import { type Page, pagesOf } from './pages';
-import { CAREER_STEPS, type CareerStep } from './trail';
+import type { CareerStep } from './trail';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -17,8 +17,8 @@ export interface Entry {
 
 /** Every word that the mountain shows or says, in one language. */
 export interface MountainCopy {
-  entries: Record<ReadablePlace, Entry>;
-  years: Record<CareerStep | 'summit', string>;
+  entries: Record<'summit' | 'tent' | 'radio', Entry> & Record<CareerStep, Entry>;
+  years: Record<'summit', string> & Record<CareerStep, string>;
   menu: Record<MenuChoice | 'music-off' | 'title', string>;
   projects: Record<ShownProject | 'title', string>;
   /** What each project says once its cartridge is in. */
@@ -35,20 +35,30 @@ export interface MountainCopy {
 type Words = typeof en;
 
 const WORDS: Record<Locale, Words> = { en, fr };
-const READABLE_PLACES: readonly ReadablePlace[] = ['summit', 'tent', 'radio', ...CAREER_STEPS];
-
 export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): MountainCopy {
   const words = WORDS[locale];
   const availability = sayAvailability(words.availability, { locale, availableFrom });
-  const entryOf = (place: ReadablePlace): Entry => ({
-    title: words.entries[place].title,
-    subtitle: subtitleOf(place, availability.when),
-    pages: pagesOf(words.entries[place].text.replace('{availability}', availability.text)),
-  });
+  const { summit, tent, radio } = words.entries;
+  const stepOf = (experience: Experience): Entry => {
+    const { title, story } = wordsOf(experience, { locale, portfolio: 'gameboy' });
+    return { title, subtitle: writePeriod(periodOfExperience(experience)), pages: pagesOf(story) };
+  };
 
   return {
-    entries: recordOf(READABLE_PLACES, entryOf),
-    years: { ...recordOf(CAREER_STEPS, (step) => yearOf(periodNamed(step).from)), summit: yearOf(availableFrom) },
+    entries: {
+      ...Object.fromEntries(EXPERIENCES.map((experience) => [experience.id, stepOf(experience)])),
+      summit: {
+        title: summit.title,
+        subtitle: availability.when,
+        pages: pagesOf(summit.text.replace('{availability}', availability.text)),
+      },
+      tent: { title: tent.title, subtitle: 'Rémy Cassagne', pages: pagesOf(tent.text) },
+      radio: { title: radio.title, subtitle: EMAIL_ADDRESS, pages: pagesOf(radio.text) },
+    },
+    years: {
+      ...Object.fromEntries(EXPERIENCES.map(({ id, from }) => [id, yearOf(from)])),
+      summit: yearOf(availableFrom),
+    },
     menu: words.menu,
     projects: words.projects,
     cartridges: recordOf(SHOWN_PROJECTS, (project) => pagesOf(words.cartridges[project])),
@@ -57,13 +67,6 @@ export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): 
     signs: words.signs,
     volvic: words.volvic,
   };
-}
-
-function subtitleOf(place: ReadablePlace, available: string): string {
-  if (place === 'summit') return available;
-  if (place === 'tent') return 'Rémy Cassagne';
-  if (place === 'radio') return EMAIL_ADDRESS;
-  return writePeriod(periodNamed(place));
 }
 
 function writePeriod({ from, until }: Period): string {

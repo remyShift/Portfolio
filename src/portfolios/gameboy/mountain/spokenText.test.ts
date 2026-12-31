@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mountainCopyIn } from './copy';
+import { entryAt } from './entries';
 import type { MountainScreen, View } from './mountainScreen';
 import { spokenTextOf } from './spokenText';
 
@@ -27,7 +28,7 @@ describe('what a screen reader says of the screen, which is a picture', () => {
   });
 
   it('tells on the last page what A does there', () => {
-    const lastPage = COPY.entries.talk.pages.length - 1;
+    const lastPage = entryAt('talk', COPY).pages.length - 1;
 
     expect(heard('talk', { kind: 'reading', page: 0 })).not.toMatch(/A: video$/);
     expect(heard('talk', { kind: 'reading', page: lastPage })).toMatch(/A: video$/);

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Direction } from '../buttons';
-import { type Place, placeAfter, TRAIL } from './trail';
+import { CAREER_STEPS, type CareerStep, type Place, placeAfter, TRAIL } from './trail';
+
+// Why: the career goes on, and a new step in experiences.json is the first one down the trail.
+const [LATEST] = CAREER_STEPS as [CareerStep];
 
 const walk = (from: Place, directions: Direction[]) => directions.reduce<Place>(placeAfter, from);
 
@@ -15,7 +18,7 @@ describe('where a direction leads on the mountain', () => {
   });
 
   it('climbs back the same way', () => {
-    expect(walk('kasten', ['up', 'up'])).toBe('summit');
+    expect(walk(LATEST, ['up', 'up'])).toBe('summit');
   });
 
   it('ends at the summit and at the foot of the mountain', () => {
@@ -32,7 +35,7 @@ describe('where a direction leads on the mountain', () => {
   });
 
   it('leaves the tent and the radio by the trail too', () => {
-    expect(placeAfter('tent', 'down')).toBe('kasten');
+    expect(placeAfter('tent', 'down')).toBe(LATEST);
     expect(placeAfter('radio', 'up')).toBe('summit');
   });
 

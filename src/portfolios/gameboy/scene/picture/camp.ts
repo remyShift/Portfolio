@@ -1,8 +1,8 @@
 import { INK, LAMP, RED } from './colors';
-import { STOP_POINTS } from './geography';
+import { pointOfStop } from './geography';
 import type { Pixels } from './pixels';
 
-const [, GROUND] = STOP_POINTS.camp;
+const [, GROUND] = pointOfStop('camp');
 const MAST = 181;
 
 export function paintCamp(pixels: Pixels) {

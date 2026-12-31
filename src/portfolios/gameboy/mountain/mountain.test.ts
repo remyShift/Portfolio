@@ -3,6 +3,10 @@ import { type Button, type Buttons, createButtons } from '../buttons';
 import { climberAt, hasReached } from './climber';
 import { createMountain, type Mountain } from './mountain';
 import type { MountainRequest } from './mountainScreen';
+import { CAREER_STEPS, type CareerStep } from './trail';
+
+// Why: the career goes on, and a new step in experiences.json is the first one down the trail.
+const [LATEST, NEXT] = CAREER_STEPS as [CareerStep, CareerStep];
 
 const FRAME = 1 / 60;
 const CONSOLE = { pageCount: () => 1, isMusicOn: () => true };
@@ -35,17 +39,17 @@ describe('the mountain played with the buttons', () => {
     buttons.release('thumb');
     letTimePass(2);
 
-    expect(place()).toBe('kasten');
-    expect(mountain.climber.get()).toEqual(climberAt('kasten'));
+    expect(place()).toBe(LATEST);
+    expect(mountain.climber.get()).toEqual(climberAt(LATEST));
   });
 
   it('keeps walking for as long as the D-pad is held, one step after the other', () => {
     buttons.hold('thumb', 'down');
     letTimePass(0.1);
-    expect(place()).toBe('kasten');
+    expect(place()).toBe(LATEST);
 
     letTimePass(0.9);
-    expect(place()).not.toBe('kasten');
+    expect(place()).not.toBe(LATEST);
     expect(place()).not.toBe('maximo');
 
     letTimePass(6);
@@ -74,7 +78,7 @@ describe('the mountain played with the buttons', () => {
   it('does not wait for the climber when the visitor presses again', () => {
     press('down', 'down');
 
-    expect(place()).toBe('talk');
+    expect(place()).toBe(NEXT);
   });
 
   it('goes through a menu as fast as the D-pad repeats, wherever the climber is', () => {
@@ -115,6 +119,6 @@ describe('the mountain told in fewer pages', () => {
     pageCount = 2;
     mountain.stayWithinPages();
 
-    expect(mountain.screen.get()).toEqual({ place: 'kasten', view: { kind: 'reading', page: 1 } });
+    expect(mountain.screen.get()).toEqual({ place: LATEST, view: { kind: 'reading', page: 1 } });
   });
 });

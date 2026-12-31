@@ -21,46 +21,6 @@
     "radio": {
       "title": "Contact",
       "text": "Une mission, une question, un avis sur le site ? Écris-moi, l'adresse est juste au-dessus."
-    },
-    "kasten": {
-      "title": "Kasten",
-      "text": "Mes notes Obsidian, rangées comme un vieux fichier de bibliothèque, avec un archiviste qui répond à mes questions. Je l'ai faite pour moi, puis ouverte à tout le monde. La suite est dans la cartouche."
-    },
-    "talk": {
-      "title": "Speaker à Lyon Craft",
-      "text": "Mon premier talk : « Développeur par obstination, ou comment les galères valent mieux que les filières ». En 45 minutes, je raconte mon passage du porte à porte au code en production, avec deux refus à l'école 42, une école quittée et six mois sans mission. J'en retiens que la culture qu'on se construit en route compte plus que la formation qu'on a suivie."
-    },
-    "e-commerce": {
-      "title": "Mission chez Oli's Lab",
-      "text": "Une mission freelance dans une équipe de développeurs. On reconstruisait une boutique de cosmétiques en ligne pendant qu'elle tournait, et de l'extérieur presque rien ne devait changer. La cartouche raconte le reste."
-    },
-    "kicksfolio": {
-      "title": "KicksFolio",
-      "text": "Entre deux missions, j'ai fini l'app que je cherchais pour gérer mes sneakers. Je l'ai menée seul jusqu'à l'App Store. Insère sa cartouche pour la suite."
-    },
-    "spash": {
-      "title": "Développeur chez Spash",
-      "text": "Spash filme des matchs de padel et les fait analyser par une IA. J'ai codé l'outil de debug de l'équipe : il affiche sur la vidéo ce que l'IA a repéré, comme la balle ou les joueurs. Dès la première semaine, il a aidé à mettre en lumière des bugs dans l'IA que mes collègues codaient. J'en avais soigné l'interface, alors les commerciaux s'en sont servis aussi, pour vendre la solution. Il est toujours utilisé aujourd'hui."
-    },
-    "le-wagon": {
-      "title": "Le Wagon",
-      "text": "Un bootcamp web intensif. J'y suis arrivé après six mois à apprendre seul TypeScript, React et Next.js. J'y ai gagné Ruby on Rails, un cadre, et un projet de fin dont je suis fier : Drum'n Learn."
-    },
-    "ada": {
-      "title": "Ada Tech School",
-      "text": "J'y ai appris les bases du web et fait mes premiers projets en équipe. C'est aussi à cette période que j'ai découvert les conférences, les coding dojos et les meetups entre devs. L'école ne me correspondait pas, je suis parti avant la fin et j'ai continué seul."
-    },
-    "second-piscine": {
-      "title": "École 42, deuxième essai",
-      "text": "J'y suis retourné un an après. J'avais appris le C seul entre-temps, j'étais plus rapide et plus structuré. Refusé encore, toujours sans explication. J'ai décidé de continuer à coder quand même."
-    },
-    "first-piscine": {
-      "title": "École 42, premier essai",
-      "text": "Quatre semaines intensives de C pour entrer à l'école. C'est là que j'ai découvert le code, et j'ai accroché tout de suite. À la fin, refusé, sans explication. Je suis retourné vendre, en apprenant le C à côté."
-    },
-    "maximo": {
-      "title": "Commercial chez Maximo",
-      "text": "Je vendais des surgelés en porte à porte. J'y ai appris à vendre : sonner chez des inconnus, encaisser les refus, poser les bonnes questions et cerner le besoin avant de parler du produit."
     }
   },
   "menu": {

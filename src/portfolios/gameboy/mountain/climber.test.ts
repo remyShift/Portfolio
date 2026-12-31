@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { type Climber, climberAfter, climberAt, hasReached } from './climber';
-import type { Place } from './trail';
+import { CAREER_STEPS, type CareerStep, type Place } from './trail';
+
+const [, NEXT] = CAREER_STEPS as [CareerStep, CareerStep];
 
 const FRAME = 1 / 60;
 
@@ -50,7 +52,7 @@ describe('the climber', () => {
 
   it('goes to the tent through the camp', () => {
     expect(climberAfter(climberAt('talk'), 'tent', FRAME).aside).toBe(0);
-    expect(secondsToReach('tent', climberAt('talk'))).toBeLessThan(1);
+    expect(secondsToReach('tent', climberAt(NEXT))).toBeLessThan(1);
   });
 
   it('is there at once for a visitor who asked for less motion', () => {

@@ -1,4 +1,5 @@
 import type { MountainCopy } from '@/portfolios/gameboy/mountain/copy';
+import { entryAt } from '@/portfolios/gameboy/mountain/entries';
 import {
   MENU,
   type MountainScreen,
@@ -84,7 +85,7 @@ interface Reading {
 }
 
 function paintReading(pixels: Pixels, { place, page, isAddressCopied, copy }: Reading) {
-  const { title, subtitle, pages } = copy.entries[place];
+  const { title, subtitle, pages } = entryAt(place, copy);
   paintPage(pixels, {
     title,
     subtitle,
