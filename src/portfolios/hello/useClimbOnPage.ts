@@ -4,7 +4,7 @@ import { stepRead } from './stepRead';
 import type { Visit } from './visit';
 
 // The top of the section is there on the screen when its first step starts to pass.
-const COMING = 0.2;
+const COMING = 0.08;
 
 /** The ball climbs with the reader: each child of the list is a step of the career. Returns the one that is read. */
 export function useClimbOnPage(visit: Visit, listRef: RefObject<HTMLElement | null>): number {

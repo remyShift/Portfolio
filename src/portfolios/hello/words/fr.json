@@ -18,6 +18,13 @@
     "it": "en italien",
     "ja": "en japonais"
   },
+  "menu": {
+    "open": "Ouvrir le menu",
+    "title": "Aller à",
+    "career": "Mon parcours",
+    "contact": "Me contacter",
+    "close": "Fermer"
+  },
   "colours": {
     "legend": "Couleur",
     "silver": "Argent sur orange",

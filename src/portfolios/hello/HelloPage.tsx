@@ -13,9 +13,11 @@ import { useObservable } from '@/scene/useObservable';
 import { type Colour, createColourChoice } from './colours';
 import ColourPicker from './controls/ColourPicker';
 import LanguageLink from './controls/LanguageLink';
+import SectionMenu, { type Place } from './controls/SectionMenu';
 import { BUTTON, PUFF } from './controls/styles';
 import WheelLink from './controls/WheelLink';
 import type { HelloWords, LanguageWords, Project, Step } from './helloWords';
+import LastColour from './LastColour';
 import { LOOKS } from './looks';
 import { useClimbOnPage } from './useClimbOnPage';
 import { useVisitOnPage } from './useVisitOnPage';
@@ -47,10 +49,17 @@ export default function HelloPage({ words }: { words: Translated<PageWords> }) {
   }, []);
 
   return (
-    <main data-line={isUnavailable ? undefined : ''} data-colour={picked} className="text-lg leading-normal">
+    <main
+      data-line={isUnavailable ? undefined : ''}
+      data-colour={picked}
+      suppressHydrationWarning
+      className="text-lg leading-normal"
+    >
+      <LastColour />
       <div className={CONTROLS}>
         <nav className="contents *:justify-self-start">
           <WheelLink label={wheel} />
+          <SectionMenu words={hello.menu} places={placesOf(hello)} />
           <LanguageLink label={otherLanguage} />
         </nav>
         <ColourPicker words={hello.colours} picked={picked} onPick={pick} />
@@ -67,7 +76,18 @@ export default function HelloPage({ words }: { words: Translated<PageWords> }) {
 
 // Why the finger goes through: between the buttons, the page is still there to be scrolled.
 const CONTROLS =
-  'z-10 mx-auto grid grid-cols-[1fr_auto_auto] items-start gap-3 p-3 upright:grid-cols-[1fr_auto] drawn:pointer-events-none drawn:fixed drawn:inset-x-0 drawn:top-0 drawn:**:pointer-events-auto unscripted:static';
+  'z-10 mx-auto grid grid-cols-[auto_1fr_auto_auto] items-start gap-3 p-3 upright:grid-cols-[1fr_auto] drawn:pointer-events-none drawn:fixed drawn:inset-x-0 drawn:top-0 drawn:**:pointer-events-auto unscripted:static';
+
+const CAREER = 'career';
+const CONTACT = 'contact';
+
+function placesOf({ projects, menu }: HelloWords): Place[] {
+  return [
+    ...projects.map(({ project, name }) => ({ id: project, name })),
+    { id: CAREER, name: menu.career },
+    { id: CONTACT, name: menu.contact },
+  ];
+}
 
 function useColour() {
   const [choice] = useState(createColourChoice);
@@ -109,7 +129,7 @@ function Sections({ title, hello, colour, isDrawn, onFailure }: SectionsProps) {
           <ProjectCard key={project.project} project={project} />
         ))}
         <Stairs stairs={stairs} visit={visit} />
-        <Section title={goodbye.title} place={UNDER_THE_WORD}>
+        <Section id={CONTACT} title={goodbye.title} place={UNDER_THE_WORD}>
           <p>
             <OnOneLine address={EMAIL_ADDRESS} text={goodbye.text} />
           </p>
@@ -162,15 +182,16 @@ function Greeted({ visit, languages }: { visit: Visit; languages: LanguageWords 
 }
 
 interface SectionProps {
+  id: string;
   title: string;
   place: string;
   children: ReactNode;
 }
 
-function Section({ title, place, children }: SectionProps) {
+function Section({ id, title, place, children }: SectionProps) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className={`${SECTION} ${place}`}>
+    <section id={id} tabIndex={-1} aria-labelledby={titleId} className={`outline-none ${SECTION} ${place}`}>
       <div className={CARD}>
         <h2
           id={titleId}
@@ -187,7 +208,7 @@ function Section({ title, place, children }: SectionProps) {
 function ProjectCard({ project }: { project: Project }) {
   const { name, line, story, stack, image, link } = project;
   return (
-    <Section title={name} place={BESIDE_THE_DRAWING}>
+    <Section id={project.project} title={name} place={BESIDE_THE_DRAWING}>
       {image && (
         <Image
           src={image}
@@ -234,7 +255,7 @@ function Stairs({ stairs: { title, steps }, visit }: { stairs: HelloWords['stair
   const listRef = useRef<HTMLOListElement>(null);
   const read = useClimbOnPage(visit, listRef);
   return (
-    <Section title={title} place={BESIDE_THE_DRAWING}>
+    <Section id={CAREER} title={title} place={BESIDE_THE_DRAWING}>
       <ol ref={listRef} className={STEPS}>
         {steps.map((step, index) => (
           <li key={step.id} aria-current={index === read ? 'step' : undefined} className={`${STEP} ${DOT}`}>
