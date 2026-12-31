@@ -11,7 +11,7 @@ interface ExperienceWords {
   story?: string;
 }
 
-/** A step of the career, as it is written in `experiences.json`. */
+/** A step of the career. */
 export interface Experience extends Period, Record<Locale, ExperienceWords> {
   id: string;
   /** What a portfolio says in its own words. */
@@ -19,7 +19,17 @@ export interface Experience extends Period, Record<Locale, ExperienceWords> {
 }
 
 /** The only place where the dates and the words of the career are written, by hand or with a form. */
-export const EXPERIENCES: readonly Experience[] = experiences;
+export const EXPERIENCES: readonly Experience[] = experiences.map(readExperience);
+
+/** The file says 03-2027, the way Rémy reads a month in the form. The site says 2027-03, which sorts. */
+export function readExperience(written: Experience): Experience {
+  const from = yearFirst(written.from);
+  return written.until ? { ...written, from, until: yearFirst(written.until) } : { ...written, from };
+}
+
+function yearFirst(month: string): string {
+  return month.split('-').toReversed().join('-');
+}
 
 export function fromTheLatest(written: readonly Experience[]): Experience[] {
   return written.toSorted((one, other) => other.from.localeCompare(one.from));

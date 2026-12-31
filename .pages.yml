@@ -69,19 +69,19 @@ content:
           message: des minuscules, des chiffres et des tirets seulement
       - name: from
         label: Début
-        description: L'année puis le mois, comme 2027-03. Rien avant Maximo, en septembre 2020.
+        description: Le mois puis l'année, comme 03-2027. Rien avant Maximo, en septembre 2020.
         type: string
         required: true
         pattern:
-          regex: '^20\d\d-(0[1-9]|1[0-2])$'
-          message: l'année puis le mois, comme 2027-03
+          regex: '^(0[1-9]|1[0-2])-20\d\d$'
+          message: le mois puis l'année, comme 03-2027
       - name: until
         label: Fin
-        description: Comme 2027-09. Vide pour une expérience d'un seul mois ou en cours.
+        description: Comme 09-2027. Vide pour une expérience d'un seul mois ou en cours.
         type: string
         pattern:
-          regex: '^20\d\d-(0[1-9]|1[0-2])$'
-          message: l'année puis le mois, comme 2027-09
+          regex: '^(0[1-9]|1[0-2])-20\d\d$'
+          message: le mois puis l'année, comme 09-2027
       - name: fr
         label: En français, partout
         component: shared_words
