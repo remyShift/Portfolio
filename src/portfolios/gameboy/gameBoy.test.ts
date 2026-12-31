@@ -3,6 +3,10 @@ import { musicSwitch } from '@/lib/audioSettings';
 import type { Button } from './buttons';
 import { createGameBoy, type GameBoy } from './gameBoy';
 import { mountainCopyIn } from './mountain/copy';
+import { CAREER_STEPS, type CareerStep } from './mountain/trail';
+
+// Why: the career goes on, and a new step in experiences.json is the first one down the trail.
+const [LATEST] = CAREER_STEPS as [CareerStep];
 
 const LONG_ENOUGH_TO_LAND = 10;
 
@@ -19,7 +23,7 @@ describe('the buttons of the console', () => {
 
     press(gameBoy, 'down');
 
-    expect(gameBoy.mountain.screen.get().place).toBe('kasten');
+    expect(gameBoy.mountain.screen.get().place).toBe(LATEST);
   });
 
   it('do nothing on a screen that is off, until it lights up again', () => {
@@ -31,7 +35,7 @@ describe('the buttons of the console', () => {
 
     press(gameBoy, 'light');
     press(gameBoy, 'down');
-    expect(gameBoy.mountain.screen.get().place).toBe('kasten');
+    expect(gameBoy.mountain.screen.get().place).toBe(LATEST);
   });
 });
 

@@ -2,9 +2,10 @@ import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { useOtherLanguage } from '@/language/useOtherLanguage';
 import { type LinkFocus, useLinkFocus } from '@/scene/useLinkFocus';
 import type { Entry, MountainCopy } from './mountain/copy';
+import { entryAt } from './mountain/entries';
 import { offerAt, SHOWN_PROJECTS, type ShownProject } from './mountain/mountainScreen';
 import { textOf } from './mountain/pages';
-import { CAREER_STEPS } from './mountain/trail';
+import { CAREER_STEPS, type CareerStep } from './mountain/trail';
 
 interface TextVersionProps {
   copy: MountainCopy;
@@ -30,15 +31,7 @@ export default function TextVersion({ copy, isShown }: TextVersionProps) {
         <p>{copy.volvic}</p>
         <h2>{copy.signs.trail}</h2>
         {CAREER_STEPS.map((step) => (
-          <section key={step}>
-            <h3>{copy.entries[step].title}</h3>
-            <Story {...copy.entries[step]} />
-            {offerAt(step)?.kind === 'watch-talk' && (
-              <a href={TALK_VIDEO_URL} {...focus}>
-                {copy.entries[step].title} ({copy.signs.watch})
-              </a>
-            )}
-          </section>
+          <Step key={step} step={step} copy={copy} focus={focus} />
         ))}
         <h2>{copy.projects.title}</h2>
         {SHOWN_PROJECTS.map((project) => (
@@ -61,6 +54,21 @@ function Story({ subtitle, pages }: Entry) {
       <p>{subtitle}</p>
       <p>{textOf(pages)}</p>
     </>
+  );
+}
+
+function Step({ step, copy, focus }: { step: CareerStep; copy: MountainCopy; focus: LinkFocus }) {
+  const entry = entryAt(step, copy);
+  return (
+    <section>
+      <h3>{entry.title}</h3>
+      <Story {...entry} />
+      {offerAt(step)?.kind === 'watch-talk' && (
+        <a href={TALK_VIDEO_URL} {...focus}>
+          {entry.title} ({copy.signs.watch})
+        </a>
+      )}
+    </section>
   );
 }
 

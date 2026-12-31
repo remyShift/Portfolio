@@ -16,6 +16,16 @@ describe('a text cut into pages for the small screen', () => {
     expect(pages.flat().every((line) => line.length <= LINE_LENGTH)).toBe(true);
   });
 
+  it('never turns a page for a single word', () => {
+    const fullLine = 'a'.repeat(LINE_LENGTH);
+    const text = [...Array.from({ length: LINES_PER_PAGE }, () => fullLine), 'fin.'].join(' ');
+
+    const pages = pagesOf(text);
+
+    expect(pages.at(-1)).toEqual([fullLine, 'fin.']);
+    expect(textOf(pages)).toBe(text);
+  });
+
   it('loses no word on the way', () => {
     expect(textOf(pagesOf(LONG_TEXT))).toBe(LONG_TEXT);
   });

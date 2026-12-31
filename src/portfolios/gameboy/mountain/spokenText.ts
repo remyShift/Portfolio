@@ -1,5 +1,6 @@
 import type { MountainCopy } from './copy';
 import { type MenuChoice, type MenuView, type MountainScreen, offerAt, type ReadablePlace } from './mountainScreen';
+import { entryAt, yearAt } from './entries';
 import type { Place } from './trail';
 
 /** What a screen reader says each time the screen changes. */
@@ -17,20 +18,21 @@ export function menuLabelOf(choice: MenuChoice, { isMusicOn }: MenuView, { menu 
 }
 
 /** What the A button does on a page, in a word. */
-export function actionAt(place: ReadablePlace, page: number, { entries, signs }: MountainCopy): string {
-  if (page + 1 < entries[place].pages.length) return signs.next;
+export function actionAt(place: ReadablePlace, page: number, copy: MountainCopy): string {
+  const { signs } = copy;
+  if (page + 1 < entryAt(place, copy).pages.length) return signs.next;
   const offer = offerAt(place);
   if (!offer) return signs.close;
   return offer.kind === 'watch-talk' ? signs.watch : signs.write;
 }
 
-function nameOf(place: Exclude<Place, 'camp'>, { entries, years }: MountainCopy): string {
-  const { title } = entries[place];
-  return place === 'tent' || place === 'radio' ? title : `${years[place]}, ${title}`;
+function nameOf(place: Exclude<Place, 'camp'>, copy: MountainCopy): string {
+  const { title } = entryAt(place, copy);
+  return place === 'tent' || place === 'radio' ? title : `${yearAt(place, copy)}, ${title}`;
 }
 
 function pageOf(place: ReadablePlace, page: number, copy: MountainCopy): string {
-  const { title, subtitle, pages } = copy.entries[place];
+  const { title, subtitle, pages } = entryAt(place, copy);
   const heading = page === 0 ? `${title}. ${subtitle}. ` : '';
   return `${heading}${pages[page]?.join(' ') ?? ''} A: ${actionAt(place, page, copy)}`;
 }

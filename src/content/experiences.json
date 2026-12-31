@@ -9,6 +9,16 @@
     "en": {
       "title": "Kasten",
       "text": "My notes, filed like an old library, with an archivist who answers and cites its sources. Built for myself, then opened to everyone."
+    },
+    "variants": {
+      "gameboy": {
+        "fr": {
+          "story": "Mes notes Obsidian, rangées comme un vieux fichier de bibliothèque, avec un archiviste qui répond à mes questions. Je l'ai faite pour moi, puis ouverte à tout le monde. La suite est dans la cartouche."
+        },
+        "en": {
+          "story": "My Obsidian notes, filed like an old library card catalogue, with an archivist who answers my questions. I built it for myself, then opened it to everyone. The rest is on the cartridge."
+        }
+      }
     }
   },
   {
@@ -16,11 +26,13 @@
     "from": "2026-05",
     "fr": {
       "title": "Speaker à Lyon Craft",
-      "text": "Mon premier talk : « Développeur par obstination ». 45 minutes sur les portes qui claquent, et sur ce qu'on en fait."
+      "text": "Mon premier talk : « Développeur par obstination ». 45 minutes sur les portes qui claquent, et sur ce qu'on en fait.",
+      "story": "Mon premier talk : « Développeur par obstination, ou comment les galères valent mieux que les filières ». En 45 minutes, je raconte mon passage du porte à porte au code en production, avec deux refus à l'école 42, une école quittée et six mois sans mission. J'en retiens que la culture qu'on se construit en route compte plus que la formation qu'on a suivie."
     },
     "en": {
       "title": "Speaker at Lyon Craft",
-      "text": "My first talk, in French: how I became a developer by sheer stubbornness. 45 minutes on slammed doors, and what you make of them."
+      "text": "My first talk, in French: how I became a developer by sheer stubbornness. 45 minutes on slammed doors, and what you make of them.",
+      "story": "My first talk, in French: \"Développeur par obstination\", or how I became a developer by sheer stubbornness. In 45 minutes, I go from selling door to door to shipping code to production, by way of two rejections from 42, a school I left and six months without work. What I took from it: the culture you build along the way matters more than the training you had."
     }
   },
   {
@@ -43,6 +55,15 @@
         "en": {
           "text": "An online store to rebuild as a team, without ever closing up shop. Its story is in its box."
         }
+      },
+      "gameboy": {
+        "fr": {
+          "story": "Une mission freelance dans une équipe de développeurs. On reconstruisait une boutique de cosmétiques en ligne pendant qu'elle tournait, et de l'extérieur presque rien ne devait changer. La cartouche raconte le reste."
+        },
+        "en": {
+          "title": "Freelance at Oli's Lab",
+          "story": "Freelance work in a team of developers. We were rebuilding an online cosmetics store while it stayed open, and from the outside almost nothing was meant to change. The cartridge tells the rest."
+        }
       }
     }
   },
@@ -56,6 +77,16 @@
     "en": {
       "title": "KicksFolio",
       "text": "I wanted an app to keep track of my sneakers, so I built it. Over a hundred downloads on its first weekend."
+    },
+    "variants": {
+      "gameboy": {
+        "fr": {
+          "story": "Entre deux missions, j'ai fini l'app que je cherchais pour gérer mes sneakers. Je l'ai menée seul jusqu'à l'App Store. Insère sa cartouche pour la suite."
+        },
+        "en": {
+          "story": "Between two jobs, I finished the app I wanted for my own sneakers. I took it to the App Store on my own. Put its cartridge in to see more."
+        }
+      }
     }
   },
   {
@@ -64,11 +95,13 @@
     "until": "2025-06",
     "fr": {
       "title": "Développeur chez Spash",
-      "text": "Une IA y analyse des matchs de padel filmés. J'ai codé l'outil qui montre ce qu'elle voit, et ce qu'elle rate."
+      "text": "Une IA y analyse des matchs de padel filmés. J'ai codé l'outil qui montre ce qu'elle voit, et ce qu'elle rate.",
+      "story": "Spash filme des matchs de padel et les fait analyser par une IA. J'ai codé l'outil de debug de l'équipe : il affiche sur la vidéo ce que l'IA a repéré, comme la balle ou les joueurs. Dès la première semaine, il a aidé à mettre en lumière des bugs dans l'IA que mes collègues codaient. J'en avais soigné l'interface, alors les commerciaux s'en sont servis aussi, pour vendre la solution. Il est toujours utilisé aujourd'hui."
     },
     "en": {
       "title": "Developer at Spash",
-      "text": "They film padel matches, and an AI analyzes them. I built the tool that shows what it sees, and what it misses."
+      "text": "They film padel matches, and an AI analyzes them. I built the tool that shows what it sees, and what it misses.",
+      "story": "Spash films padel matches and has an AI analyze them. I built the team's debugging tool: it draws what the AI spotted over the video, like the ball or the players. From the first week, it helped bring to light bugs in the AI my colleagues were building. I had put care into its interface, so the sales team used it too, to sell the product. It's still in use today."
     }
   },
   {
@@ -77,11 +110,13 @@
     "until": "2024-12",
     "fr": {
       "title": "Le Wagon",
-      "text": "Un bootcamp intensif, après six mois à apprendre seul TypeScript, React et Next.js. J'en ressors avec Ruby on Rails, un cadre et Drum'n Learn."
+      "text": "Un bootcamp intensif, après six mois à apprendre seul TypeScript, React et Next.js. J'en ressors avec Ruby on Rails, un cadre et Drum'n Learn.",
+      "story": "Un bootcamp web intensif. J'y suis arrivé après six mois à apprendre seul TypeScript, React et Next.js. J'y ai gagné Ruby on Rails, un cadre, et un projet de fin dont je suis fier : Drum'n Learn."
     },
     "en": {
       "title": "Le Wagon",
-      "text": "An intensive bootcamp, after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure and Drum'n Learn."
+      "text": "An intensive bootcamp, after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure and Drum'n Learn.",
+      "story": "An intensive web bootcamp. I came in after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure, and a final project I'm proud of: Drum'n Learn."
     }
   },
   {
@@ -90,11 +125,13 @@
     "until": "2024-02",
     "fr": {
       "title": "Ada Tech School",
-      "text": "Les bases du web, mes premiers projets en équipe et mes premiers meetups entre devs. L'école ne me correspondait pas, j'ai continué seul."
+      "text": "Les bases du web, mes premiers projets en équipe et mes premiers meetups entre devs. L'école ne me correspondait pas, j'ai continué seul.",
+      "story": "J'y ai appris les bases du web et fait mes premiers projets en équipe. C'est aussi à cette période que j'ai découvert les conférences, les coding dojos et les meetups entre devs. L'école ne me correspondait pas, je suis parti avant la fin et j'ai continué seul."
     },
     "en": {
       "title": "Ada Tech School",
-      "text": "The basics of the web, my first team projects and my first developer meetups. The school wasn't right for me, so I carried on alone."
+      "text": "The basics of the web, my first team projects and my first developer meetups. The school wasn't right for me, so I carried on alone.",
+      "story": "Where I learned the basics of the web and built my first projects in a team. It's also when I discovered conferences, coding dojos and developer meetups. The school wasn't right for me, so I left before the end and carried on alone."
     }
   },
   {
@@ -102,11 +139,13 @@
     "from": "2023-08",
     "fr": {
       "title": "École 42, deuxième essai",
-      "text": "J'y retourne un an après, avec le C appris seul entre-temps. Plus rapide, plus structuré, et c'est encore non. Je continue quand même."
+      "text": "J'y retourne un an après, avec le C appris seul entre-temps. Plus rapide, plus structuré, et c'est encore non. Je continue quand même.",
+      "story": "J'y suis retourné un an après. J'avais appris le C seul entre-temps, j'étais plus rapide et plus structuré. Refusé encore, toujours sans explication. J'ai décidé de continuer à coder quand même."
     },
     "en": {
       "title": "School 42, second try",
-      "text": "I go back a year later, having taught myself C in between. Faster, more organized, and it's still a no. I keep going anyway."
+      "text": "I go back a year later, having taught myself C in between. Faster, more organized, and it's still a no. I keep going anyway.",
+      "story": "I went back a year later. I had taught myself C in the meantime, and I was faster and more organized. Rejected again, still with no explanation. I decided to keep coding anyway."
     }
   },
   {
@@ -114,11 +153,13 @@
     "from": "2022-09",
     "fr": {
       "title": "École 42, premier essai",
-      "text": "Quatre semaines intensives de C pour entrer à l'école. Je découvre le code, j'accroche tout de suite, et c'est non, sans explication."
+      "text": "Quatre semaines intensives de C pour entrer à l'école. Je découvre le code, j'accroche tout de suite, et c'est non, sans explication.",
+      "story": "Quatre semaines intensives de C pour entrer à l'école. C'est là que j'ai découvert le code, et j'ai accroché tout de suite. À la fin, refusé, sans explication. Je suis retourné vendre, en apprenant le C à côté."
     },
     "en": {
       "title": "School 42, first try",
-      "text": "Four intensive weeks of C to get into the school. I discover code, it clicks right away, and it's a no, with no explanation."
+      "text": "Four intensive weeks of C to get into the school. I discover code, it clicks right away, and it's a no, with no explanation.",
+      "story": "Four intensive weeks of C to get into the school. That's where I discovered code, and it clicked right away. At the end, rejected, with no explanation. I went back to sales and kept learning C on the side."
     }
   },
   {
@@ -126,11 +167,13 @@
     "from": "2020-09",
     "fr": {
       "title": "Commercial chez Maximo",
-      "text": "Je vendais des surgelés en porte à porte. J'y ai appris à sonner sans trembler, et à écouter avant de vendre."
+      "text": "Je vendais des surgelés en porte à porte. J'y ai appris à sonner sans trembler, et à écouter avant de vendre.",
+      "story": "Je vendais des surgelés en porte à porte. J'y ai appris à vendre : sonner chez des inconnus, encaisser les refus, poser les bonnes questions et cerner le besoin avant de parler du produit."
     },
     "en": {
       "title": "Sales rep at Maximo",
-      "text": "I sold frozen food door to door. It taught me to ring without shaking, and to listen before I sell."
+      "text": "I sold frozen food door to door. It taught me to ring without shaking, and to listen before I sell.",
+      "story": "I sold frozen food door to door. That's where I learned to sell: ring a stranger's bell, take a no, ask the right questions, and understand what people need before I talk about the product."
     }
   }
 ]

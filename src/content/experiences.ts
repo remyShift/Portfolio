@@ -5,7 +5,10 @@ import type { Period } from './facts';
 
 interface ExperienceWords {
   title: string;
+  /** In one or two sentences. */
   text: string;
+  /** The same, told at length. The text stands for it when there is none. */
+  story?: string;
 }
 
 /** A step of the career, as it is written in `experiences.json`. */
@@ -34,10 +37,11 @@ interface Reader {
   portfolio: Portfolio;
 }
 
-export function wordsOf(experience: Experience, { locale, portfolio }: Reader): ExperienceWords {
+export function wordsOf(experience: Experience, { locale, portfolio }: Reader): Required<ExperienceWords> {
   const shared = experience[locale];
   const own = experience.variants?.[portfolio]?.[locale];
-  return { title: own?.title?.trim() || shared.title, text: own?.text?.trim() || shared.text };
+  const text = own?.text?.trim() || shared.text;
+  return { title: own?.title?.trim() || shared.title, text, story: own?.story?.trim() || shared.story?.trim() || text };
 }
 
 /** The form leaves an empty text where there is no end. */

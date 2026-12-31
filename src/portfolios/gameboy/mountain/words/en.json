@@ -21,46 +21,6 @@
     "radio": {
       "title": "Contact",
       "text": "Some work, a question, a thought about this site? Write to me, the address is just above."
-    },
-    "kasten": {
-      "title": "Kasten",
-      "text": "My Obsidian notes, filed like an old library card catalogue, with an archivist who answers my questions. I built it for myself, then opened it to everyone. The rest is on the cartridge."
-    },
-    "talk": {
-      "title": "Speaker at Lyon Craft",
-      "text": "My first talk, in French: \"Développeur par obstination\", or how I became a developer by sheer stubbornness. In 45 minutes, I go from selling door to door to shipping code to production, by way of two rejections from 42, a school I left and six months without work. What I took from it: the culture you build along the way matters more than the training you had."
-    },
-    "e-commerce": {
-      "title": "Freelance at Oli's Lab",
-      "text": "Freelance work in a team of developers. We were rebuilding an online cosmetics store while it stayed open, and from the outside almost nothing was meant to change. The cartridge tells the rest."
-    },
-    "kicksfolio": {
-      "title": "KicksFolio",
-      "text": "Between two jobs, I finished the app I wanted for my own sneakers. I took it to the App Store on my own. Put its cartridge in to see more."
-    },
-    "spash": {
-      "title": "Developer at Spash",
-      "text": "Spash films padel matches and has an AI analyze them. I built the team's debugging tool: it draws what the AI spotted over the video, like the ball or the players. From the first week, it helped bring to light bugs in the AI my colleagues were building. I had put care into its interface, so the sales team used it too, to sell the product. It's still in use today."
-    },
-    "le-wagon": {
-      "title": "Le Wagon",
-      "text": "An intensive web bootcamp. I came in after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure, and a final project I'm proud of: Drum'n Learn."
-    },
-    "ada": {
-      "title": "Ada Tech School",
-      "text": "Where I learned the basics of the web and built my first projects in a team. It's also when I discovered conferences, coding dojos and developer meetups. The school wasn't right for me, so I left before the end and carried on alone."
-    },
-    "second-piscine": {
-      "title": "School 42, second try",
-      "text": "I went back a year later. I had taught myself C in the meantime, and I was faster and more organized. Rejected again, still with no explanation. I decided to keep coding anyway."
-    },
-    "first-piscine": {
-      "title": "School 42, first try",
-      "text": "Four intensive weeks of C to get into the school. That's where I discovered code, and it clicked right away. At the end, rejected, with no explanation. I went back to sales and kept learning C on the side."
-    },
-    "maximo": {
-      "title": "Sales rep at Maximo",
-      "text": "I sold frozen food door to door. That's where I learned to sell: ring a stranger's bell, take a no, ask the right questions, and understand what people need before I talk about the product."
     }
   },
   "menu": {

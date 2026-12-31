@@ -1,6 +1,7 @@
+import { TRAIL } from '@/portfolios/gameboy/mountain/trail';
 import { paintCamp } from './camp';
 import { RED } from './colors';
-import { CAREER_POINTS, crestAt, MOUNTAIN_HEIGHT, pointOf, slopeAt, STOP_POINTS } from './geography';
+import { CAREER_POINTS, crestAt, LAST_STEP_HEIGHT, MOUNTAIN_HEIGHT, pointOf, slopeAt, pointOfStop } from './geography';
 import { paintLandmarks } from './landmarks';
 import { createPixels, noiseAt, type Pixels, SCREEN_WIDTH } from './pixels';
 
@@ -33,8 +34,8 @@ const MEADOW: Ground = {
   sunnyRock: '#86b35c',
   shadedRock: '#457a4b',
 };
-const ROCK_TOP = 583;
-const MEADOW_TOP = 753;
+const ROCK_TOP = LAST_STEP_HEIGHT - 379;
+const MEADOW_TOP = LAST_STEP_HEIGHT - 209;
 const MOUNTAIN_TOP = 26;
 const PIXELS_BETWEEN_ROCKS = 8;
 
@@ -102,7 +103,7 @@ function isOnTheWay(x: number, y: number): boolean {
   const isNearAStop = CAREER_POINTS.some(
     ([, [stopX, stopY]]) => x > stopX - 62 && x < stopX + 72 && y > stopY - 34 && y < stopY + 22,
   );
-  return isNearAStop || Math.abs(y - STOP_POINTS.camp[1] + 8) < 30;
+  return isNearAStop || Math.abs(y - pointOfStop('camp')[1] + 8) < 30;
 }
 
 interface Rock {
@@ -138,8 +139,7 @@ function paintTree({ fill, polygon }: Pixels, x: number, y: number) {
 }
 
 function paintTrail({ fill }: Pixels) {
-  const stopCount = Object.keys(STOP_POINTS).length;
-  for (let along = 0; along < stopCount - 1; along += 1 / 12) {
+  for (let along = 0; along < TRAIL.length - 1; along += 1 / 12) {
     const [x, y] = pointOf({ along, aside: 0 });
     fill(RED, [x, y, 3, 2]);
   }

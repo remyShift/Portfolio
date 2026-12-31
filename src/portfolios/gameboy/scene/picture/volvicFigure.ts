@@ -1,14 +1,14 @@
 import type { Climber } from '@/portfolios/gameboy/mountain/climber';
 import { isVolvicAwake } from '@/portfolios/gameboy/mountain/volvic';
 import { INK, WHITE } from './colors';
-import { STOP_POINTS } from './geography';
+import { pointOfStop } from './geography';
 import type { Pixels, Point, Shape } from './pixels';
 
 const GINGER = '#e8822a';
 const STRIPE = '#b85a17';
 const NOSE = '#f08c9a';
 // On the snow at the left of the tent, where the climber never walks.
-const SPOT: Point = [24, STOP_POINTS.camp[1] + 1];
+const SPOT: Point = [24, pointOfStop('camp')[1] + 1];
 
 interface Pose {
   shapes: readonly Shape[];

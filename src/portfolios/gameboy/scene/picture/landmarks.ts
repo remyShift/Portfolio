@@ -1,6 +1,6 @@
 import type { CareerStep } from '@/portfolios/gameboy/mountain/trail';
 import { INK, LAMP, RED, SUN, WHITE } from './colors';
-import { CAREER_POINTS, STOP_POINTS } from './geography';
+import { CAREER_POINTS, pointOfStop } from './geography';
 import type { Pixels, Point, Shape } from './pixels';
 
 const FROM_STOP_TO_LANDMARK = 52;
@@ -26,7 +26,16 @@ const POOL: Landmark = {
 
 const DRAWERS = [-21, -14, -7].flatMap((y) => [-12, 1].map((x) => [x, y] as const));
 
-const LANDMARKS: Record<CareerStep, Landmark> = {
+/** An office, for a step that has no drawing of its own. */
+const OFFICE: Landmark = {
+  shapes: [[-13, -30, 26, 30, '#c9d6df']],
+  details: [
+    ...[-26, -19, -12].flatMap((y) => [-10, -3, 4].map((x): Shape => [x, y, 5, 4, LAMP])),
+    [-3, -7, 6, 7, DOOR],
+  ],
+};
+
+const LANDMARKS: Partial<Record<CareerStep, Landmark>> = {
   kasten: {
     shapes: [[-15, -24, 30, 24, DOOR, 1]],
     details: DRAWERS.flatMap(([x, y]): Shape[] => [
@@ -119,12 +128,16 @@ export function paintLandmarks(pixels: Pixels) {
   for (const [step, [stopX, y]] of CAREER_POINTS) {
     paintLandmark(pixels, step, [stopX + FROM_STOP_TO_LANDMARK, y]);
   }
-  paintRoof(pixels, STOP_POINTS.maximo);
+  paintRoof(pixels, pointOfStop('maximo'));
+}
+
+export function landmarkOf(step: CareerStep): Landmark {
+  return LANDMARKS[step] ?? OFFICE;
 }
 
 /** What stands beside a step, from its bottom middle. */
 export function paintLandmark(pixels: Pixels, step: CareerStep, [x, y]: Point) {
-  const { shapes, details } = LANDMARKS[step];
+  const { shapes, details } = landmarkOf(step);
   pixels.figure(INK, [x, y], shapes);
   for (const [left, top, width, height, color, corner] of details) {
     pixels.rounded(color, [x + left, y + top, width, height], corner);
@@ -146,7 +159,7 @@ function paintRoof({ polygon }: Pixels, [stopX, y]: Point) {
 /** The water of both pools moves a little at each beat. */
 export function paintWater({ fill }: Pixels, viewTop: number, beat: number) {
   for (const step of ['second-piscine', 'first-piscine'] as const) {
-    const [stopX, y] = STOP_POINTS[step];
+    const [stopX, y] = pointOfStop(step);
     const x = stopX + FROM_STOP_TO_LANDMARK + (beat % 2) * 3;
     fill('#bfe6ff', [x - 9, y - viewTop - 5, 6, 1]);
     fill('#bfe6ff', [x + 1, y - viewTop - 3, 6, 1]);

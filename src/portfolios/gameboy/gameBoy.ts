@@ -7,6 +7,7 @@ import { type Cartridges, createCartridges } from './cartridges/cartridges';
 import { SCREEN_AT_START, type ScreenState, screenAfter } from './screen';
 import { createMountain, type Mountain } from './mountain/mountain';
 import type { MountainCopy } from './mountain/copy';
+import { entryAt } from './mountain/entries';
 import type { ShownProject } from './mountain/mountainScreen';
 import { createVolumeWheel, type VolumeWheel } from './volumeWheel';
 
@@ -56,7 +57,7 @@ export function createGameBoy(copyAtStart: MountainCopy): GameBoy {
   const screen = createObservable(SCREEN_AT_START);
   const music = createMusic(musicSwitch);
   const mountain = createMountain({
-    pageCount: (place) => copy.get().entries[place].pages.length,
+    pageCount: (place) => entryAt(place, copy.get()).pages.length,
     isMusicOn: music.isOn,
   });
   const cartridges = createCartridges((project) => ({
