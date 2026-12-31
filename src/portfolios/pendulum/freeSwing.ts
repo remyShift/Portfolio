@@ -9,15 +9,18 @@ export interface FreeSwing {
   grab: () => void;
   dragTo: (angle: number) => void;
   letGo: () => void;
-  /** Falls from there, out of any hand. For who prefers less motion, it hangs where it hung at first. */
+  /** Falls from there, out of any hand. For who prefers less motion, it hangs straight. */
   dropFrom: (angle: number) => void;
   preferLessMotion: (prefersLessMotion: boolean) => void;
+  /** Whether nothing moves until the visitor does something. */
+  isAtRest: () => boolean;
   advance: (elapsed: number) => void;
 }
 
 /** How far a hand can take the rope, on either side. */
 export const WIDEST = 1.2;
-const REST: Moving = { position: 0.72, speed: 0 };
+const START: Moving = { position: 0.72, speed: 0 };
+const STRAIGHT: Moving = { position: 0, speed: 0 };
 // Gravity over the length of the rope, for a swing of about two seconds and a half.
 const GRAVITY = 6.2;
 // How hard the rope is brought back to its own swing, whether a hand stopped it or threw it.
@@ -27,7 +30,7 @@ const LONGEST_IMAGE = 0.05;
 
 export function createFreeSwing(): FreeSwing {
   const turns = createObservable(0);
-  let rope = REST;
+  let rope = START;
   /** Where the hand was at the last image, or null when there is none. */
   let handWasAt: number | null = null;
   let prefersLessMotion = false;
@@ -47,11 +50,13 @@ export function createFreeSwing(): FreeSwing {
     },
     dropFrom: (angle) => {
       handWasAt = null;
-      rope = prefersLessMotion ? REST : { position: angle, speed: 0 };
+      rope = prefersLessMotion ? STRAIGHT : { position: angle, speed: 0 };
     },
     preferLessMotion: (prefersLess) => {
       prefersLessMotion = prefersLess;
+      if (prefersLess && handWasAt === null) rope = STRAIGHT;
     },
+    isAtRest: () => prefersLessMotion && handWasAt === null,
     advance: (elapsed) => {
       if (elapsed <= 0) return;
       if (handWasAt !== null) {
@@ -68,7 +73,7 @@ export function createFreeSwing(): FreeSwing {
 
 function freeAfter(rope: Moving, elapsed: number): Moving {
   const direction = Math.sign(rope.speed) || 1;
-  const push = direction * PUSH * (1 - strengthOf(rope) / strengthOf(REST));
+  const push = direction * PUSH * (1 - strengthOf(rope) / strengthOf(START));
   const speed = rope.speed + (push - GRAVITY * Math.sin(rope.position)) * elapsed;
   return { position: rope.position + speed * elapsed, speed };
 }

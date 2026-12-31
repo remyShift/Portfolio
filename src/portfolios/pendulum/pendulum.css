@@ -3,6 +3,9 @@
 @source '.';
 @source '../../app/(pendulum)';
 
+/* A phone held on its side: the gains take the place of the picture. */
+@custom-variant lying (@media (max-height: 30rem) and (orientation: landscape));
+
 @theme inline {
   --font-sans: var(--font-onest), system-ui, sans-serif;
   --font-display: var(--font-unbounded), sans-serif;
@@ -39,4 +42,9 @@
       radial-gradient(120% 90% at 28% 8%, #ffffff2e, #fff0 55%),
       radial-gradient(130% 110% at 50% 40%, #0000 55%, #00000038);
   }
+}
+
+/* Two strands, twisted. */
+@utility rope {
+  background: repeating-linear-gradient(-58deg, #1b0309 0 3px, #5a2030 3px 5px);
 }
