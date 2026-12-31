@@ -43,7 +43,7 @@ export default function FittingRoomStage({ words }: { words: Translated<StageWor
         <Outfit stop="name" label={room.outfitLabel} outfit={room.firstOutfit} />
       </header>
       <TextVersion room={room} />
-      <div className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] flex justify-center px-8 md:justify-start noscript:hidden">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] flex justify-center px-8 *:pointer-events-auto md:justify-start noscript:hidden">
         <MusicButton music={music} labels={room.music} />
       </div>
     </main>
