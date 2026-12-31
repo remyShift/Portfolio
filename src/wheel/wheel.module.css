@@ -295,19 +295,62 @@
   gap: 0.25rem;
 }
 
-/* Four cards share the width of the controls, which is less than the screen on a phone lying down. */
+/* Five cards share the width of the controls, which is less than the screen on a phone lying down. */
 .cards .card {
-  width: min(8.875rem, (100% - 1.25rem) / 4);
+  width: min(8.875rem, (100% - 1.5rem) / 5);
   padding-inline: 0.25rem;
   font-size: min(1.125rem, 3.3vw);
   white-space: normal;
   text-wrap: balance;
 }
 
-/* The joker stands beside the four cards, which leave it room on the narrowest of these screens. */
+/* On a phone they would be too narrow for their names: they are half as tall, on two rows, and the joker ends the second. */
+@media (aspect-ratio < 5 / 4) and (width < 40rem), (orientation: landscape) and (height < 32rem) {
+  .controls {
+    --card-width: min(8.875rem, (100% - 1.5rem) / 3);
+    --card-height: 5.75rem;
+    --cards-top: 4.25rem;
+  }
+
+  .overlay[data-stage='choosing'] .controls {
+    height: 17.25rem;
+  }
+
+  .cards {
+    top: var(--cards-top);
+    display: grid;
+    grid-template-columns: repeat(3, var(--card-width));
+    row-gap: 0.5rem;
+  }
+
+  .cards .card {
+    width: auto;
+    height: var(--card-height);
+    padding-block: 1.75rem 0;
+    font-size: min(1rem, 4vw);
+  }
+
+  .joker {
+    top: calc(var(--cards-top) + var(--card-height) + 0.5rem);
+    bottom: auto;
+    left: calc(50% + var(--card-width) / 2 + 0.25rem);
+    width: var(--card-width);
+    height: var(--card-height);
+    padding-block: 2.25rem 0;
+    rotate: 5deg;
+    --sliding-from: 0 150%;
+  }
+
+  .joker .corner {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* The joker stands beside the five cards, which leave it room on the narrowest of these screens. */
 @media (aspect-ratio >= 5 / 4) and (height >= 32rem) {
   .controls {
-    --card-width: min(8.875rem, 25vw - 4rem);
+    --card-width: min(8.875rem, 20vw - 3.25rem);
   }
 
   .cards .card {
@@ -317,7 +360,7 @@
 
   .joker {
     top: 4.5rem;
-    right: calc(50% + 2 * var(--card-width) + 1.5rem);
+    right: calc(50% + 2.5 * var(--card-width) + 1.5rem);
     bottom: auto;
     left: auto;
   }
@@ -330,6 +373,12 @@
 
 .cards .card:last-child {
   rotate: 6deg;
+}
+
+@media (aspect-ratio < 5 / 4) and (width < 40rem), (orientation: landscape) and (height < 32rem) {
+  .cards .card:last-child {
+    rotate: none;
+  }
 }
 
 .card {
@@ -575,20 +624,13 @@
     font-size: 1.5rem;
   }
 
-  .cards {
-    top: 4.5rem;
+  .overlay[data-stage] .controls {
+    --card-height: min(5.6875rem, (100dvh - 6.5rem) / 2);
+    --cards-top: 4.5rem;
   }
 
-  /* Where the way back to the still wheel is after a spin. */
-  .joker {
-    bottom: -1rem;
-  }
-
-  /* The joker under them keeps the rest of the height, which is short on such a phone. */
   .cards .card {
-    height: min(11.875rem, 100dvh - 13.5rem);
-    padding-bottom: 0;
-    font-size: 0.75rem;
+    font-size: min(0.8125rem, 1.75vw);
   }
 }
 
@@ -643,23 +685,38 @@ body:has(.overlay:not([data-stage='over'])) {
   }
 
   .cards .card:nth-child(1) {
-    --gathered: calc(1.5 * (100% + 0.25rem));
+    --gathered: calc(2 * (100% + 0.25rem));
   }
 
   .cards .card:nth-child(2) {
-    --gathered: calc(0.5 * (100% + 0.25rem));
-  }
-
-  .cards .card:nth-child(3) {
-    --gathered: calc(-0.5 * (100% + 0.25rem));
+    --gathered: calc(100% + 0.25rem);
   }
 
   .cards .card:nth-child(4) {
-    --gathered: calc(-1.5 * (100% + 0.25rem));
+    --gathered: calc(-1 * (100% + 0.25rem));
+  }
+
+  .cards .card:nth-child(5) {
+    --gathered: calc(-2 * (100% + 0.25rem));
   }
 
   .joker {
     animation: slide-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.15) 0.15s both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (aspect-ratio < 5 / 4) and (width < 40rem),
+  (prefers-reduced-motion: no-preference) and (orientation: landscape) and (height < 32rem) {
+  .cards .card:nth-child(3n + 1) {
+    --gathered: calc(100% + 0.25rem);
+  }
+
+  .cards .card:nth-child(3n + 2) {
+    --gathered: 0;
+  }
+
+  .cards .card:nth-child(3n) {
+    --gathered: calc(-1 * (100% + 0.25rem));
   }
 }
 
@@ -684,7 +741,7 @@ body:has(.overlay:not([data-stage='over'])) {
 
 @keyframes slide-in {
   from {
-    translate: -150% 0;
+    translate: var(--sliding-from, -150% 0);
     rotate: -40deg;
   }
 }

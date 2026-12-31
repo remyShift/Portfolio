@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import { roomWordsIn } from '../roomWords';
@@ -26,4 +26,19 @@ it('names every stop in the order of the visit, tells the one in view, and goes 
   await user.click(screen.getByRole('button', { name: ROOM.career.title }));
   expect(tour.stop.get()).toBe('career');
   expect(screen.getByRole('button', { current: 'step' })).toHaveAccessibleName(ROOM.career.title);
+});
+
+it('keeps the focus of the keyboard on the stop in view, and takes it from nothing else', async () => {
+  const user = userEvent.setup();
+  const tour = createTour();
+  tour.onScrollRequest(tour.followScroll);
+  render(<StopRail tour={tour} room={ROOM} />);
+  const [first, second] = screen.getAllByRole('button');
+
+  act(() => tour.goFurther());
+  expect(document.body).toHaveFocus();
+
+  await user.click(second!);
+  act(() => tour.goBack());
+  expect(first).toHaveFocus();
 });

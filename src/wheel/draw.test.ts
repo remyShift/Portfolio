@@ -10,8 +10,8 @@ const THROW = { speed: 2.5, isThrown: true };
 const THROW_BACK = { ...THROW, speed: -2.5 };
 
 describe('the seats of the wheel', () => {
-  it('seats each portfolio twice, in turn, around eight seats', () => {
-    expect(SEATS).toEqual([...ON_THE_WHEEL, ...ON_THE_WHEEL]);
+  it('seats each portfolio once, around five seats', () => {
+    expect(SEATS).toEqual([...ON_THE_WHEEL]);
   });
 });
 
@@ -210,7 +210,7 @@ describe('a hand that does not throw the wheel', () => {
     const draw = drawAt('stopped');
     draw.hold();
     draw.turnBy(1 / SEATS.length);
-    expect(portfolioAtTheTop(draw)).toBe('shift24');
+    expect(portfolioAtTheTop(draw)).toBe('pendulum');
 
     draw.putDown();
     letPass(1, draw);
@@ -308,14 +308,14 @@ describe('the way in', () => {
     draw.enter();
     letPass(ENTRY_SECONDS + 0.1, draw);
 
-    expect(draw.portfolio.get()).toBe('sneakers');
+    expect(draw.portfolio.get()).toBe('shift24');
     expect(draw.stage.get()).toBe('leaving');
   });
 
   it('leads into the portfolio that came out, even if a hand has turned the wheel since', () => {
     const draw = drawAt('stopped');
     draw.turnBy(1 / SEATS.length);
-    expect(portfolioAtTheTop(draw)).toBe('shift24');
+    expect(portfolioAtTheTop(draw)).toBe('pendulum');
 
     draw.enter();
     letPass(ENTRY_SECONDS + 0.1, draw);

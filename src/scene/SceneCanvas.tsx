@@ -20,6 +20,9 @@ interface SceneCanvasProps {
 // Sharper than this costs a phone its battery for a difference nobody sees.
 const MAX_PIXEL_RATIO = 2;
 
+// Why not classes: the wheel stands over any portfolio, and the style sheet of one without a scene does not have them.
+const FILLS_ITS_PARENT = { width: '100%', height: '100%', overflow: 'hidden' };
+
 /** Draws three.js objects in the box of its parent, and follows its size. Redraws only when something changes, from its first image (`useFirstImage`). */
 export default function SceneCanvas({ options, children, onUnavailable }: SceneCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -39,7 +42,7 @@ export default function SceneCanvas({ options, children, onUnavailable }: SceneC
     return () => observer.disconnect();
   }, [root, children]);
 
-  return <div ref={containerRef} className="h-full w-full overflow-hidden" />;
+  return <div ref={containerRef} style={FILLS_ITS_PARENT} />;
 }
 
 /** Opens the scene in a canvas of its own, and again in a new one each time the browser throws its drawings away. */
