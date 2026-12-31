@@ -55,7 +55,7 @@
     "until": "2026-12",
     "fr": {
       "title": "Mission chez Oli's Lab",
-      "text": "Une boutique en ligne à reconstruire en équipe, sans baisser le rideau. J'ai porté le nouveau CMS et travaillé sur la recherche, le panier et la commande.",
+      "text": "Une boutique en ligne à reconstruire en équipe, sans faiblir le rideau. J'ai porté le nouveau CMS et travaillé sur la recherche, le panier et la commande.",
       "story": "Refaire une boutique de cosmétiques pendant que les clients achètent. En équipe, on remplaçait petit à petit un ancien code React et Express par Next.js, TypeScript et un nouveau CMS. De l'extérieur, presque rien ne devait changer.\n\nJ'ai porté le nouveau CMS, du premier prototype à la mise en place avec l'équipe, et travaillé sur la recherche, le panier et la commande. On a aussi monté les tests automatisés, pour toucher au code d'une boutique ouverte sans croiser les doigts."
     },
     "en": {
