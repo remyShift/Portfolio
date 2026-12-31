@@ -1,0 +1,60 @@
+{
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "I'm looking for a full-time job or contract from {date}"
+    },
+    "now": {
+      "when": "Available now",
+      "text": "I'm available now for a full-time job or contract"
+    }
+  },
+  "opening": {
+    "letters": "RÉMY",
+    "text": "One single strip of film, from today back to the first door. Scroll to rewind."
+  },
+  "ending": {
+    "letters": "TO BE CONTINUED",
+    "title": "End of the reel.",
+    "text": "We shoot the rest together. {availability}, front end or full stack, in Lyon or remote."
+  },
+  "schoolProjects": {
+    "drumn-learn": {
+      "title": "Drum'n Learn",
+      "text": "An online drum machine, built by four of us in two weeks.",
+      "story": "An online drum machine to learn rhythms by style of music and share your own. It was our final project at Le Wagon, and I'm proud of it. There were four of us, and we had two weeks. With a teammate, I coded the drum machine itself. Four days before the end, we moved the whole app from mobile to desktop."
+    },
+    "enigma": {
+      "title": "Enigma",
+      "text": "Goblins kidnapped a grandpa. Go and get him back.",
+      "story": "An adventure game on Pico-8, a retro console that only exists as software. Three of us wrote it in Lua at Ada Tech School, where I was learning the basics of the web. Red goblins have kidnapped a grandpa, and getting him back takes some work: a maze in the fog, lava and an island in the sky. You can play it right in your browser."
+    }
+  },
+  "letters": {
+    "talk": "45 MIN",
+    "spash": "SPASH",
+    "le-wagon": "WAGON",
+    "ada": "ADA",
+    "second-piscine": "NO.",
+    "first-piscine": "NO.",
+    "maximo": "DING DONG"
+  },
+  "links": {
+    "kasten": "See the code of Kasten",
+    "e-commerce": "Visit Oli's Lab",
+    "drumn-learn": "See the code of Drum'n Learn",
+    "enigma": "Play Enigma",
+    "talk": "Watch the talk, in French"
+  },
+  "controls": {
+    "rewind": "Rewind by itself",
+    "pause": "Pause",
+    "today": "Back to today",
+    "open": "Read more",
+    "close": "Close",
+    "projects": "Projects",
+    "career": "Career",
+    "contact": "Contact",
+    "write": "Write to me"
+  }
+}

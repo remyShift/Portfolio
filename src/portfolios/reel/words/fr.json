@@ -1,0 +1,60 @@
+{
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "Je cherche un poste ou une mission à temps plein à partir du {date}"
+    },
+    "now": {
+      "when": "Disponible maintenant",
+      "text": "Je suis disponible maintenant pour un poste ou une mission à temps plein"
+    }
+  },
+  "opening": {
+    "letters": "RÉMY",
+    "text": "Une seule bande, d'aujourd'hui à la première porte. Défile pour rembobiner."
+  },
+  "ending": {
+    "letters": "À SUIVRE",
+    "title": "Fin de la bande.",
+    "text": "La suite se tourne avec toi. {availability}, côté front ou fullstack, à Lyon ou en télétravail."
+  },
+  "schoolProjects": {
+    "drumn-learn": {
+      "title": "Drum'n Learn",
+      "text": "Une boîte à rythmes, faite à quatre en deux semaines.",
+      "story": "Une boîte à rythmes en ligne, pour apprendre des rythmes par style de musique et partager les siens. C'est notre projet de fin au Wagon, fait à quatre en deux semaines, et j'en suis fier. Avec une camarade, j'ai codé la boîte à rythmes elle-même. À quatre jours de la fin, on est passés du mobile à l'ordinateur."
+    },
+    "enigma": {
+      "title": "Enigma",
+      "text": "Des gobelins ont enlevé un papi. À toi de le sauver.",
+      "story": "Un jeu d'aventure sur Pico-8, une console rétro qui n'existe qu'en logiciel. On l'a écrit à trois, en Lua, à Ada Tech School. Des gobelins rouges ont enlevé un papi, et plein d'épreuves nous attendent pour le sauver : un labyrinthe dans la brume, de la lave et une île dans le ciel. Il se joue directement dans le navigateur."
+    }
+  },
+  "letters": {
+    "talk": "45 MIN",
+    "spash": "SPASH",
+    "le-wagon": "WAGON",
+    "ada": "ADA",
+    "second-piscine": "NON.",
+    "first-piscine": "NON.",
+    "maximo": "DING DONG"
+  },
+  "links": {
+    "kasten": "Voir le code de Kasten",
+    "e-commerce": "Voir le site d'Oli's Lab",
+    "drumn-learn": "Voir le code de Drum'n Learn",
+    "enigma": "Jouer à Enigma",
+    "talk": "Voir le talk en vidéo"
+  },
+  "controls": {
+    "rewind": "Rembobiner tout seul",
+    "pause": "Pause",
+    "today": "Revenir à aujourd'hui",
+    "open": "Lire la suite",
+    "close": "Fermer",
+    "projects": "Projets",
+    "career": "Parcours",
+    "contact": "Contact",
+    "write": "M'écrire"
+  }
+}
