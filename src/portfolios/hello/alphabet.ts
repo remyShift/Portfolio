@@ -64,11 +64,19 @@ type Written = keyof typeof ALPHABET;
 /** The letters that the greetings need, joined as in a school notebook. */
 export function spell(word: string): Stroke[] {
   const letters = lettersOf(word);
-  const joined = letters.flatMap(({ letter, start }) => readStrokes(letter.joined).flat().map(writeAt(start)));
+  const joined = letters
+    .map(({ letter, start }): Stroke => readStrokes(letter.joined).flat().map(writeAt(start)))
+    .reduce(join);
   const after = letters.flatMap(({ letter, start }) =>
     letter.after ? readStrokes(letter.after).map((stroke) => stroke.map(writeAt(start))) : [],
   );
   return [joined, ...after];
+}
+
+/** The pen never goes down to a letter that starts lower than where it is. */
+function join(word: Stroke, letter: Stroke): Stroke {
+  const height = word.at(-1)?.y ?? 0;
+  return [...word, ...letter.slice(letter.findIndex((point) => point.y >= height))];
 }
 
 interface PlacedLetter {

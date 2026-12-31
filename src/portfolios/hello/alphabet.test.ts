@@ -28,4 +28,13 @@ describe('writing a word by hand', () => {
     expect(top.x).toBeGreaterThan(upright + 0.2);
     expect(word![0]!.x).toBeLessThan(0.05);
   });
+
+  it('goes straight up from the end of an o, which stands high, to the letter after', () => {
+    const [once] = spell('o');
+    const [word] = spell('ol');
+
+    const afterTheO = word!.slice(once!.length - 1).map((point) => point.y);
+    const climb = afterTheO.slice(0, afterTheO.indexOf(Math.max(...afterTheO)) + 1);
+    expect(climb).toEqual(climb.toSorted((one, other) => one - other));
+  });
 });
