@@ -1,0 +1,85 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { EMAIL_ADDRESS } from '@/content/facts';
+import LanguageProvider from '@/language/LanguageProvider';
+/* eslint-disable no-restricted-imports -- messages/ sits at the root, outside src/ and its @/ alias */
+import en from '../../../messages/en.json';
+import fr from '../../../messages/fr.json';
+/* eslint-enable no-restricted-imports -- only these two imports leave the folder */
+import HelloPage from './HelloPage';
+import { helloWordsIn } from './helloWords';
+
+const WORDS = {
+  fr: { ...fr.hello, wheel: fr.wheel.link, hello: helloWordsIn('fr') },
+  en: { ...en.hello, wheel: en.wheel.link, hello: helloWordsIn('en') },
+};
+
+describe('the page of the greeting', () => {
+  const page = (
+    <LanguageProvider locale="fr">
+      <HelloPage words={WORDS} />
+    </LanguageProvider>
+  );
+  const { welcome, projects, stairs, goodbye } = WORDS.fr.hello;
+  const regionOf = (name: string) => within(screen.getByRole('region', { name }));
+
+  it('tells the projects, then climbs the career, then says goodbye', () => {
+    render(page);
+
+    expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual([
+      ...projects.map(({ name }) => name),
+      stairs.title,
+      goodbye.title,
+    ]);
+    expect(
+      regionOf(stairs.title)
+        .getAllByRole('heading', { level: 3 })
+        .map(({ textContent }) => textContent),
+    ).toEqual(stairs.steps.map(({ title }) => title));
+  });
+
+  it('says everything that goes with the drawings', () => {
+    const { container } = render(page);
+
+    const said = [
+      welcome,
+      ...projects.flatMap(({ line, story, stack }) => [line, story, stack]),
+      ...stairs.steps.flatMap(({ months, text }) => [months, text]),
+      goodbye.text,
+    ];
+    // Why: the matcher reads the unbreakable spaces of French as plain ones.
+    for (const words of said) expect(container).toHaveTextContent(words.replaceAll('\u00a0', ' '));
+  });
+
+  it('leads to the work, to the talk and to the address of Rémy, each by its own name', () => {
+    render(page);
+    const linksIn = (name: string) =>
+      regionOf(name)
+        .queryAllByRole('link')
+        .map((link) => ({ label: link.textContent, url: link.getAttribute('href') }));
+
+    for (const { name, link } of projects) expect(linksIn(name), name).toEqual(link ? [link] : []);
+    expect(linksIn(stairs.title)).toEqual(stairs.steps.flatMap(({ link }) => link ?? []));
+    expect(linksIn(goodbye.title)).toEqual([{ label: goodbye.write, url: `mailto:${EMAIL_ADDRESS}` }]);
+  });
+
+  it('leads back to the wheel in the language of the visitor, before anything else', () => {
+    render(page);
+
+    const [first] = screen.getAllByRole('link');
+    expect(first).toHaveAccessibleName(fr.wheel.link);
+    expect(first).toHaveAttribute('href', '/fr');
+  });
+
+  it('changes its language in place', async () => {
+    const user = userEvent.setup();
+    render(page);
+
+    await user.click(screen.getByRole('link', { name: fr.hello.otherLanguage }));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(en.hello.title);
+    expect(document.title).toBe(en.hello.title);
+    expect(screen.getByRole('link', { name: en.hello.otherLanguage })).toHaveAttribute('href', '/fr/hello');
+  });
+});
