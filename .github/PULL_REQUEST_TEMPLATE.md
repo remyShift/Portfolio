@@ -4,12 +4,13 @@
 
 ## 📸 Visuals
 
-<!-- Screenshots for a static change, a recording for anything that moves. Phone and desktop when the layout changes.
+<!-- Real captures: screenshots for a static change, a recording for anything that moves, before and after for something
+that existed. Phone and desktop when the layout changes. If nothing changes on screen, say so in one line.
 This repository is public: nothing confidential about a client. -->
 
 ## 🧪 How to Test
 
-<!-- How to confirm this works. -->
+<!-- How to confirm this works, and which tests came first. -->
 
 ## ⚠️ Notes / Gotchas (optional)
 

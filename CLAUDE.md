@@ -82,7 +82,10 @@ Also:
 - No `Co-Authored-By` and no AI attribution, in commits or pull requests.
 - Claude commits, pushes, opens pull requests and merges them without asking. It asks Rémy about the product, the content, the repository settings and the secrets.
 - A pull request merges when the CI and the `claude-review` status both pass on its last commit. After a fix, add the `claude-review` label to ask for a new pass.
-- A pull request fills `.github/PULL_REQUEST_TEMPLATE.md`.
+- A pull request fills `.github/PULL_REQUEST_TEMPLATE.md`, and says which tests came first.
+- **A pull request that changes what is on screen shows it with real captures**: screenshots for a static change, a recording for anything that moves, before and after for something that existed, on a phone and on a wide screen when the two differ. They are published without asking Rémy again. Text stands in for them only when nothing changes on screen, in one line.
+- Captures hold no real person's data, and nothing about a client. When one is impossible in the session, say so to Rémy and in the Visuals section, instead of describing the screen.
+- Save captures next to the body file, outside the repository. `gh pr create`, `edit` and `comment` send them with `--attach <path>` (gh 2.99 and later), once per file: reference each one in the body as `![what it shows](./wheel.png)`, alone in its paragraph and without alt text for a video. A file stops at 10 MB.
 - **This repository is public.** Nothing confidential about a client goes in code, commits, pull requests or screenshots. When in doubt, ask.
 
 <!-- BEGIN:nextjs-agent-rules -->
