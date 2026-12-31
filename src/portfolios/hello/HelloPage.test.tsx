@@ -107,4 +107,26 @@ describe('the page of the greeting', () => {
     expect(screen.getByRole('main')).toHaveAttribute('data-colour', 'cobalt');
     expect(localStorage.getItem('hello-colour')).toBe('cobalt');
   });
+
+  it('names the language of the word that is written, for who sees it', () => {
+    render(page);
+
+    const word = screen.getByText('salut');
+    expect(word).toHaveAttribute('lang', 'fr');
+    expect(word.parentElement).toHaveTextContent('salut, en français');
+  });
+
+  it('shows one step of the career as the one where the ball stands', () => {
+    render(page);
+
+    const steps = regionOf(stairs.title).getAllByRole('listitem');
+
+    expect(steps.filter((step) => step.getAttribute('aria-current') === 'step')).toHaveLength(1);
+  });
+
+  it('never cuts the address in two lines', () => {
+    render(page);
+
+    expect(screen.getByText(EMAIL_ADDRESS)).toHaveClass('whitespace-nowrap');
+  });
 });

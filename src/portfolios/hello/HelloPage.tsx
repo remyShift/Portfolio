@@ -15,10 +15,11 @@ import ColourPicker from './controls/ColourPicker';
 import LanguageLink from './controls/LanguageLink';
 import { BUTTON, PUFF } from './controls/styles';
 import WheelLink from './controls/WheelLink';
-import type { HelloWords, Project, Step } from './helloWords';
+import type { HelloWords, LanguageWords, Project, Step } from './helloWords';
 import { LOOKS } from './looks';
+import { useClimbOnPage } from './useClimbOnPage';
 import { useVisitOnPage } from './useVisitOnPage';
-import { createVisit } from './visit';
+import { createVisit, type Visit } from './visit';
 
 /** What is written on the page of the greeting, in one language. */
 export interface PageWords {
@@ -89,7 +90,7 @@ function Sections({ title, hello, colour, isDrawn, onFailure }: SectionsProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   useVisitOnPage(visit, pageRef);
   useMotionPreference(visit);
-  const { welcome, projects, stairs, goodbye } = hello;
+  const { welcome, languages, projects, stairs, goodbye } = hello;
 
   return (
     <>
@@ -101,13 +102,17 @@ function Sections({ title, hello, colour, isDrawn, onFailure }: SectionsProps) {
         </div>
       )}
       <div ref={pageRef}>
-        <Welcome title={title} welcome={welcome} />
+        <Welcome title={title} welcome={welcome}>
+          <Greeted visit={visit} languages={languages} />
+        </Welcome>
         {projects.map((project) => (
           <ProjectCard key={project.project} project={project} />
         ))}
-        <Stairs stairs={stairs} />
+        <Stairs stairs={stairs} visit={visit} />
         <Section title={goodbye.title} place={UNDER_THE_WORD}>
-          <p>{goodbye.text}</p>
+          <p>
+            <OnOneLine address={EMAIL_ADDRESS} text={goodbye.text} />
+          </p>
           <a href={`mailto:${EMAIL_ADDRESS}`} className={LINK}>
             {goodbye.write}
           </a>
@@ -122,11 +127,17 @@ const CARD = `${PUFF} grid w-full gap-4 rounded-[1.75rem] p-5 sm:p-7`;
 // Each one fills the screen, with room for what the line draws: above on a phone, on the left of a wide screen.
 const SECTION =
   'mx-auto grid max-w-3xl content-end px-3 py-3 drawn:min-h-svh drawn:max-w-none drawn:lying:px-[3vw] unscripted:min-h-0 unscripted:max-w-3xl unscripted:p-3';
-const UNDER_THE_WORD = 'drawn:pt-[58svh] drawn:lying:pt-[50svh] drawn:lying:pb-[4vh] *:max-w-3xl';
+const UNDER_THE_WORD = 'drawn:pt-[58svh] drawn:lying:pt-[50svh] drawn:lying:pb-[4vh] *:max-w-5xl';
 const BESIDE_THE_DRAWING =
   'drawn:pt-[46svh] drawn:lying:content-center drawn:lying:py-20 drawn:lying:pl-[48vw] *:max-w-3xl';
 
-function Welcome({ title, welcome }: { title: string; welcome: string }) {
+interface WelcomeProps {
+  title: string;
+  welcome: string;
+  children: ReactNode;
+}
+
+function Welcome({ title, welcome, children }: WelcomeProps) {
   return (
     <header className={`${SECTION} ${UNDER_THE_WORD}`}>
       <div className={CARD}>
@@ -134,8 +145,19 @@ function Welcome({ title, welcome }: { title: string; welcome: string }) {
           {title}
         </h1>
         <p>{welcome}</p>
+        {children}
       </div>
     </header>
+  );
+}
+
+/** Which word the line writes, for who sees it: read aloud, it would come back every five seconds. */
+function Greeted({ visit, languages }: { visit: Visit; languages: LanguageWords }) {
+  const { word, language } = useObservable(visit.greeting);
+  return (
+    <p aria-hidden="true" className="unscripted:hidden drawn:block hidden text-base font-bold">
+      <span lang={language}>{word}</span>, {languages[language]}
+    </p>
   );
 }
 
@@ -173,7 +195,7 @@ function ProjectCard({ project }: { project: Project }) {
           width={1200}
           height={600}
           sizes="(min-width: 768px) 44rem, 90vw"
-          className="aspect-2/1 w-full rounded-2xl object-cover object-top"
+          className="lying:max-h-[34svh] aspect-2/1 w-full rounded-2xl object-cover object-top"
         />
       )}
       <p className="text-xl leading-snug font-bold">{line}</p>
@@ -188,12 +210,34 @@ function ProjectCard({ project }: { project: Project }) {
   );
 }
 
-function Stairs({ stairs: { title, steps } }: { stairs: HelloWords['stairs'] }) {
+/** Why: a browser would cut the address at its hyphen. */
+function OnOneLine({ address, text }: { address: string; text: string }) {
+  const [before, after] = text.split(address);
+  return (
+    <>
+      {before}
+      <span className="whitespace-nowrap">{address}</span>
+      {after}
+    </>
+  );
+}
+
+// On a phone, the steps are side by side: one under the other, they would cover the stairs that the ball climbs.
+const STEPS =
+  'grid gap-5 upright:-mx-5 upright:flex upright:snap-x upright:snap-mandatory upright:scroll-px-5 upright:overflow-x-auto upright:px-5 upright:sm:-mx-7 upright:sm:scroll-px-7 upright:sm:px-7';
+const STEP = 'upright:w-[88%] upright:shrink-0 upright:snap-start';
+// Filled in beside the step where the ball is.
+const DOT =
+  'lying:relative lying:pl-7 lying:before:absolute lying:before:top-1.5 lying:before:left-0 lying:before:size-3.5 lying:before:rounded-full lying:before:border-2 lying:before:border-ink lying:before:transition-colors lying:aria-[current=step]:before:bg-ink';
+
+function Stairs({ stairs: { title, steps }, visit }: { stairs: HelloWords['stairs']; visit: Visit }) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const read = useClimbOnPage(visit, listRef);
   return (
     <Section title={title} place={BESIDE_THE_DRAWING}>
-      <ol className="grid gap-5">
-        {steps.map((step) => (
-          <li key={step.id}>
+      <ol ref={listRef} className={STEPS}>
+        {steps.map((step, index) => (
+          <li key={step.id} aria-current={index === read ? 'step' : undefined} className={`${STEP} ${DOT}`}>
             <Stair step={step} />
           </li>
         ))}

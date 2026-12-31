@@ -1,5 +1,6 @@
 import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { createListeners } from '@/scene/listeners';
+import { createObservable, type Observed } from '@/scene/observable';
 import { partOf } from '@/scene/opening';
 import type { Locale } from '@/types/locale';
 import { createClimb } from './climb';
@@ -16,6 +17,8 @@ import { inflate, WRITING, writingAfter } from './writing';
 export interface Visit {
   /** At its place on the screen. */
   line: (screen: Screen) => Line;
+  /** The word that opens the page, as it changes. */
+  greeting: Observed<Greeting>;
   /** Which section is in view, and how far the next one has come, as `placeOnPage` says it. */
   goTo: (place: number) => void;
   preferLessMotion: (prefersLessMotion: boolean) => void;
@@ -52,7 +55,7 @@ const ON_THE_STAIRS = DRAWINGS.length;
 // How far from the stairs, in sections, the ball is there: whole, then gone.
 const CLOSE_TO_THE_STAIRS = { from: 0, to: 0.4 };
 // The radius of the ball, in the units of a drawing.
-const BALL = 0.2;
+const BALL = 0.27;
 const HALF = 0.5;
 const BALL_ABOVE_THE_LINE = THICKNESS * HALF + BALL;
 
@@ -61,10 +64,6 @@ export function createVisit(locale: Locale): Visit {
   let place = 0;
   let prefersLessMotion = false;
   const { hello, goodbye, shapes } = createShapes(locale, { prefersLessMotion: () => prefersLessMotion });
-  const settled = (index: number, screen: Screen) => {
-    const { kind, line } = shapes[index]!;
-    return settle(line(), kind, screen);
-  };
   const whereTheLineIs = () => (prefersLessMotion ? nearestShape(place) : shapeOnTheWay(place));
 
   // Why: a word that changed on the way to a drawing would make the line jump.
@@ -76,15 +75,17 @@ export function createVisit(locale: Locale): Visit {
     line: (screen) => {
       const at = whereTheLineIs();
       const from = Math.floor(at);
-      if (from === at) return settled(from, screen);
-      return lineBetween(settled(from, screen), settled(from + 1, screen), at - from);
+      if (from === at) return settled(shapes[from]!, screen);
+      return lineBetween(settled(shapes[from]!, screen), settled(shapes[from + 1]!, screen), at - from);
     },
+    greeting: hello.word,
     goTo: (visited) => {
       place = visited;
       changes.tell();
     },
     preferLessMotion: (prefers) => {
       prefersLessMotion = prefers;
+      hello.advance(0);
       changes.tell();
     },
     prefersLessMotion: () => prefersLessMotion,
@@ -98,6 +99,10 @@ export function createVisit(locale: Locale): Visit {
     advance: (elapsed) => [wordInView(), climb].forEach((moving) => moving?.advance(elapsed)),
     onChange: changes.listen,
   };
+}
+
+function settled({ kind, line }: Shape, screen: Screen): Line {
+  return settle(line(), kind, screen);
 }
 
 const LAST = ON_THE_STAIRS + 1;
@@ -153,13 +158,17 @@ function createWriting(
 ) {
   let seconds = start;
   const lines = words.map(({ strokes }) => traceOnce(() => strokes));
+  const writingNow = () => writingAfter(seconds, words.length, { prefersLessMotion: prefersLessMotion() });
+  const word = createObservable(words[writingNow().word]!);
   return {
+    word,
     line: () => {
-      const writing = writingAfter(seconds, words.length, { prefersLessMotion: prefersLessMotion() });
+      const writing = writingNow();
       return inflate(lines[writing.word]!(), writing);
     },
     advance: (elapsed: number) => {
       seconds += elapsed;
+      word.set(words[writingNow().word]!);
     },
   };
 }

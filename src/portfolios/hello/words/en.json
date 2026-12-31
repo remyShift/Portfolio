@@ -10,6 +10,14 @@
     }
   },
   "welcome": "A single line draws this whole site. It says hello, then it turns into my projects.",
+  "languages": {
+    "fr": "in French",
+    "en": "in English",
+    "ko": "in Korean",
+    "es": "in Spanish",
+    "it": "in Italian",
+    "ja": "in Japanese"
+  },
   "colours": {
     "legend": "Colour",
     "silver": "Silver on orange",

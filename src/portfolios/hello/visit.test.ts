@@ -139,4 +139,15 @@ describe('the line that follows the visit', () => {
     expect(calm.ball(SCREEN)).toEqual(third);
     expect(calm.isMoving()).toBe(false);
   });
+
+  it('says which word is written, in which language', () => {
+    const visit = createVisit('fr');
+    expect(visit.greeting.get()).toMatchObject({ language: 'fr', word: 'salut' });
+
+    visit.advance(5);
+    expect(visit.greeting.get()).toMatchObject({ language: 'en', word: 'hello' });
+
+    visit.preferLessMotion(true);
+    expect(visit.greeting.get()).toMatchObject({ language: 'fr' });
+  });
 });

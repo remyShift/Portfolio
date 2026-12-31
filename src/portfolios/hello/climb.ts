@@ -17,7 +17,7 @@ export interface Climb {
 const HASTE = 7;
 const LANDED = 0.01;
 // Above the straight way between two treads. Less, and the ball would go through the corner.
-const JUMP = 0.4;
+const JUMP = 0.45;
 
 export function createClimb(treads: readonly Point[]): Climb {
   let goal = 0;

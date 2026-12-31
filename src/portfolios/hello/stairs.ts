@@ -6,8 +6,8 @@ export interface Stairs {
   treads: Point[];
 }
 
-const TREAD = 0.62;
-const RISER = 0.46;
+const TREAD = 0.82;
+const RISER = 0.54;
 // How far from a corner the line starts to turn.
 const TURN = 0.13;
 const HALF = 0.5;

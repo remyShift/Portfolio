@@ -20,7 +20,7 @@ interface Room {
 const ROOMS: Record<'upright' | 'lying', Record<Kind, Room>> = {
   upright: {
     word: { width: 0.88, height: 0.3, x: 0, y: 0.16 },
-    drawing: { width: 0.62, height: 0.27, x: 0, y: 0.24 },
+    drawing: { width: 0.6, height: 0.25, x: -0.07, y: 0.24 },
   },
   lying: {
     word: { width: 0.62, height: 0.46, x: 0, y: 0.12 },

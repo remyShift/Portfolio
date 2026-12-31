@@ -7,6 +7,7 @@ import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
 import type { Colour } from './colours';
+import type { Greeting } from './greetings';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -40,10 +41,14 @@ export interface Step {
 /** The names of the colours, and of the choice between them. */
 export type ColourWords = Record<Colour | 'legend', string>;
 
+/** The names of the languages of the greeting. */
+export type LanguageWords = Record<Greeting['language'], string>;
+
 /** What is told around the line, in the order of what it draws. */
 export interface HelloWords {
   /** Beside the first word. */
   welcome: string;
+  languages: LanguageWords;
   colours: ColourWords;
   projects: Project[];
   stairs: { title: string; steps: Step[] };
@@ -54,6 +59,7 @@ export interface HelloWords {
 interface Words {
   availability: AvailabilityWords;
   welcome: string;
+  languages: LanguageWords;
   colours: ColourWords;
   projects: Record<ProjectId, { name: string; line: string; story: string }>;
   links: Partial<Record<ProjectId, string>>;
@@ -69,10 +75,11 @@ const WORDS: Record<Locale, Words> = { en, fr };
 /** The words around the line joined with the facts that every portfolio shares (ADR 0003). */
 export function helloWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): HelloWords {
   const words = WORDS[locale];
-  const { goodbye, availability, welcome, colours } = words;
+  const { goodbye, availability, welcome, languages, colours } = words;
   const start = sayAvailability(availability, { locale, availableFrom }).text;
   return {
     welcome: keepMarksWithTheirWord(welcome),
+    languages,
     colours,
     projects: projectsIn(words),
     stairs: stairsIn(words, locale),
