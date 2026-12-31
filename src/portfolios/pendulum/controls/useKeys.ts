@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { followKeys } from '@/scene/followKeys';
 import type { Wishes } from '../wishes';
+import { scrollsAnswer } from './answerScroll';
 
 /** The arrows go from stop to stop, the same way as they scroll a page: down for what comes next. */
 export function useKeys({ goForward, goBack }: Pick<Wishes, 'goForward' | 'goBack'>) {
@@ -12,7 +13,7 @@ export function useKeys({ goForward, goBack }: Pick<Wishes, 'goForward' | 'goBac
       ArrowLeft: goBack,
     };
     return followKeys({
-      isUsed: (key) => key in moves && !isMenuOpen(),
+      isUsed: (key) => key in moves && !isMenuOpen() && !scrollsAnswer(key),
       onPress: (key) => moves[key]?.(),
       onRelease: () => undefined,
     });
