@@ -56,7 +56,8 @@ function createPicture(project: ProjectId, onPicture: () => void) {
 
 function loadPicture(file: string, onPicture: () => void) {
   // Why: some of these files weigh more than the whole page. Next makes them smaller.
-  const { props } = getImageProps({ src: file, alt: '', width: SHARPNESS, height: SHARPNESS });
+  // Its address is the one for a screen twice as sharp, hence the half.
+  const { props } = getImageProps({ src: file, alt: '', width: SHARPNESS / 2, height: SHARPNESS / 2 });
   const picture = new TextureLoader().load(props.src, onPicture);
   picture.colorSpace = SRGBColorSpace;
   // Why: it is seen at an angle, where it blurs without this.

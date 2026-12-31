@@ -1,4 +1,4 @@
-import { PerspectiveCamera } from 'three';
+import { BoxGeometry, Group, Mesh, PerspectiveCamera } from 'three';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { STOPS } from '../stops';
 import { createTour } from '../tour';
@@ -23,7 +23,15 @@ function visit(shown: 'kasten' | 'kicksfolio') {
     const { x, y } = pictures.hits[STOPS.indexOf(project) - 1]!.position.clone().project(camera);
     return { clientX: ((x + 1) / 2) * SCREEN.width, clientY: ((1 - y) / 2) * SCREEN.height };
   };
-  return { canvas, camera, pictures: pictures.hits, over };
+  const avatar = new Group();
+  /** The avatar, as wide as the picture of a project and in front of it. */
+  const hide = (project: (typeof STOPS)[number]) => {
+    const body = new Mesh(new BoxGeometry(3, 3, 0.1));
+    body.position.copy(pictures.hits[STOPS.indexOf(project) - 1]!.position).lerp(camera.position, 0.1);
+    avatar.add(body).updateMatrixWorld(true);
+    return body;
+  };
+  return { canvas, camera, pictures: pictures.hits, avatar, over, hide };
 }
 
 describe('the pictures that turn around the avatar', () => {
@@ -49,6 +57,20 @@ describe('the pictures that turn around the avatar', () => {
     send('pointerdown', room.over('e-commerce'));
     send('click', room.over('e-commerce'));
 
+    expect(asked).toEqual(['e-commerce']);
+  });
+
+  it('are not pressed through the avatar, only through the clothes that it does not wear', () => {
+    const room = visit('kasten');
+    const { asked, send } = follow(room);
+    const clothes = room.hide('e-commerce');
+
+    send('pointerdown', room.over('e-commerce'));
+    send('click', room.over('e-commerce'));
+    expect(asked).toEqual([]);
+
+    clothes.visible = false;
+    send('click', room.over('e-commerce'));
     expect(asked).toEqual(['e-commerce']);
   });
 
