@@ -86,6 +86,7 @@ export function createVisit(locale: Locale): Visit {
     preferLessMotion: (prefers) => {
       prefersLessMotion = prefers;
       hello.advance(0);
+      if (prefers) climb.land();
       changes.tell();
     },
     prefersLessMotion: () => prefersLessMotion,
