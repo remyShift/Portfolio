@@ -31,7 +31,7 @@ export function useSwing(swing: Swing, page: SwingingPage) {
   }, [swing, stageRef]);
 }
 
-/** Draws image after image while the rope moves, and again when the page scrolls. Returns what stops it. */
+/** Draws image after image while the rope moves, and again when something stirs it. Returns what stops it. */
 function keepSwinging(swing: Swing, stage: HTMLElement): () => void {
   let image: number | null = null;
   let drawnAt: number | null = null;
@@ -46,10 +46,10 @@ function keepSwinging(swing: Swing, stage: HTMLElement): () => void {
     image ??= requestAnimationFrame(draw);
   };
 
-  window.addEventListener('scroll', wake, { passive: true });
+  const stopWaking = swing.onStir(wake);
   wake();
   return () => {
-    window.removeEventListener('scroll', wake);
+    stopWaking();
     if (image !== null) cancelAnimationFrame(image);
   };
 }

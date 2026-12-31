@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import type { Side } from './drawSwing';
-import { ANSWER_LOOKS } from './looks';
+import { ANSWER_LOOKS, QUESTION_LOOK } from './looks';
 import type { Exchange as ExchangeWords } from './pendulumWords';
 import { stopOfQuestion } from './questions';
 import SideOfTheRope from './SideOfTheRope';
@@ -11,8 +11,6 @@ interface ExchangeProps {
   outlines: Map<Side, string>;
   onReached: (stop: number) => void;
 }
-
-const QUESTION_LOOK = { background: 'var(--color-question)', color: 'var(--color-question-ink)' };
 
 /** A question on its own paint, then the answer on another. */
 export default function Exchange({ exchange, outlines, onReached }: ExchangeProps) {

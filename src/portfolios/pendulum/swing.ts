@@ -21,8 +21,8 @@ export interface Swing extends Omit<FreeSwing, 'dropFrom'> {
   goTo: (stop: number) => void;
   /** Calls back with how far to scroll the page, in screens, for it to be where the visitor wants to go. */
   onScrollRequest: (listener: (scrolled: number) => void) => () => void;
-  /** Whether nothing moves until the visitor does something. */
-  isAtRest: () => boolean;
+  /** Calls back each time something may move the rope, at rest until then. */
+  onStir: (listener: () => void) => () => void;
   /** Lets some seconds go by. */
   advance: (elapsed: number) => void;
 }
@@ -44,6 +44,30 @@ type Held = { by: 'page-catching'; from: number; since: number } | { by: 'page';
 type Hold = { by: 'nobody' } | Held;
 
 export function createSwing(lastStop: number): Swing {
+  return tellWhenStirred(createRope(lastStop));
+}
+
+function tellWhenStirred(rope: Omit<Swing, 'onStir'>): Swing {
+  const stirs = createListeners<void>();
+  return {
+    ...rope,
+    onStir: stirs.listen,
+    grab: () => {
+      rope.grab();
+      stirs.tell();
+    },
+    followScroll: (scrolled) => {
+      rope.followScroll(scrolled);
+      stirs.tell();
+    },
+    preferLessMotion: (prefersLess) => {
+      rope.preferLessMotion(prefersLess);
+      stirs.tell();
+    },
+  };
+}
+
+function createRope(lastStop: number): Omit<Swing, 'onStir'> {
   const free = createFreeSwing();
   let hold: Hold = { by: 'nobody' };
   let scrolled = 0;
@@ -68,7 +92,7 @@ export function createSwing(lastStop: number): Swing {
       if (hold.by !== 'nobody' || scrolled < LEAVING_HOME) return;
       hold = { by: 'page-catching', from: free.angle(), since: 0 };
     },
-    isAtRest: () => hold.by === 'page' && hold.travelled === target(),
+    isAtRest: () => (hold.by === 'nobody' ? free.isAtRest() : hold.by === 'page' && hold.travelled === target()),
     preferLessMotion: (prefersLess) => {
       prefersLessMotion = prefersLess;
       free.preferLessMotion(prefersLess);
