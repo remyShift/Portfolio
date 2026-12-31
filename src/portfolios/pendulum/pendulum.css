@@ -3,8 +3,8 @@
 @source '.';
 @source '../../app/(pendulum)';
 
-/* A phone held on its side: the gains take the place of the picture. */
-@custom-variant lying (@media (max-height: 30rem) and (orientation: landscape));
+/* A phone held on its side, or a window as low: the gains take the place of the picture. */
+@custom-variant lying (@media (max-height: 38rem) and (orientation: landscape));
 
 @theme inline {
   --font-sans: var(--font-onest), system-ui, sans-serif;
