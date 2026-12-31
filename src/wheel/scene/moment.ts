@@ -30,6 +30,8 @@ export const STARTING_MOMENT: Moment = {
 const SECONDS_TO_COME_CLOSER = 0.9;
 const FIRST_FRAME = 1 / 60;
 const TOO_SMALL_TO_SEE = 0.001;
+/** The camera is in, and stays there: the portfolio is behind this image, or on the next page. */
+const STAGES_ONCE_IN: Stage[] = ['leaving', 'waking', 'over'];
 const MOVING_STAGES: Stage[] = ['spinning', 'entering'];
 
 interface Passing {
@@ -66,11 +68,10 @@ function closenessAfter(before: number, draw: Draw, elapsed: number): number {
 
 function enteringAt(draw: Draw): number {
   const stage = draw.stage.get();
-  // The camera stays in while the wheel fades, or the browser goes to another page.
-  if (stage === 'leaving' || stage === 'over') return Infinity;
+  if (STAGES_ONCE_IN.includes(stage)) return Infinity;
   return stage === 'entering' ? draw.seconds() : 0;
 }
 
 function isOnTheWayIn(stage: Stage): boolean {
-  return stage === 'entering' || stage === 'leaving' || stage === 'over';
+  return stage === 'entering' || STAGES_ONCE_IN.includes(stage);
 }

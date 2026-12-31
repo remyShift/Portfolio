@@ -22,7 +22,7 @@ As long as the wheel is there, a link changes its language in place (ADR 0010): 
 
 The wheel has a look of its own, a gaming table, which belongs to no portfolio: green felt, black lacquer, pink and ivory, a sky-blue seat for the pile, a mint one for the convenience store, and a typeface that only its pages download. Its seats turn into the colour of the page behind them while the camera goes in.
 
-The server makes the first draw, not the wheel. `src/proxy.ts` picks the portfolio and shows its page with the wheel over it, from an inner route, `/<portfolio>/wheel`. The first spin shows a result that is already there. While the visitor looks at the wheel, what this portfolio needs is downloaded, and it starts when they go in, behind the last image of its miniature. Its words are in the HTML from the beginning. The next draws are made in the browser.
+The server makes the first draw, not the wheel. `src/proxy.ts` picks the portfolio and shows its page with the wheel over it, from an inner route, `/<portfolio>/wheel`. The first spin shows a result that is already there. While the visitor looks at the wheel, what this portfolio needs is downloaded. It starts once the camera is in, behind the last image of its miniature, and the wheel goes away when its scene is drawn, or three seconds later if it never is. Its words are in the HTML from the beginning. The next draws are made in the browser.
 
 The portfolio under the wheel does not open another page: only the address changes. The buttons of the browser then change nothing but the address either, so the page opens again when it no longer shows what its address says. Every portfolio follows them, in its layout: once reloaded, its page is still the same one for the browser.
 
@@ -78,7 +78,10 @@ In the first seven, every portfolio answered on the home page, and from the seco
 - Vercel Analytics follows the same router, so it can count the wheel and each portfolio apart.
 - The bare address, which search engines knew as the English page, now redirects to `/en` or `/fr`. They need some time to follow.
 - A browser that hides the previous page from the site gets a draw among all the portfolios.
-- Between the press on the button and the portfolio, a simulated phone takes 0.8 seconds for the one under the wheel, which is the time that the camera takes, and 1.3 to 1.6 seconds for another one. On a slow connection (1.6 Mb/s) the wheel never comes in time, and its download costs 0.4 to 0.7 seconds.
+- Between the press on the button and the portfolio, the camera takes 0.8 seconds, then its last image stays until the scene of the portfolio is drawn. A simulated phone took 1.3 to 1.6 seconds in all for a portfolio on another page.
+- The portfolio used to start with the camera, to save that wait. Its start holds the page, so the camera froze on its way in, and the wheel went away before the portfolio could be seen (31 December 2026).
+- The scene of the wheel is freed behind its last image too: done later, it froze the portfolio that had just come.
+- On a slow connection (1.6 Mb/s) the wheel never comes in time, and its download costs 0.4 to 0.7 seconds.
 - Every page starts with a few lines of script that look for the last image of a wheel. They are the only ones that run before React.
 - A page asks for another one in advance, as the links of the 404 page do. Nothing is drawn for such a request, or the draw would be made before the visit.
 - A canonical address is a hint. A search engine that finds a public link to a portfolio may still list that address by itself.

@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, useCallback } from 'react';
+import { type CSSProperties, useCallback, useState } from 'react';
 import { useLanguage } from '@/language/useLanguage';
 import SceneBoundary from '@/scene/SceneBoundary';
 import { useObservable } from '@/scene/useObservable';
@@ -10,6 +10,7 @@ import { enterAnotherPage } from './entrance';
 import { shrikhand } from './fonts';
 // Why: a scene usually comes after the words of its page. Here it is the page, and nothing else has to show first.
 import WheelScene, { WHEEL_MODEL } from './scene/WheelScene';
+import LastImage from './LastImage';
 import OtherLanguage from './OtherLanguage';
 import ThrowHint from './ThrowHint';
 import { ARRIVAL } from './turning';
@@ -54,6 +55,7 @@ export default function WheelOverlay({ draw, words }: WheelOverlayProps) {
 /** The wheel itself, as soon as the page knows that it can come. Without it, the portfolio opens. */
 function WheelPicture({ draw }: Pick<WheelOverlayProps, 'draw'>) {
   const isExpected = useObservable(draw.isWheelExpected);
+  const [lastImage, setLastImage] = useState<HTMLCanvasElement | null>(null);
   const { locale } = useLanguage();
   const goOnWithoutIt = useCallback(
     (reason: unknown) => {
@@ -67,6 +69,7 @@ function WheelPicture({ draw }: Pick<WheelOverlayProps, 'draw'>) {
     [draw, locale],
   );
 
+  if (lastImage) return <LastImage image={lastImage} />;
   return (
     <>
       <link
@@ -77,7 +80,7 @@ function WheelPicture({ draw }: Pick<WheelOverlayProps, 'draw'>) {
         media="(prefers-reduced-motion: no-preference)"
       />
       <SceneBoundary onFailure={goOnWithoutIt}>
-        {isExpected && <WheelScene draw={draw} onLeave={leave} onFailure={goOnWithoutIt} />}
+        {isExpected && <WheelScene draw={draw} onIn={setLastImage} onLeave={leave} onFailure={goOnWithoutIt} />}
       </SceneBoundary>
     </>
   );

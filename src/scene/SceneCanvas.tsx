@@ -20,7 +20,7 @@ interface SceneCanvasProps {
 // Sharper than this costs a phone its battery for a difference nobody sees.
 const MAX_PIXEL_RATIO = 2;
 
-/** Draws three.js objects in the box of its parent, and follows its size. Redraws only when something changes. */
+/** Draws three.js objects in the box of its parent, and follows its size. Redraws only when something changes, from its first image (`useFirstImage`). */
 export default function SceneCanvas({ options, children, onUnavailable }: SceneCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const root = useSceneRoot(containerRef, { options, onUnavailable });
@@ -66,7 +66,8 @@ function useSceneRoot(
         // Why: the default one washes out the light colours of a model and reddens the dark ones.
         gl: { toneMapping: NeutralToneMapping },
         dpr: [1, MAX_PIXEL_RATIO],
-        frameloop: 'demand',
+        // Until its main part is there and calls useFirstImage.
+        frameloop: 'never',
         size: sizeOf(container),
       })
       .then(() => setRoot(openedRoot), onUnavailable);
