@@ -268,9 +268,9 @@
 
 /* They share the width of the controls. */
 .cards .card {
-  width: min(8.875rem, (100% - 1.5rem) / 6);
+  width: min(8.875rem, (100% - 1.5rem) / 7);
   padding-inline: 0.25rem;
-  font-size: min(1.125rem, 2.8vw);
+  font-size: min(1.125rem, 2.3vw);
   white-space: normal;
   text-wrap: balance;
 }
@@ -357,7 +357,7 @@
 /* The joker stands beside the other cards, which leave it room on the narrowest of these screens. */
 @media (aspect-ratio >= 5 / 4) and (height >= 32rem) {
   .cards {
-    --card-width: min(8.875rem, 16.6vw - 2.75rem);
+    --card-width: min(8.875rem, 14.2vw - 2.4rem);
   }
 
   .cards .card {
@@ -367,7 +367,7 @@
 
   .cards .joker {
     top: 0.25rem;
-    right: calc(50% + 3 * var(--card-width) + 1.75rem);
+    right: calc(50% + 3.5 * var(--card-width) + 1.875rem);
     bottom: auto;
     left: auto;
     width: 5.75rem;
@@ -681,27 +681,31 @@ body:has(.overlay:not([data-stage='over'])) {
   }
 
   .cards .card:nth-child(1) {
-    --places-from-the-middle: 2.5;
+    --places-from-the-middle: 3;
   }
 
   .cards .card:nth-child(2) {
-    --places-from-the-middle: 1.5;
+    --places-from-the-middle: 2;
   }
 
   .cards .card:nth-child(3) {
-    --places-from-the-middle: 0.5;
+    --places-from-the-middle: 1;
   }
 
   .cards .card:nth-child(4) {
-    --places-from-the-middle: -0.5;
+    --places-from-the-middle: 0;
   }
 
   .cards .card:nth-child(5) {
-    --places-from-the-middle: -1.5;
+    --places-from-the-middle: -1;
   }
 
   .cards .card:nth-child(6) {
-    --places-from-the-middle: -2.5;
+    --places-from-the-middle: -2;
+  }
+
+  .cards .card:nth-child(7) {
+    --places-from-the-middle: -3;
   }
 
   .cards .joker {

@@ -10,6 +10,8 @@ There are three colours, and the visitor changes them on the page: silver on ora
 
 The page is its own text version. Each section fills the screen and leaves room for its drawing, and the scene stays behind them, so what is read is the same with or without it.
 
+On the wheel it has a periwinkle seat, and with seven portfolios the wheel has seven seats, one for each. Its miniature is the first word of the page, in silver over the orange waves, so that the line writes it again in the same place once the camera is in.
+
 ## Considered Options
 
 - **A font, extruded:** rejected. A letter would be a shape and not a line, so it could neither be written nor turn into something else.
@@ -22,6 +24,5 @@ The page is its own text version. Each section fills the screen and leaves room 
 ## Consequences
 
 - A new project needs its drawing in `drawings.ts`: TypeScript refuses a project without one.
-- The Korean and the Japanese were drawn by hand by someone who does not write them. They have to be read by someone who does before the portfolio joins the wheel.
+- The Korean and the Japanese were drawn by hand by someone who does not write them. Rémy kept them on 1 January 2027 without anyone who does having read them, so a badly drawn letter may still be there.
 - The tube is built again at each image while the line moves. How smooth it is has yet to be measured on a real iPhone.
-- The greeting joins the wheel once it is finished (ADR 0011).

@@ -24,6 +24,7 @@ export async function wheelWordsIn(locale: Locale): Promise<WheelWords> {
       shift24: t('names.shift24'),
       pendulum: t('names.pendulum'),
       reel: t('names.reel'),
+      hello: t('names.hello'),
     },
   };
 }

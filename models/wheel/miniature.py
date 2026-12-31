@@ -52,6 +52,10 @@ class Miniature:
     def add(self, part, colour):
         for face in part.faces:
             face.material_index = self.slots[colour]
+        self.add_painted(part)
+
+    def add_painted(self, part):
+        """A part whose faces already have their colours."""
         passing = bpy.data.meshes.new("Part")
         part.to_mesh(passing)
         part.free()
