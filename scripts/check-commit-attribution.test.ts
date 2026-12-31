@@ -152,4 +152,8 @@ describe('the commit-msg hook', () => {
   it('accepts a title that follows the convention', () => {
     expect(runHook('fix: a bug\n').status).toBe(ACCEPTED);
   });
+
+  it('leaves the length of the lines of the body free', () => {
+    expect(runHook(`fix: a bug\n\n${'a long line '.repeat(12)}\n`).status).toBe(ACCEPTED);
+  });
 });

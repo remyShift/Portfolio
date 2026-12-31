@@ -21,18 +21,6 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      - name: Refuse a commit that Claude wrote or signed
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [ -n "$BASE_REF" ]; then
-            node scripts/check-commit-attribution.mjs commits "$HEAD_SHA" --not "origin/$BASE_REF"
-          else
-            # The squash of a pull request, which GitHub writes.
-            node scripts/check-commit-attribution.mjs commits -1 HEAD
-          fi
-
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -44,7 +32,21 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # Why: each check runs even when one before it failed, so a pull request shows all its errors at once.
+      - name: Refuse a commit that Claude wrote or signed
+        if: ${{ !cancelled() }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            node scripts/check-commit-attribution.mjs commits "$HEAD_SHA" --not "origin/$BASE_REF"
+          else
+            # The squash of a pull request, which GitHub writes.
+            node scripts/check-commit-attribution.mjs commits -1 HEAD
+          fi
+
       - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run lint
 
       - name: Format
