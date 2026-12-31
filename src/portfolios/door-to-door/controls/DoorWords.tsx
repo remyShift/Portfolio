@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useObservable } from '@/scene/useObservable';
 import type { FloorCopy, FloorsCopy, StageLabels } from '../floorCopy';
+import { ofFloor } from '../floors';
 import type { Tour } from '../tour';
 import Invitation from './Invitation';
 import StorySheet from './StorySheet';
@@ -16,30 +17,26 @@ export default function DoorWords({ tour, floors, labels }: DoorWordsProps) {
   const reading = useObservable(tour.reading);
   if (!reading) return null;
 
-  const { name, story } = floors[reading.floor];
+  const floor = ofFloor(floors, reading.floor);
+  const { name, story } = floor;
+  const hasMore = story.paragraphs.length > 0 || story.link !== null;
   return (
     <div
       key={reading.floor}
       className="border-ink pointer-events-auto border-4 bg-white portrait:w-full portrait:max-w-md landscape:absolute landscape:bottom-3 landscape:left-3 landscape:w-64 landscape:lg:w-96"
     >
-      {reading.floor === 'your-place' ? (
-        <>
-          <Hook name={name} story={story} />
-          <Invitation labels={labels.invitation} />
-        </>
-      ) : (
-        <>
-          <Hook name={name} story={story}>
-            <ReadMore name={name} label={labels.readMore} onPress={tour.openSheet} />
-          </Hook>
-          <StorySheet
-            floor={floors[reading.floor]}
-            isOpen={reading.isSheetOpen}
-            closeLabel={labels.closeStory}
-            onClose={tour.closeSheet}
-          />
-        </>
+      <Hook name={name} story={story}>
+        {hasMore && <ReadMore name={name} label={labels.readMore} onPress={tour.openSheet} />}
+      </Hook>
+      {hasMore && (
+        <StorySheet
+          floor={floor}
+          isOpen={reading.isSheetOpen}
+          closeLabel={labels.closeStory}
+          onClose={tour.closeSheet}
+        />
       )}
+      {reading.floor === 'your-place' && <Invitation labels={labels.invitation} />}
     </div>
   );
 }

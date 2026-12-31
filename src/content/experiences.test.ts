@@ -100,6 +100,12 @@ describe('the file of the experiences', () => {
     expect(until >= from).toBe(true);
   });
 
+  it.each(EXPERIENCES)('tells the long story of $id in both languages or in none', ({ fr, en, variants = {} }) => {
+    for (const words of [{ fr, en }, ...Object.values(variants)]) {
+      expect(Boolean(words.en?.story?.trim())).toBe(Boolean(words.fr?.story?.trim()));
+    }
+  });
+
   const readings = careerIn(EXPERIENCES).flatMap((experience) =>
     PORTFOLIOS.flatMap((portfolio) =>
       routing.locales.map((locale) => ({ id: experience.id, portfolio, locale, experience })),

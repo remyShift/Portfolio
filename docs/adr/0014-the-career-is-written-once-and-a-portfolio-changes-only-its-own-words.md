@@ -6,7 +6,7 @@ He edits the file through a form, Pages CMS, which commits to a branch of the re
 
 This changes ADR 0003 for the career only. The words of the projects still belong to each portfolio.
 
-The portfolios move to the file one after the other. The pile, the shop and the mountain read their words there. A step that nobody has drawn stands on the mountain beside an office, and the trail gets longer. The building only takes its dates from the file until it has a room for such a step.
+A step that nobody has drawn still has its place. On the mountain it stands beside an office, and the trail gets longer. In the building it is one more floor: a desk by a window behind the door, and the character in the clothes of the floor below.
 
 ## Considered Options
 
@@ -19,6 +19,8 @@ The portfolios move to the file one after the other. The pile, the shop and the 
 
 - The order comes from the months, not from the file.
 - Kasten and KicksFolio are in the file for their months, but the pile and the shop leave them out of the career: they have their box and their fridge (ADR 0011, ADR 0013).
+- Both tries at School 42 are two steps, behind one door of the building: the words of that door are those of the first one.
+- The title is what the plate of a door says, in smaller letters when it is long. A short name for the building goes in its variant.
 - The gauge of the pile is graduated up to the January after the last step, so it grows with the career.
 - An identifier is a plain text for TypeScript: what a scene draws for a step must have something to draw for one it does not know.
 - No test counts the steps or expects a given one to be the last.

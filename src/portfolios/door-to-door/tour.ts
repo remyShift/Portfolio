@@ -11,7 +11,7 @@ import {
   type Wish,
 } from './character';
 import { createDoorbell, type Doorbell } from './doorbell';
-import { type Floor, FLOORS } from './looks';
+import { type Floor, FLOORS } from './floors';
 import { createMenu, type Menu } from './menu';
 import { positionAt, scrollToDoorOf } from './pageScroll';
 import { createReading, type Reader } from './reading';

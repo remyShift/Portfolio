@@ -2,7 +2,7 @@ import { type RefCallback, useEffect, useRef } from 'react';
 import type { Listeners } from '@/scene/listeners';
 import { useObservable } from '@/scene/useObservable';
 import type { FloorsCopy } from '../floorCopy';
-import { type Floor, FLOORS } from '../looks';
+import { type Floor, FLOORS, ofFloor } from '../floors';
 import type { DoorZones } from '../scene/doorZones';
 import type { Tour } from '../tour';
 
@@ -43,7 +43,7 @@ export default function DoorButtons({ tour, floors, closeLabel, doorZones }: Doo
       key={floor}
       ref={refOf(floor)}
       type="button"
-      aria-label={isOpenAt(floor) ? closeLabel : floors[floor].ring}
+      aria-label={isOpenAt(floor) ? closeLabel : ofFloor(floors, floor).ring}
       className={DOOR}
       onClick={() => tour.ring(floor)}
     />

@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import LanguageProvider from '@/language/LanguageProvider';
 import { FLOORS_COPY } from '../floorCopy.fixture';
-import { FLOORS } from '../looks';
+import { FLOORS, ofFloor } from '../floors';
 import { createTour } from '../tour';
 import BuildingMenu from './BuildingMenu';
 
@@ -42,7 +42,7 @@ describe('the menu of the building', () => {
     await user.click(button);
 
     const names = screen.getAllByRole('button', { name: /^Floor/ }).map((floor) => floor.getAttribute('aria-label'));
-    expect(names).toEqual(FLOORS.map((floor) => FLOORS_COPY[floor].fullName).toReversed());
+    expect(names).toEqual(FLOORS.map((floor) => ofFloor(FLOORS_COPY, floor).fullName).toReversed());
   });
 
   it('goes to a floor from the keyboard, folds, and gives the focus back', async () => {
@@ -50,7 +50,7 @@ describe('the menu of the building', () => {
     await user.tab();
     await user.keyboard('{Enter}{Tab}{Tab}{Enter}');
 
-    expect(tour.floor.get()).toBe('kasten');
+    expect(tour.floor.get()).toBe(FLOORS.at(-2));
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(button).toHaveFocus();
   });

@@ -5,14 +5,14 @@ import { EMAIL_ADDRESS } from '@/content/facts';
 import { routing } from '@/i18n/routing';
 import LanguageProvider from '@/language/LanguageProvider';
 import { FLOORS_COPY } from './floorCopy.fixture';
-import { FLOORS } from './looks';
+import { FLOORS, ofFloor } from './floors';
 import { storiesIn } from './stories';
 import TextVersion from './TextVersion';
 
 describe.each(routing.locales)('the building told in plain text in %s', (locale) => {
   const stories = storiesIn(locale);
   const floors = { ...FLOORS_COPY };
-  for (const floor of FLOORS) floors[floor] = { ...floors[floor], story: stories[floor] };
+  for (const floor of FLOORS) floors[floor] = { ...ofFloor(floors, floor), story: ofFloor(stories, floor) };
   const textVersion = (place: 'behind the building' | 'on the page') => (
     <LanguageProvider locale={locale}>
       <TextVersion floors={floors} otherLanguage="Other language" isShown={place === 'on the page'} />
@@ -39,7 +39,7 @@ describe.each(routing.locales)('the building told in plain text in %s', (locale)
     render(textVersion('behind the building'));
 
     const links = screen.getAllByRole('link');
-    const works = FLOORS.flatMap((floor) => stories[floor].link?.url ?? []);
+    const works = FLOORS.flatMap((floor) => ofFloor(stories, floor).link?.url ?? []);
     const otherPage = locale === 'fr' ? '/en/door-to-door' : '/fr/door-to-door';
     expect(links.map((link) => link.getAttribute('href'))).toEqual([...works, `mailto:${EMAIL_ADDRESS}`, otherPage]);
     expect(new Set(links.map(({ textContent }) => textContent)).size).toBe(links.length);

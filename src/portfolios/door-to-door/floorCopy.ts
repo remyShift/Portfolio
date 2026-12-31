@@ -1,4 +1,4 @@
-import type { Floor } from './looks';
+import type { Floor } from './floors';
 import type { Story } from './stories';
 
 /** What is said about a floor, in the language of the visitor. */

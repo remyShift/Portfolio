@@ -1,5 +1,5 @@
 import { Group, type Mesh } from 'three';
-import { type Floor, FLOORS } from '@/portfolios/door-to-door/looks';
+import { type Floor, FLOORS } from '@/portfolios/door-to-door/floors';
 import { DOOR, STOREY } from '@/portfolios/door-to-door/plan';
 import { createFurniture, type Furniture } from '../rooms/furniture';
 import { DOOR_LEAF, EMPTY_ROOM } from './doorway';

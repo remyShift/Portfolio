@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useObservable } from '@/scene/useObservable';
 import type { FloorsCopy, StageLabels } from '../floorCopy';
-import { FLOORS } from '../looks';
+import { FLOORS, ofFloor } from '../floors';
 import type { Tour } from '../tour';
 import MenuSheet from './MenuSheet';
 import { useFolding } from './useFolding';
@@ -26,7 +26,7 @@ export default function BuildingMenu({ tour, floors, labels }: BuildingMenuProps
         <button
           ref={buttonRef}
           type="button"
-          aria-label={`${labels.menu}, ${floors[current].fullName}`}
+          aria-label={`${labels.menu}, ${ofFloor(floors, current).fullName}`}
           aria-expanded={isOpen}
           aria-controls={sheetId}
           className="border-ink focus-visible:outline-ink relative z-10 flex h-12 cursor-pointer touch-manipulation items-center border-4 bg-white select-none focus-visible:outline-4 focus-visible:outline-offset-4"

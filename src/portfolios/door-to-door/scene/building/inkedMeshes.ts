@@ -10,7 +10,7 @@ export interface InkedMeshes {
   dispose: () => void;
 }
 
-/** Meshes that share the drawings of their sketch: ten floors are drawn once. */
+/** Meshes that share the drawings of their sketch: every floor is drawn once. */
 export function createInkedMeshes(): InkedMeshes {
   const material = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, toneMapped: false });
   const drawingsOf = new Map<Sketch, BufferGeometry[]>();

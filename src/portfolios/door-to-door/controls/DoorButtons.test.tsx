@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createListeners } from '@/scene/listeners';
 import { FLOORS_COPY } from '../floorCopy.fixture';
-import { type FLOORS } from '../looks';
+import type { FLOORS } from '../floors';
 import type { DoorZones } from '../scene/doorZones';
 import { createTour } from '../tour';
 import DoorButtons from './DoorButtons';

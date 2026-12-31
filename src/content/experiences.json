@@ -4,11 +4,13 @@
     "from": "2026-12",
     "fr": {
       "title": "Kasten",
-      "text": "Mes notes rangées comme une vieille bibliothèque, avec un archiviste qui répond en citant ses sources. Fait pour moi, puis ouvert à tout le monde."
+      "text": "Mes notes rangées comme une vieille bibliothèque, avec un archiviste qui répond en citant ses sources. Fait pour moi, puis ouvert à tout le monde.",
+      "story": "Mes notes Obsidian, rangées comme un vieux fichier de bibliothèque : des fiches, des tiroirs, un tableau de liège pour les liens. On peut interroger l'archiviste, il cherche dans les notes et répond en citant ses sources.\n\nJe l'ai fait pour moi, puis publié en open source sur npm. Chacun peut écrire son plugin et le proposer au catalogue. J'ai écrit les deux premiers : un suivi de candidatures et un emploi du temps."
     },
     "en": {
       "title": "Kasten",
-      "text": "My notes, filed like an old library, with an archivist who answers and cites its sources. Built for myself, then opened to everyone."
+      "text": "My notes, filed like an old library, with an archivist who answers and cites its sources. Built for myself, then opened to everyone.",
+      "story": "My Obsidian notes, filed like an old library card catalogue: index cards, drawers, a corkboard for the links. You can ask the archivist: it searches the notes and answers with its sources.\n\nI built it for myself, then released it as open source on npm. Anyone can write a plugin and submit it to the catalogue. I wrote the first two: a job application tracker and a timetable."
     },
     "variants": {
       "gameboy": {
@@ -33,6 +35,18 @@
       "title": "Speaker at Lyon Craft",
       "text": "My first talk, in French: how I became a developer by sheer stubbornness. 45 minutes on slammed doors, and what you make of them.",
       "story": "My first talk, in French: \"Développeur par obstination\", or how I became a developer by sheer stubbornness. In 45 minutes, I go from selling door to door to shipping code to production, by way of two rejections from 42, a school I left and six months without work. What I took from it: the culture you build along the way matters more than the training you had."
+    },
+    "variants": {
+      "door-to-door": {
+        "fr": {
+          "title": "Lyon Craft",
+          "story": "Mon premier talk : « Développeur par obstination, ou comment les galères valent mieux que les filières ». En 45 minutes, je raconte l'histoire de cet immeuble : le porte à porte, les deux refus à 42, une école quittée, six mois sans mission.\n\nJ'en retiens que la culture qu'on se construit en route compte plus que la formation qu'on a suivie."
+        },
+        "en": {
+          "title": "Lyon Craft",
+          "story": "My first talk, in French: \"Développeur par obstination\", or how I became a developer by sheer stubbornness. In 45 minutes, I tell the story of this building: selling door to door, two rejections from 42, a school I left, six months without work.\n\nWhat I took from it: the culture you build along the way matters more than the training you had."
+        }
+      }
     }
   },
   {
@@ -41,11 +55,13 @@
     "until": "2026-12",
     "fr": {
       "title": "Mission chez Oli's Lab",
-      "text": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. J'ai porté le nouveau CMS et travaillé sur la recherche, le panier et la commande."
+      "text": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. J'ai porté le nouveau CMS et travaillé sur la recherche, le panier et la commande.",
+      "story": "Refaire une boutique de cosmétiques pendant que les clients achètent. En équipe, on remplaçait petit à petit un ancien code React et Express par Next.js, TypeScript et un nouveau CMS. De l'extérieur, presque rien ne devait changer.\n\nJ'ai porté le nouveau CMS, du premier prototype à la mise en place avec l'équipe, et travaillé sur la recherche, le panier et la commande. On a aussi monté les tests automatisés, pour toucher au code d'une boutique ouverte sans croiser les doigts."
     },
     "en": {
       "title": "Developer at Oli's Lab",
-      "text": "An online store to rebuild as a team, without ever closing up shop. I led the way on the new CMS and worked on search, the cart and checkout."
+      "text": "An online store to rebuild as a team, without ever closing up shop. I led the way on the new CMS and worked on search, the cart and checkout.",
+      "story": "Rebuilding a cosmetics store while people are shopping in it. As a team, we were replacing older React and Express code, bit by bit, with Next.js, TypeScript and a new CMS. From the outside, almost nothing was meant to change.\n\nI led the way on the new CMS, from the first prototype to building it with the team, and worked on search, the cart and checkout. We also set up the automated tests, to change the code of a live store without crossing our fingers."
     },
     "variants": {
       "sneakers": {
@@ -64,6 +80,16 @@
           "title": "Freelance at Oli's Lab",
           "story": "Freelance work in a team of developers. We were rebuilding an online cosmetics store while it stayed open, and from the outside almost nothing was meant to change. The cartridge tells the rest."
         }
+      },
+      "door-to-door": {
+        "fr": {
+          "title": "Oli's Lab",
+          "text": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. Si les clients n'ont rien remarqué, c'est réussi."
+        },
+        "en": {
+          "title": "Oli's Lab",
+          "text": "An online store to rebuild as a team, without ever closing up shop. If the customers didn't notice a thing, we did it right."
+        }
       }
     }
   },
@@ -72,11 +98,13 @@
     "from": "2025-09",
     "fr": {
       "title": "KicksFolio",
-      "text": "Je cherchais une app pour gérer mes sneakers, alors je l'ai codée. Plus de cent téléchargements le premier week-end."
+      "text": "Je cherchais une app pour gérer mes sneakers, alors je l'ai codée. Plus de cent téléchargements le premier week-end.",
+      "story": "Je cherchais une app simple pour gérer mes sneakers, alors je l'ai codée. On scanne le code-barres de la boîte, la paire s'ajoute et l'app estime sa valeur. On peut suivre d'autres passionnés, ou montrer sa collection avec un simple lien, même à quelqu'un sans compte.\n\nJe l'ai menée seul jusqu'à l'App Store, avec plus de cent téléchargements le premier week-end, puis environ 200 utilisateurs actifs en moyenne."
     },
     "en": {
       "title": "KicksFolio",
-      "text": "I wanted an app to keep track of my sneakers, so I built it. Over a hundred downloads on its first weekend."
+      "text": "I wanted an app to keep track of my sneakers, so I built it. Over a hundred downloads on its first weekend.",
+      "story": "I wanted a simple app to keep track of my sneakers, so I built it. Scan the barcode on the box, the pair is added and the app estimates what it's worth. You can follow other collectors, or show your collection with a simple link, even to someone with no account.\n\nI took it to the App Store on my own. It passed a hundred downloads on its first weekend, then averaged around 200 active users."
     },
     "variants": {
       "gameboy": {
@@ -102,6 +130,18 @@
       "title": "Developer at Spash",
       "text": "They film padel matches, and an AI analyzes them. I built the tool that shows what it sees, and what it misses.",
       "story": "Spash films padel matches and has an AI analyze them. I built the team's debugging tool: it draws what the AI spotted over the video, like the ball or the players. From the first week, it helped bring to light bugs in the AI my colleagues were building. I had put care into its interface, so the sales team used it too, to sell the product. It's still in use today."
+    },
+    "variants": {
+      "door-to-door": {
+        "fr": {
+          "title": "Spash",
+          "story": "Spash filme des matchs de padel et les fait analyser par une IA. Encore faut-il savoir si elle voit juste.\n\nJ'ai codé l'outil de debug de l'équipe : il affiche sur la vidéo ce que l'IA a repéré, comme la balle ou les joueurs. Dès la première semaine, il a aidé à trouver des bugs.\n\nJ'en avais soigné l'interface, alors les commerciaux s'en sont servis aussi, pour vendre la solution. Il est toujours utilisé aujourd'hui."
+        },
+        "en": {
+          "title": "Spash",
+          "story": "Spash films padel matches and has an AI analyze them. Someone still has to check that it sees straight.\n\nI built the team's debugging tool: it draws what the AI spotted over the video, like the ball or the players. From the first week, it helped find bugs.\n\nI had put care into its interface, so the sales team used it too, to sell the product. It's still in use today."
+        }
+      }
     }
   },
   {
@@ -117,6 +157,18 @@
       "title": "Le Wagon",
       "text": "An intensive bootcamp, after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure and Drum'n Learn.",
       "story": "An intensive web bootcamp. I came in after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure, and a final project I'm proud of: Drum'n Learn."
+    },
+    "variants": {
+      "door-to-door": {
+        "fr": {
+          "text": "Un bootcamp intensif, et Drum'n Learn à la fin. Une boîte à rythmes en ligne, faite à quatre en deux semaines.",
+          "story": "J'arrive après six mois à apprendre seul TypeScript, React et Next.js. J'y gagne Ruby on Rails, un cadre, et Drum'n Learn, notre projet de fin : une boîte à rythmes en ligne pour apprendre des rythmes par style et partager les siens.\n\nOn était quatre, on avait deux semaines. J'ai codé la boîte à rythmes avec une camarade, et à quatre jours de la fin on est passés du mobile à l'ordinateur."
+        },
+        "en": {
+          "text": "An intensive bootcamp, with Drum'n Learn at the end of it: an online drum machine, built by four of us in two weeks.",
+          "story": "I walk in after six months of teaching myself TypeScript, React and Next.js. I walk out with Ruby on Rails, some structure, and Drum'n Learn, our final project: an online drum machine to learn rhythms by style and share your own.\n\nThere were four of us, and we had two weeks. I coded the drum machine with a teammate, and four days before the end we moved the whole app from mobile to desktop."
+        }
+      }
     }
   },
   {
@@ -132,6 +184,20 @@
       "title": "Ada Tech School",
       "text": "The basics of the web, my first team projects and my first developer meetups. The school wasn't right for me, so I carried on alone.",
       "story": "Where I learned the basics of the web and built my first projects in a team. It's also when I discovered conferences, coding dojos and developer meetups. The school wasn't right for me, so I left before the end and carried on alone."
+    },
+    "variants": {
+      "door-to-door": {
+        "fr": {
+          "title": "Ada",
+          "text": "On y a codé Enigma à trois : des gobelins enlèvent un papi, à toi de le sauver. L'école ne me correspondait pas, j'ai continué seul.",
+          "story": "Les bases du web, mes premiers projets en équipe et mes premiers meetups entre devs.\n\nOn y a écrit Enigma à trois, en Lua, sur Pico-8, une console rétro qui n'existe qu'en logiciel. Des gobelins enlèvent un papi, et il faut traverser un labyrinthe dans la brume, de la lave et une île dans le ciel pour le sauver.\n\nL'école ne me correspondait pas : je suis parti avant la fin et j'ai continué seul."
+        },
+        "en": {
+          "title": "Ada",
+          "text": "Three of us coded Enigma here: goblins kidnap a grandpa, and you have to get him back. The school wasn't right for me, so I carried on alone.",
+          "story": "The basics of the web, my first projects in a team and my first developer meetups.\n\nThree of us wrote Enigma here, in Lua, on Pico-8, a retro console that only exists as software. Goblins kidnap a grandpa, and getting him back takes a maze in the fog, some lava and an island in the sky.\n\nThe school wasn't right for me: I left before the end and carried on alone."
+        }
+      }
     }
   },
   {
@@ -160,6 +226,20 @@
       "title": "School 42, first try",
       "text": "Four intensive weeks of C to get into the school. I discover code, it clicks right away, and it's a no, with no explanation.",
       "story": "Four intensive weeks of C to get into the school. That's where I discovered code, and it clicked right away. At the end, rejected, with no explanation. I went back to sales and kept learning C on the side."
+    },
+    "variants": {
+      "door-to-door": {
+        "fr": {
+          "title": "École 42",
+          "text": "Deux essais, deux refus, aucune explication. Entre les deux, j'avais appris le C tout seul.",
+          "story": "En 2022, quatre semaines intensives de C pour entrer à l'école. Je découvre le code, j'accroche tout de suite, et la porte se ferme sans explication. Je retourne vendre, en apprenant le C à côté.\n\nUn an après, je resonne. Je suis plus rapide, plus structuré, et c'est encore non. J'ai décidé de continuer quand même."
+        },
+        "en": {
+          "title": "School 42",
+          "text": "Two tries, two rejections, zero explanations. In between, I had taught myself C.",
+          "story": "In 2022, four intensive weeks of C to get into the school. I discover code, it clicks right away, and the door shuts with no explanation. I go back to sales, and learn C on the side.\n\nA year later, I ring again. I'm faster, more organized, and it's still a no. I decided to keep going anyway."
+        }
+      }
     }
   },
   {
@@ -174,6 +254,17 @@
       "title": "Sales rep at Maximo",
       "text": "I sold frozen food door to door. It taught me to ring without shaking, and to listen before I sell.",
       "story": "I sold frozen food door to door. That's where I learned to sell: ring a stranger's bell, take a no, ask the right questions, and understand what people need before I talk about the product."
+    },
+    "variants": {
+      "door-to-door": {
+        "fr": {
+          "title": "Maximo"
+        },
+        "en": {
+          "title": "Maximo",
+          "text": "That cooler is full of frozen food. I sold it door to door: it taught me to ring without shaking, and to listen before I sell."
+        }
+      }
     }
   }
 ]

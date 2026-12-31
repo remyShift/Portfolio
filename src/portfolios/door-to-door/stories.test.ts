@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { routing } from '@/i18n/routing';
-import { FLOORS } from './looks';
+import { FLOORS, ofFloor } from './floors';
 import { storiesIn } from './stories';
 import { VOLVIC_BED } from './volvic';
 import en from './words/en.json';
@@ -11,10 +11,11 @@ const STORIES = { fr: storiesIn('fr'), en: storiesIn('en') };
 const UNBREAKABLE = ' ';
 
 describe('the words of the doors', () => {
-  it('are there for every floor, and say the same things in both languages', () => {
-    expect(Object.keys(fr.floors)).toEqual(FLOORS);
-    expect(Object.keys(en.floors)).toEqual(FLOORS);
-    for (const floor of FLOORS) expect(en.floors[floor].story).toHaveLength(fr.floors[floor].story.length);
+  it('say the same things in both languages', () => {
+    for (const floor of FLOORS) {
+      const [inFrench, inEnglish] = [ofFloor(STORIES.fr, floor), ofFloor(STORIES.en, floor)];
+      expect(inEnglish.paragraphs).toHaveLength(inFrench.paragraphs.length);
+    }
     expect(Object.keys(en.links)).toEqual(Object.keys(fr.links));
     expect(Object.keys(en.pictures)).toEqual(Object.keys(fr.pictures));
     expect(Object.keys(en.videos)).toEqual(Object.keys(fr.videos));
@@ -24,17 +25,17 @@ describe('the words of the doors', () => {
 describe.each(routing.locales)('the stories behind the doors in %s', (locale) => {
   const stories = STORIES[locale];
 
-  it.each(FLOORS)('have a date, a hook and more to read at %s, but for the last door', (floor) => {
-    const { dates, hook, paragraphs } = stories[floor];
+  it.each(FLOORS)('have a name, a date and a hook at %s, and more to read unless the hook says it all', (floor) => {
+    const { name, dates, hook, paragraphs } = ofFloor(stories, floor);
 
-    for (const words of [dates, hook, ...paragraphs]) expect(words).toBeTruthy();
+    for (const words of [name, dates, hook, ...paragraphs]) expect(words).toBeTruthy();
     if (floor === 'your-place') expect(paragraphs).toEqual([]);
-    else expect(paragraphs.join(' ').length).toBeGreaterThan(hook.length);
-    expect(JSON.stringify(stories[floor])).not.toMatch(/\{\w+\}/);
+    if (paragraphs.length > 0) expect(paragraphs.join(' ').length).toBeGreaterThan(hook.length);
+    expect(JSON.stringify(ofFloor(stories, floor))).not.toMatch(/\{\w+\}/);
   });
 
   it('lead to the projects and the talk that can be seen somewhere, each in its own words', () => {
-    const links = FLOORS.flatMap((floor) => stories[floor].link ?? []);
+    const links = FLOORS.flatMap((floor) => ofFloor(stories, floor).link ?? []);
 
     expect(links.map(({ url }) => url)).toEqual([
       PROJECTS.enigma.link,
@@ -47,7 +48,7 @@ describe.each(routing.locales)('the stories behind the doors in %s', (locale) =>
   });
 
   it('show every project, by its video when it has one, and say what is on it', () => {
-    const shown = FLOORS.flatMap((floor) => stories[floor].video ?? stories[floor].picture ?? []);
+    const shown = FLOORS.flatMap((floor) => ofFloor(stories, floor).video ?? ofFloor(stories, floor).picture ?? []);
 
     expect(shown.map(({ address }) => address).toSorted()).toEqual(
       Object.values(PROJECTS)
@@ -59,17 +60,17 @@ describe.each(routing.locales)('the stories behind the doors in %s', (locale) =>
   });
 
   it('tell what the projects are made of, and nothing for the other floors', () => {
-    const made = FLOORS.filter((floor) => stories[floor].stack);
+    const made = FLOORS.filter((floor) => ofFloor(stories, floor).stack);
 
-    expect(made).toEqual(['ada', 'le-wagon', 'kicksfolio', 'olis-lab', 'kasten']);
+    expect(made).toEqual(['ada', 'le-wagon', 'kicksfolio', 'e-commerce', 'kasten']);
     expect(stories.kicksfolio.stack).toBe('React Native, Supabase');
   });
 
   it('name Volvic on the landing where he sleeps, and on no other', () => {
-    const landings = FLOORS.filter((floor) => stories[floor].landing);
+    const landings = FLOORS.filter((floor) => ofFloor(stories, floor).landing);
 
     expect(landings).toEqual([VOLVIC_BED.floor]);
-    expect(stories[VOLVIC_BED.floor].landing).toContain('Volvic');
+    expect(ofFloor(stories, VOLVIC_BED.floor).landing).toContain('Volvic');
   });
 });
 
@@ -78,9 +79,9 @@ describe('the dates of the stories', () => {
   afterEach(() => void vi.useRealTimers());
 
   it('come in the words of each language', () => {
-    expect(STORIES.fr['olis-lab'].dates).toBe('septembre 2025 - décembre 2026');
-    expect(STORIES.en['olis-lab'].dates).toBe('September 2025 - December 2026');
-    expect(STORIES.fr['lyon-craft'].dates).toBe('mai 2026');
+    expect(STORIES.fr['e-commerce'].dates).toBe('septembre 2025 - décembre 2026');
+    expect(STORIES.en['e-commerce'].dates).toBe('September 2025 - December 2026');
+    expect(STORIES.fr.talk.dates).toBe('mai 2026');
   });
 
   it('say a year once when it starts and ends there', () => {
@@ -113,7 +114,7 @@ describe('the dates of the stories', () => {
 
 describe('the marks that French sets apart', () => {
   it('stay on the line of their word', () => {
-    expect(STORIES.fr['lyon-craft'].hook).toContain(
+    expect(STORIES.fr.talk.hook).toContain(
       `talk${UNBREAKABLE}: «${UNBREAKABLE}Développeur par obstination${UNBREAKABLE}».`,
     );
   });

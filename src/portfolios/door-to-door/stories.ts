@@ -1,21 +1,24 @@
-import { AVAILABLE_FROM, type Period, type ProjectId, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
+import { AVAILABLE_FROM, type ProjectId, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { type AvailabilityWords, sayAvailability } from '@/content/availability';
-import { periodNamed } from '@/content/experiences';
+import { periodOfExperience } from '@/content/experiences';
 import { writePeriods } from '@/content/periods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
-import { type Floor, recordOfFloors } from './looks';
+import { doorWordsOf } from './doorWords';
+import { type Floor, recordOfFloors, stepsBehind } from './floors';
 import { VOLVIC_BED } from './volvic';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
 /** What a door has to tell, in the language of the visitor. */
 export interface Story {
+  /** Written on the plate of its door. */
+  name: string;
   dates: string;
   /** A few words under the door, while the room stays in view. */
   hook: string;
-  /** None behind the last door: its hook and the address are all there is to say. */
+  /** None when its hook says it all, like behind the last door, which only adds the address. */
   paragraphs: string[];
   /** What the project of that floor is made of, on one line. */
   stack: string | null;
@@ -30,30 +33,26 @@ export interface Story {
 
 export type Stories = Record<Floor, Story>;
 
-interface FloorFacts {
-  /** None behind the last door, where nothing has happened yet. */
-  periods: Period[];
+/** What can be seen of a step, elsewhere or on its sheet. A floor that is not here has only its words. */
+interface FloorWork {
   project?: ProjectId;
   /** Where its link goes, when that is not to its project. */
   url?: string;
 }
 
-const FACTS: Record<Floor, FloorFacts> = {
-  maximo: { periods: [periodNamed('maximo')] },
-  'school-42': { periods: [periodNamed('first-piscine'), periodNamed('second-piscine')] },
-  ada: { periods: [periodNamed('ada')], project: 'enigma' },
-  'le-wagon': { periods: [periodNamed('le-wagon')], project: 'drumn-learn' },
-  spash: { periods: [periodNamed('spash')] },
-  kicksfolio: { periods: [periodNamed('kicksfolio')], project: 'kicksfolio' },
-  'olis-lab': { periods: [periodNamed('e-commerce')], project: 'e-commerce' },
-  'lyon-craft': { periods: [periodNamed('talk')], url: TALK_VIDEO_URL },
-  kasten: { periods: [periodNamed('kasten')], project: 'kasten' },
-  'your-place': { periods: [] },
+const WORKS: Partial<Record<Floor, FloorWork>> = {
+  ada: { project: 'enigma' },
+  'le-wagon': { project: 'drumn-learn' },
+  kicksfolio: { project: 'kicksfolio' },
+  'e-commerce': { project: 'e-commerce' },
+  talk: { url: TALK_VIDEO_URL },
+  kasten: { project: 'kasten' },
 };
 
 interface Words {
   availability: AvailabilityWords;
-  floors: Record<Floor, { hook: string; story: string[] }>;
+  /** The last door has no step of the career behind it, so its words are not with the others. */
+  yourPlace: { name: string; hook: string };
   links: Partial<Record<Floor, string>>;
   pictures: Partial<Record<Floor, string>>;
   videos: Partial<Record<Floor, string>>;
@@ -64,18 +63,23 @@ const NO_PROJECT: Partial<(typeof PROJECTS)[ProjectId]> = {};
 const WORDS: Record<Locale, Words> = { en, fr };
 
 export function storiesIn(locale: Locale, availableFrom = AVAILABLE_FROM): Stories {
-  const { availability, floors, links, pictures, videos, volvic } = WORDS[locale];
+  const { availability, yourPlace, links, pictures, videos, volvic } = WORDS[locale];
   const { when, text: start } = sayAvailability(availability, { locale, availableFrom });
   const say = (text: string) => keepMarksWithTheirWord(text.replace('{availability}', start));
 
   return recordOfFloors((floor) => {
-    const { periods, project, url } = FACTS[floor];
+    const steps = stepsBehind(floor);
+    const [first] = steps;
+    // The first step speaks for the ones behind the same door.
+    const { name, hook, paragraphs } = first ? doorWordsOf(first, locale) : { ...yourPlace, paragraphs: [] };
+    const { project, url } = WORKS[floor] ?? {};
     const { stacks, link = url, image, video } = project ? PROJECTS[project] : NO_PROJECT;
     const [label, pictured, filmed] = [links[floor], pictures[floor], videos[floor]];
     return {
-      dates: floor === 'your-place' ? when : writePeriods(locale, periods),
-      hook: say(floors[floor].hook),
-      paragraphs: floors[floor].story.map(say),
+      name,
+      dates: first ? writePeriods(locale, steps.map(periodOfExperience)) : when,
+      hook: say(hook),
+      paragraphs: paragraphs.map(say),
       stack: stacks ? nameStacks(stacks) : null,
       link: link && label ? { url: link, label } : null,
       picture: image && pictured ? { address: image, description: say(pictured) } : null,

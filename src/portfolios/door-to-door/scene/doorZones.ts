@@ -1,5 +1,5 @@
 import { type Camera, Vector3 } from 'three';
-import { type Floor, FLOORS } from '../looks';
+import { type Floor, FLOORS } from '../floors';
 import { BELL, DOOR, STOREY } from '../plan';
 
 /** Where the door of a floor is on the screen, with its bell, in pixels. */

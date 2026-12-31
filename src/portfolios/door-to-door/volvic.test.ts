@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLOORS } from './looks';
+import { FLOORS } from './floors';
 import { LANDING, STOREY, TURNING } from './plan';
 import { spotAt } from './route';
 import { isVolvicAwake, VOLVIC_BED } from './volvic';
@@ -16,6 +16,10 @@ describe('Volvic on his landing', () => {
     expect(VOLVIC_BED.x).toBeLessThan(TURNING.right);
     expect(VOLVIC_BED.z).toBeGreaterThan(Math.max(...onHisLanding.map(({ z }) => z)));
     expect(VOLVIC_BED.z).toBeLessThan(LANDING.depth);
+  });
+
+  it('is on the way to the last door', () => {
+    expect(HIS_FLOOR).toBe(FLOORS.length - 2);
   });
 
   it('raises his head while the character crosses his landing', () => {

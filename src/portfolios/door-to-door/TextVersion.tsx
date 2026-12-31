@@ -2,7 +2,7 @@ import { EMAIL_ADDRESS } from '@/content/facts';
 import { useLinkFocus } from '@/scene/useLinkFocus';
 import LanguageLink from './controls/LanguageLink';
 import type { FloorsCopy } from './floorCopy';
-import { FLOORS } from './looks';
+import { FLOORS, ofFloor } from './floors';
 
 interface TextVersionProps {
   floors: FloorsCopy;
@@ -22,7 +22,7 @@ export default function TextVersion({ floors, otherLanguage, isShown }: TextVers
     <div className={isShown ? undefined : HIDDEN_BY_THE_BUILDING}>
       <div className="mx-auto max-w-prose px-6 pb-16 text-xl leading-snug font-normal [&_a]:inline-block [&_a]:py-2 [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-12 [&_h2]:text-3xl [&_h2]:font-black [&_p]:mt-2">
         {FLOORS.map((floor) => {
-          const { name, story } = floors[floor];
+          const { name, story } = ofFloor(floors, floor);
           return (
             <section key={floor}>
               <h2>{name}</h2>

@@ -1,4 +1,4 @@
-import { type Floor, FLOORS } from './looks';
+import { type Floor, FLOORS } from './floors';
 
 // In screens scrolled, like everything here. A stop in front of a door lasts long enough to land on it without aiming.
 const STOP = 0.35;

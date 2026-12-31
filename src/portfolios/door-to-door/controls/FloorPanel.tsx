@@ -1,6 +1,6 @@
 import { useObservable } from '@/scene/useObservable';
 import type { FloorsCopy, StageLabels } from '../floorCopy';
-import { FLOORS } from '../looks';
+import { FLOORS, ofFloor } from '../floors';
 import type { Tour } from '../tour';
 import LanguageLink from './LanguageLink';
 import WheelLink from './WheelLink';
@@ -25,7 +25,7 @@ export default function FloorPanel({ tour, floors, labels }: FloorPanelProps) {
           <button
             key={floor}
             type="button"
-            aria-label={floors[floor].fullName}
+            aria-label={ofFloor(floors, floor).fullName}
             aria-current={floor === current ? 'location' : undefined}
             className={`${PRESSED} aria-[current]:bg-ink w-1/2 text-2xl aria-[current]:text-white aria-[current]:focus-visible:outline-white`}
             onClick={() => tour.goTo(floor)}

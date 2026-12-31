@@ -1,4 +1,4 @@
-import type { Floor } from './looks';
+import type { Floor } from './floors';
 import type { Visit } from './visit';
 
 type Door = Pick<Visit, 'opening' | 'closeness'>;
