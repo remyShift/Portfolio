@@ -9,12 +9,14 @@ import { followBeat } from '@/scene/followBeat';
 import { freeObject } from '@/scene/freeObject';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
+import { useObservable } from '@/scene/useObservable';
 import { useReflections } from '@/scene/useReflections';
 import { posterOf } from '../poster';
-import type { ShopWords } from '../shopWords';
+import { greetingIn, type ShopWords } from '../shopWords';
 import { playFootstep } from '../sound/footstep';
 import { createStride } from '../stride';
 import type { Tour } from '../tour';
+import { clearFog } from './clearFog';
 import type { Lettering } from './lettering';
 import { SHOP_DEPTH } from './shop/plan';
 import type { ShopFridge } from './shop/fridge';
@@ -78,13 +80,17 @@ function BuiltShop({ tour, title, words, sheetRef, lettering }: Visit & { letter
   const [turning] = useState(createTurning);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => () => objects.dispose(), [objects]);
+  const isToWipe = useObservable(tour.isToWipe);
   useEffect(() => {
-    objects.shop.greet(words.controls.greeting);
+    objects.shop.greet(greetingIn(words, { isToWipe }));
     tour.fogAgain(GREETING_FRIDGE);
+    invalidate();
+  }, [tour, objects, words, isToWipe, invalidate]);
+  useEffect(() => {
     objects.shop.till.say(words.till);
     objects.street.say(posterOf(title));
     invalidate();
-  }, [tour, objects, title, words, invalidate]);
+  }, [objects, title, words, invalidate]);
   useVolvic(objects.shop.till.bed);
   useWalk(tour, objects, turning);
   useFogReturn(tour, objects.shop.fridges);
@@ -144,9 +150,10 @@ function useWalk(tour: Tour, { shop, street, background }: ShopObjects, turning:
     if (opening.phase === 'shut') turning.restart();
     const isTurned = turning.advance(step);
     shop.show(camera, { place, opening, turn: turning.angle({ prefersLessMotion }) });
+    const isFogLeaving = clearFog(tour, shop.fridges, step);
     const isProductMoving = opening.phase !== 'shut' && (!prefersLessMotion || opening.phase !== 'open' || isTurned);
     const isRaining = street.show({ place, doorsOpening: tour.doorsOpening(), elapsed: step, prefersLessMotion });
-    if (place !== target || !stride.isStill() || isProductMoving || isRaining) invalidate();
+    if (place !== target || !stride.isStill() || isProductMoving || isFogLeaving || isRaining) invalidate();
   });
 }
 

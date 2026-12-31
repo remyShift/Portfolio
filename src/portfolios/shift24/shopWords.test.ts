@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { routing } from '@/i18n/routing';
-import { shopWordsIn } from './shopWords';
+import { greetingIn, shopWordsIn } from './shopWords';
 
 const UNBREAKABLE = '\u00a0';
 
@@ -93,5 +93,17 @@ describe('the ticket', () => {
     const { availability } = shopWordsIn(locale, '2020-01-01').ticket;
 
     expect(availability).not.toMatch(/\d{4}|\{\w+\}/);
+  });
+});
+
+describe('what is written in the fog of the first fridge', () => {
+  const words = shopWordsIn('fr');
+
+  it('invites the mouse to wipe it', () => {
+    expect(greetingIn(words, { isToWipe: true })).toBe('essuie-moi');
+  });
+
+  it('asks nothing of a finger, which cannot', () => {
+    expect(greetingIn(words, { isToWipe: false })).toBe('');
   });
 });

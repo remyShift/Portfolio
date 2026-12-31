@@ -202,3 +202,8 @@ function writeYears({ from, until = from }: Period): string {
   const [start, end] = [yearOf(from), yearOf(until)];
   return start === end ? start : `${start}-${end.slice(CENTURY.length)}`;
 }
+
+/** What the fog of the first fridge says to the visitor. */
+export function greetingIn({ controls }: ShopWords, { isToWipe }: { isToWipe: boolean }): string {
+  return isToWipe ? controls.greeting : '';
+}

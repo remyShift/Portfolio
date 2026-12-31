@@ -6,7 +6,7 @@ export interface Drag {
 
 interface DragListeners {
   /** Asked when the pointer goes down. */
-  canDrag: () => boolean;
+  canDrag: (pointer: PointerEvent) => boolean;
   onHold: () => void;
   onDrag: (drag: Drag) => void;
   onLetGo: () => void;
@@ -40,7 +40,7 @@ export function followDrag(element: HTMLElement, { canDrag, onHold, onDrag, onLe
   let gesture: Gesture | null = null;
 
   const hold = (event: PointerEvent) => {
-    if (!event.isPrimary || event.button !== 0 || isKept(event) || !canDrag()) return;
+    if (!event.isPrimary || event.button !== 0 || isKept(event) || !canDrag(event)) return;
     gesture = gestureFrom(event);
     onHold();
   };

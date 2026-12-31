@@ -59,6 +59,15 @@ describe('in front of a fridge', () => {
     expect(screen.getByText(kasten!.koreanKind)).toBeInTheDocument();
   });
 
+  it('says at once what is behind the glass to a finger, which has nothing to rub', () => {
+    const { tour } = renderAt('kasten');
+
+    act(() => tour.pressWith('finger'));
+
+    expect(screen.queryByText(SHOP.controls.wipe)).toBeNull();
+    expect(screen.getByText(kasten!.koreanKind)).toBeInTheDocument();
+  });
+
   it('has a button that opens it, with the name of its project', async () => {
     const { tour } = renderAt('kasten');
 
