@@ -84,6 +84,12 @@ describe('the page of the pendulum', () => {
     expect(document.title).toBe(WORDS.en.title);
   });
 
+  it('writes the other language in short for a narrow screen, with its whole name for a screen reader', () => {
+    render(page);
+
+    expect(screen.getByRole('link', { name: WORDS.fr.otherLanguage })).toContainElement(screen.getByText('EN'));
+  });
+
   it('takes the keyboard to the answer that is chosen in the menu', async () => {
     // Why: jsdom has no modal dialogs.
     HTMLDialogElement.prototype.showModal = function () {
