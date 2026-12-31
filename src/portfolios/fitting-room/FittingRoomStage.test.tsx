@@ -6,8 +6,20 @@ import FittingRoomStage from './FittingRoomStage';
 import { roomWordsIn } from './roomWords';
 
 const WORDS = {
-  fr: { title: 'Développeur', otherLanguage: 'English version', wheel: 'Relancer la roue', room: roomWordsIn('fr') },
-  en: { title: 'Developer', otherLanguage: 'Version française', wheel: 'Spin the wheel', room: roomWordsIn('en') },
+  fr: {
+    title: 'Développeur',
+    otherLanguage: 'English version',
+    wheel: 'Relancer la roue',
+    unavailable: 'Indisponible',
+    room: roomWordsIn('fr'),
+  },
+  en: {
+    title: 'Developer',
+    otherLanguage: 'Version française',
+    wheel: 'Spin the wheel',
+    unavailable: 'Unavailable',
+    room: roomWordsIn('en'),
+  },
 };
 
 describe('the page of the fitting room', () => {

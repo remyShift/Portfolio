@@ -1,9 +1,15 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { routing } from '@/i18n/routing';
+import { createWordsOnScreen } from './controls/wordsOnScreen';
 import { roomWordsIn } from './roomWords';
+import { STOP_LINE } from './stops';
 import TextVersion from './TextVersion';
+import { createTour } from './tour';
+
+const TITLE = 'Développeur';
 
 describe.each(routing.locales)('the fitting room told in plain text in %s', (locale) => {
   const room = roomWordsIn(locale);
@@ -11,7 +17,7 @@ describe.each(routing.locales)('the fitting room told in plain text in %s', (loc
   const plain = (text: string) => text.replaceAll('\u00a0', ' ');
 
   it('goes through the projects, then the career, then the contact', () => {
-    render(<TextVersion room={room} />);
+    render(<TextVersion room={room} title={TITLE} tour={createTour()} wordsOnScreen={createWordsOnScreen()} />);
 
     expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual([
       ...room.projects.map(({ name }) => name),
@@ -21,7 +27,9 @@ describe.each(routing.locales)('the fitting room told in plain text in %s', (loc
   });
 
   it('says what each stop tells and what the avatar wears there', () => {
-    const { container } = render(<TextVersion room={room} />);
+    const { container } = render(
+      <TextVersion room={room} title={TITLE} tour={createTour()} wordsOnScreen={createWordsOnScreen()} />,
+    );
 
     const said = [
       ...room.projects.flatMap(({ line, story, dates, stack, outfit }) => [line, story, dates, stack, outfit]),
@@ -34,7 +42,7 @@ describe.each(routing.locales)('the fitting room told in plain text in %s', (loc
   });
 
   it('links to the work, to the talk and to the address of Rémy, each by its own name', () => {
-    render(<TextVersion room={room} />);
+    render(<TextVersion room={room} title={TITLE} tour={createTour()} wordsOnScreen={createWordsOnScreen()} />);
 
     const links = screen.getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
@@ -46,5 +54,32 @@ describe.each(routing.locales)('the fitting room told in plain text in %s', (loc
       `mailto:${EMAIL_ADDRESS}`,
     ]);
     expect(new Set(links.map(({ textContent }) => textContent)).size).toBe(links.length);
+  });
+});
+
+describe('the words over the avatar', () => {
+  const room = roomWordsIn('fr');
+
+  it('are those of the stop in view', () => {
+    const tour = createTour();
+    render(<TextVersion room={room} title={TITLE} tour={tour} wordsOnScreen={createWordsOnScreen()} />);
+
+    act(() => tour.followScroll(STOP_LINE.scrollTo('kasten')));
+
+    const inView = document.querySelectorAll('[data-in-view]');
+    expect([...inView].map((look) => look.querySelector('h1, h2')?.textContent)).toEqual(['Kasten']);
+  });
+
+  it('come into view with the Tab key, which never lands on a link that nobody sees', async () => {
+    const user = userEvent.setup();
+    const tour = createTour();
+    const askToScroll = vi.fn();
+    tour.onScrollRequest(askToScroll);
+    render(<TextVersion room={room} title={TITLE} tour={tour} wordsOnScreen={createWordsOnScreen()} />);
+
+    await user.tab();
+
+    expect(screen.getByRole('link', { name: 'Voir le code de Kasten' })).toHaveFocus();
+    expect(askToScroll).toHaveBeenCalledWith(STOP_LINE.scrollTo('kasten'));
   });
 });

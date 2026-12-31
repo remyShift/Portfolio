@@ -65,5 +65,6 @@
   "music": {
     "play": "Turn the sound on",
     "stop": "Turn the sound off"
-  }
+  },
+  "scroll": "Scroll, I get changed"
 }
