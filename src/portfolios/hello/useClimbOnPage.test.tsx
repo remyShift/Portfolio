@@ -79,4 +79,20 @@ describe('the climb that follows the page', () => {
     scrollTo(STEP * STEPS.length);
     expect(stepInView()).toBe('second');
   });
+
+  it('stays on the first and the last step when the list is pulled past its ends, as an iPhone lets it', () => {
+    layOut();
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(900);
+    render(<List visit={createVisit('fr')} />);
+    const list = screen.getByRole('list');
+
+    list.scrollLeft = 800;
+    fireEvent.scroll(list);
+    expect(stepInView()).toBe('third');
+
+    list.scrollLeft = -200;
+    fireEvent.scroll(list);
+    expect(stepInView()).toBe('first');
+  });
 });

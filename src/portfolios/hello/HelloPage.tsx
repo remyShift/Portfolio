@@ -160,7 +160,7 @@ interface WelcomeProps {
 function Welcome({ title, welcome, children }: WelcomeProps) {
   return (
     <header className={`${SECTION} ${UNDER_THE_WORD}`}>
-      <div className={CARD}>
+      <div className={`${CARD} flat:gap-2 flat:py-4`}>
         <h1 className="text-[clamp(1.9rem,3.4vw,3.25rem)] leading-none font-bold tracking-tight text-balance">
           {title}
         </h1>
@@ -175,7 +175,7 @@ function Welcome({ title, welcome, children }: WelcomeProps) {
 function Greeted({ visit, languages }: { visit: Visit; languages: LanguageWords }) {
   const { word, language } = useObservable(visit.greeting);
   return (
-    <p aria-hidden="true" className="unscripted:hidden drawn:block hidden text-base font-bold">
+    <p aria-hidden="true" className="unscripted:hidden drawn:block drawn:flat:hidden hidden text-base font-bold">
       <span lang={language}>{word}</span>, {languages[language]}
     </p>
   );

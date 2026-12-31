@@ -37,7 +37,7 @@ function isSideways({ scrollWidth, clientWidth }: HTMLElement): boolean {
 }
 
 function stepInFront({ scrollLeft, scrollWidth, clientWidth, children }: HTMLElement): number {
-  return Math.round((scrollLeft / (scrollWidth - clientWidth)) * (children.length - 1));
+  return Math.round(partOf(scrollLeft, { from: 0, to: scrollWidth - clientWidth }) * (children.length - 1));
 }
 
 /** How much of the section has passed, from 0 to 1, once its end shows. */
