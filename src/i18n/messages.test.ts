@@ -59,6 +59,20 @@ describe('the shop SHIFT24', () => {
   });
 });
 
+describe.each(['pendulum', 'giant', 'reel', 'hello', 'fittingRoom'] as const)('the portfolio %s', (name) => {
+  it('has the title, the description and the sharing card of a page, a link to the other language, and words for when it cannot be drawn', () => {
+    expect(Object.keys(fr[name]).toSorted()).toEqual([
+      'description',
+      'otherLanguage',
+      'sharingImage',
+      'title',
+      'unavailable',
+    ]);
+    expect(fr[name].title).toBe(fr.doorToDoor.title);
+    expect(en[name].title).toBe(en.doorToDoor.title);
+  });
+});
+
 describe('the link to the wheel', () => {
   it.each([
     { locale: 'fr', messages: fr },

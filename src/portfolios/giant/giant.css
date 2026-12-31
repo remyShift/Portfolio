@@ -1,0 +1,10 @@
+@import 'tailwindcss' source(none);
+
+@source '.';
+@source '../../app/(giant)';
+@source '../../app/provisional';
+
+@theme {
+  --color-ground: #ffcf3f;
+  --color-ink: #1b1030;
+}

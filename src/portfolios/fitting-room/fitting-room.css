@@ -1,0 +1,10 @@
+@import 'tailwindcss' source(none);
+
+@source '.';
+@source '../../app/(fitting-room)';
+@source '../../app/provisional';
+
+@theme {
+  --color-ground: #f2f2f0;
+  --color-ink: #111111;
+}
