@@ -44,6 +44,23 @@ describe('the page of the greeting', () => {
     ).toEqual(stairs.steps.map(({ title }) => title));
   });
 
+  it('gives the focus to the controls line by line, as they stand on a phone', async () => {
+    const user = userEvent.setup();
+    render(page);
+    const { hello, otherLanguage, wheel } = WORDS.fr;
+    const [silver] = screen.getAllByRole('radio');
+
+    for (const control of [
+      screen.getByRole('link', { name: wheel }),
+      screen.getByRole('link', { name: otherLanguage }),
+      screen.getByRole('button', { name: hello.menu.open }),
+      silver,
+    ]) {
+      await user.tab();
+      expect(control).toHaveFocus();
+    }
+  });
+
   it('says everything that goes with the drawings', () => {
     const { container } = render(page);
 
