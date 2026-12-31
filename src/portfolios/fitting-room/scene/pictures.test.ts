@@ -1,0 +1,23 @@
+import { Mesh } from 'three';
+import { expect, it } from 'vitest';
+import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
+import { STOPS } from '../stops';
+import { createPictures } from './pictures';
+
+const show = (place: number) => {
+  const pictures = createPictures({ onPicture: () => undefined });
+  pictures.show({ place, floating: 0 }, 5);
+  return pictures;
+};
+
+it('hangs one picture for each project, the one in view the closest to the visitor', () => {
+  const { hits } = show(STOPS.indexOf('kicksfolio'));
+
+  expect(hits).toHaveLength(PROJECTS_FROM_THE_LATEST.length);
+  const seen = hits.filter(({ visible }) => visible).toSorted((one, other) => other.position.z - one.position.z);
+  expect(hits.indexOf(seen[0] ?? new Mesh())).toBe(PROJECTS_FROM_THE_LATEST.indexOf('kicksfolio'));
+});
+
+it('takes them all away for the contact', () => {
+  expect(show(STOPS.indexOf('contact')).hits.filter(({ visible }) => visible)).toEqual([]);
+});

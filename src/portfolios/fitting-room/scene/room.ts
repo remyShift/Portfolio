@@ -4,6 +4,7 @@ import type { Moment } from '../tour';
 import { createBody } from './body';
 import { type Frame, frameAt, type RoomOnScreen } from './framing';
 import { createLights } from './lights';
+import { createPictures } from './pictures';
 import { poseAt } from './poses';
 import { createScanLine, heightOfLine } from './scanLine';
 import { createSkeleton } from './skeleton';
@@ -20,26 +21,33 @@ const MIDDLE = 0.35;
 const BOBBING = { reach: 0.09, pace: 0.8 };
 
 /** The avatar in the room, its clothes, and the line that changes them. */
-export function createRoom() {
+export function createRoom({ onPicture }: { onPicture: () => void }) {
   const skeleton = createSkeleton();
   const body = createBody(skeleton);
   const wardrobe = createWardrobeOnBody(skeleton);
   const scanLine = createScanLine();
   const lighting = createLights();
+  const pictures = createPictures({ onPicture });
   const { line } = scanLine;
   const root = new Group();
-  root.add(skeleton.root, line, lighting.lights);
+  root.add(skeleton.root, pictures.group, line, lighting.lights);
 
   return {
     root,
     avatar: skeleton.root,
     line,
+    /** The pictures of the projects, in the order of the visit. */
+    pictures: pictures.hits,
     show: (moment: Moment, view: View) => {
       const { place, floating } = moment;
-      const { x, y, scale } = standIn(frameAt(place, view), view);
+      const { x, y, scale, halfWidth } = standIn(frameAt(place, view), view);
       skeleton.take(poseAt(moment));
       skeleton.root.position.set(x, y + scale * BOBBING.reach * Math.sin(BOBBING.pace * floating), 0);
       skeleton.root.scale.setScalar(scale);
+
+      pictures.group.position.set(x, y, 0);
+      pictures.group.scale.setScalar(scale);
+      pictures.show(moment, halfWidth);
 
       const scan = scanAt(place);
       const height = y + scale * heightOfLine(scan);
@@ -48,7 +56,7 @@ export function createRoom() {
       line.position.set(x, height, 0);
       line.scale.setScalar(scale);
     },
-    dispose: () => [body, wardrobe, scanLine, lighting].forEach((part) => part.dispose()),
+    dispose: () => [body, wardrobe, scanLine, pictures, lighting].forEach((part) => part.dispose()),
   };
 }
 
@@ -63,5 +71,6 @@ function standIn({ x, y, height }: Frame, { camera, screen }: View) {
     x: (x - screen.width / 2) * pixel,
     y: (screen.height / 2 - y) * pixel - MIDDLE * scale,
     scale,
+    halfWidth: ((screen.width / 2) * pixel) / scale,
   };
 }

@@ -10,6 +10,7 @@ import { useReflections } from '@/scene/useReflections';
 import type { WordsOnScreen } from '../controls/wordsOnScreen';
 import type { Tour } from '../tour';
 import { createRoom } from './room';
+import { usePressedPictures } from './usePressedPictures';
 
 const SCENE_OPTIONS = {
   camera: { fov: 28, near: 1, far: 30, position: [0, 0, 12] as [number, number, number] },
@@ -48,8 +49,8 @@ function SoftLight() {
 }
 
 function Avatar({ tour, wordsOnScreen }: Omit<RoomSceneProps, 'onFailure'>) {
-  const room = useMemo(() => createRoom(), []);
   const invalidate = useThree((state) => state.invalidate);
+  const room = useMemo(() => createRoom({ onPicture: invalidate }), [invalidate]);
   const get = useThree((state) => state.get);
   useEffect(() => () => room.dispose(), [room]);
   useEffect(() => tour.onChange(invalidate), [tour, invalidate]);
@@ -58,6 +59,7 @@ function Avatar({ tour, wordsOnScreen }: Omit<RoomSceneProps, 'onFailure'>) {
     // Why: the line of the scanner cuts the clothes, each on its side.
     Object.assign(get().gl, { localClippingEnabled: true });
   }, [get]);
+  usePressedPictures(tour, room);
   useSceneArrival();
 
   useFrame(({ camera, size }, elapsed) => {
