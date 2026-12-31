@@ -8,6 +8,8 @@ The film is wound by the computer rather than in a shader. For each row of point
 
 A button lets the film rewind by itself, by scrolling the page. It stops as soon as the visitor scrolls, touches the page or asks for a frame. The arrows go from frame to frame. A press on the frame in view, or its button, tells its story over the whole screen. A visitor who asked for less motion sees the film go straight from one frame to the next, without bending.
 
+On the wheel it has a lilac seat, and with six portfolios the wheel has six seats, one for each. Its miniature is the first image of the page: the film between its two reels, at the same angle, so that the page takes its place when the camera goes in.
+
 ## Considered Options
 
 - **The winding in a shader, as in the mock-up:** rejected. It is faster, but the rule that says where the film is could not be tested, and a press on a frame would have to compute it a second time. On the computer it takes about a millisecond for fourteen frames, measured on 31 December 2026 in Chromium.
@@ -22,4 +24,3 @@ A button lets the film rewind by itself, by scrolling the page. It stops as soon
 - The pictures of the projects go through the image optimizer of Next.js, since two of the files weigh more than a megabyte.
 - A new step has the colours of any new step, until `looks.ts` and the letters of `words/` name it. A test holds every pair of colours to a readable contrast.
 - The strip starts on the day the page is made, which is every hour (ADR 0009).
-- The portfolio joins the wheel in a pull request of its own, once finished (ADR 0011).
