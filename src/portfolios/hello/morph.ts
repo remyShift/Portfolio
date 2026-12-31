@@ -21,5 +21,10 @@ function ease(part: number): number {
 
 function beadBetween(from: Bead, to: Bead, part: number): Bead {
   const between = (one: number, other: number) => one * (1 - part) + other * part;
-  return { x: between(from.x, to.x), y: between(from.y, to.y), ink: between(from.ink, to.ink) };
+  return {
+    x: between(from.x, to.x),
+    y: between(from.y, to.y),
+    z: between(from.z, to.z),
+    ink: between(from.ink, to.ink),
+  };
 }
