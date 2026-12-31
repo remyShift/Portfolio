@@ -39,7 +39,7 @@ export function createFreeSwing(): FreeSwing {
       handWasAt = rope.position;
     },
     dragTo: (angle) => {
-      if (handWasAt !== null) rope = { ...rope, position: within(angle, WIDEST) };
+      if (handWasAt !== null) rope = { ...rope, position: within(angle, Math.max(WIDEST, Math.abs(rope.position))) };
     },
     letGo: () => {
       if (handWasAt !== null) rope = { ...rope, speed: within(rope.speed, fastestAt(rope.position)) };
@@ -53,6 +53,7 @@ export function createFreeSwing(): FreeSwing {
       prefersLessMotion = prefersLess;
     },
     advance: (elapsed) => {
+      if (elapsed <= 0) return;
       if (handWasAt !== null) {
         rope = { ...rope, speed: (rope.position - handWasAt) / elapsed };
         handWasAt = rope.position;

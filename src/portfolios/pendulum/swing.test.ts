@@ -93,6 +93,16 @@ describe('the rope on the home page', () => {
     expect(Math.max(...changes)).toBeLessThan(-0.6);
     expect(swing.turns.get()).toBe(changes.length);
   });
+
+  it('goes on when two images come at the same moment while a hand holds it', () => {
+    const swing = createSwing(LAST_STOP);
+    swing.grab();
+    swing.advance(IMAGE);
+    swing.advance(0);
+    swing.letGo();
+
+    expect(Math.max(...anglesDuring(5, swing))).toBeGreaterThan(0.5);
+  });
 });
 
 /** The rope once the page has rested there. */
@@ -156,6 +166,19 @@ describe('the rope under a page that scrolls', () => {
 
     expect(tapped).toBeLessThan(-WIDEST);
     expect(Math.max(...anglesDuring(5, swing))).toBeGreaterThan(0.5);
+  });
+
+  it('stays under a hand that takes it while it falls back from the edge', () => {
+    const swing = restingAt(1);
+    swing.followScroll(0);
+    while (swing.angle() > -EDGE + 0.05) swing.advance(IMAGE);
+    anglesDuring(0.4, swing);
+    const taken = swing.angle();
+    swing.grab();
+    swing.dragTo(taken + 0.01);
+
+    expect(taken).toBeLessThan(-WIDEST);
+    expect(swing.angle()).toBeCloseTo(taken + 0.01);
   });
 });
 
