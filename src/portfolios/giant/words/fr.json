@@ -1,0 +1,60 @@
+{
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "Je cherche un poste ou une mission à temps plein à partir du {date}"
+    },
+    "now": {
+      "when": "Disponible maintenant",
+      "text": "Je suis disponible maintenant pour un poste ou une mission à temps plein"
+    }
+  },
+  "welcome": "Me voilà, en un peu plus grand. Descends le long de ma tenue : tout est rangé dedans.",
+  "jacket": {
+    "title": "Dans ma doudoune",
+    "line": "J'ai accroché mes projets dans la doublure.",
+    "tags": {
+      "kasten": {
+        "name": "Kasten",
+        "line": "Mes notes, rangées comme une vieille bibliothèque.",
+        "story": "Des fiches, des tiroirs, un tableau de liège pour les liens. On interroge l'archiviste, il cherche dans mes notes Obsidian et répond en citant ses sources. Je l'ai faite pour moi, puis publiée en open source sur npm. Chacun peut écrire son plugin et le proposer."
+      },
+      "e-commerce": {
+        "name": "Oli's Lab",
+        "line": "Une boutique refaite en équipe, sans baisser le rideau.",
+        "story": "On remplaçait petit à petit un ancien code par Next.js, TypeScript et un nouveau CMS, pendant que les clients achetaient. J'ai porté ce CMS, du premier prototype à la mise en place, et travaillé sur la recherche, le panier et la commande."
+      },
+      "kicksfolio": {
+        "name": "KicksFolio",
+        "line": "L'app que je cherchais pour gérer mes sneakers.",
+        "story": "On scanne le code-barres de la boîte, la paire s'ajoute et l'app estime sa valeur. On montre sa collection avec un simple lien. Je l'ai menée seul jusqu'à l'App Store, avec plus de cent téléchargements le premier week-end."
+      },
+      "drumn-learn": {
+        "name": "Drum'n Learn",
+        "line": "Une boîte à rythmes, faite à quatre en deux semaines.",
+        "story": "On y apprend des rythmes par style de musique et on partage les siens. C'est notre projet de fin au Wagon. Avec une camarade, j'ai codé la boîte à rythmes elle-même. À quatre jours de la fin, on est passés du mobile à l'ordinateur."
+      },
+      "enigma": {
+        "name": "Enigma",
+        "line": "Des gobelins ont enlevé un papi. À toi de le sauver.",
+        "story": "Un jeu d'aventure sur Pico-8, une console rétro qui n'existe qu'en logiciel. On l'a écrit à trois, à Ada Tech School. Un labyrinthe dans la brume, de la lave et une île dans le ciel. Il se joue dans le navigateur."
+      }
+    },
+    "links": {
+      "kasten": "Voir le code de Kasten",
+      "e-commerce": "Voir le site d'Oli's Lab",
+      "drumn-learn": "Voir le code de Drum'n Learn",
+      "enigma": "Jouer à Enigma"
+    }
+  },
+  "jeans": {
+    "title": "Mon parcours, cousu main",
+    "line": "Un écusson par étape, de la plus récente à la première.",
+    "talk": "Voir le talk en vidéo"
+  },
+  "sneakers": {
+    "title": "Te voilà à mes pieds",
+    "text": "{availability}, côté front ou fullstack, à Lyon ou en télétravail. Pas besoin de crier, écris-moi à {address}.",
+    "write": "M'écrire"
+  }
+}

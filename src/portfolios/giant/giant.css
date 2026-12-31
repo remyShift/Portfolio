@@ -2,9 +2,19 @@
 
 @source '.';
 @source '../../app/(giant)';
-@source '../../app/provisional';
+
+@theme inline {
+  --font-sans: var(--font-figtree), sans-serif;
+  --font-display: var(--font-dela-gothic-one), Impact, sans-serif;
+}
 
 @theme {
   --color-ground: #ffcf3f;
   --color-ink: #1b1030;
+  --color-cream: #fff4dc;
+  --color-jacket: #2f5cf2;
+  /* What the jacket shows once open. */
+  --color-lining: #ff7fb2;
+  --color-denim: #37528f;
+  --color-sole: #ff9d63;
 }

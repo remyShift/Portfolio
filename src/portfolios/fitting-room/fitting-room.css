@@ -2,9 +2,15 @@
 
 @source '.';
 @source '../../app/(fitting-room)';
-@source '../../app/provisional';
+
+@theme inline {
+  --font-sans: var(--font-archivo), sans-serif;
+  --font-display: var(--font-michroma), sans-serif;
+}
 
 @theme {
   --color-ground: #f2f2f0;
   --color-ink: #111111;
+  /* The line of the scanner. */
+  --color-scan: #ff2f4d;
 }
