@@ -10,13 +10,13 @@ export type Scan =
 /** The part of the way from a stop to the next where the outfit changes. Around it, the outfit can be looked at. */
 const SCANNING = { from: 0.25, to: 0.75 };
 
-const LAST_STOP: Stop = 'contact';
+const [FIRST_STOP] = STOPS;
 
 /** What the scanner does at a place of the visit, counted in stops. */
 export function scanAt(place: number): Scan {
   const reached = Math.max(place, 0);
   const passed = Math.floor(reached);
-  const [worn = LAST_STOP, next] = STOPS.slice(passed);
+  const [worn = STOPS.at(-1) ?? FIRST_STOP, next] = STOPS.slice(passed);
   const progress = partOf(reached - passed, SCANNING);
   if (!next || progress <= 0) return { phase: 'off', worn };
   if (progress >= 1) return { phase: 'off', worn: next };
