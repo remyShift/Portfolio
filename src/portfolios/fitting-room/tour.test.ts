@@ -29,6 +29,25 @@ describe('the tour of the fitting room', () => {
     expect(tour.moment().place).toBe(STOPS.indexOf('kasten'));
   });
 
+  it('goes to the stop after or before the one in view, and no further than the last ones', () => {
+    const tour = createTour();
+    const asked: number[] = [];
+    // On a page that scrolls where it is asked to, at once.
+    tour.onScrollRequest((scroll) => {
+      asked.push(scroll);
+      tour.followScroll(scroll);
+    });
+
+    tour.goBack();
+    tour.goFurther();
+    tour.goFurther();
+    tour.goBack();
+    tour.startAt(scrollOf('contact'));
+    tour.goFurther();
+
+    expect(asked).toEqual([1, 2, 1]);
+  });
+
   it('never rests, since the avatar floats', () => {
     const tour = createTour();
 

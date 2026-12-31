@@ -21,6 +21,9 @@ const LETTING_GO = 1.6;
 /** Where the visitor is in the fitting room. */
 export interface Tour extends Omit<Itinerary<Stop>, 'place' | 'scrolledPlace' | 'askToScroll'> {
   moment: () => Moment;
+  /** Goes to the next stop. */
+  goFurther: () => void;
+  goBack: () => void;
   hasGravity: Observed<boolean>;
   switchGravity: (isOn: boolean) => void;
   /** Lets some seconds go by. */
@@ -47,6 +50,8 @@ export function createTour(): Tour {
       place = itinerary.place();
     },
     moment: () => ({ place, floating, adrift: drift.position }),
+    goFurther: () => itinerary.goTo(STOP_LINE.after(itinerary.scrolledPlace())),
+    goBack: () => itinerary.goTo(STOP_LINE.before(itinerary.scrolledPlace())),
     hasGravity,
     switchGravity: (isOn) => {
       hasGravity.set(isOn);

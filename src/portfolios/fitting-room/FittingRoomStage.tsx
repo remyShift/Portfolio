@@ -14,6 +14,8 @@ import GravityButton from './controls/GravityButton';
 import LanguageLink from './controls/LanguageLink';
 import MusicButton from './controls/MusicButton';
 import RoomBackdrop from './controls/RoomBackdrop';
+import StopRail from './controls/StopRail';
+import { useKeys } from './controls/useKeys';
 import WheelLink from './controls/WheelLink';
 import { createWordsOnScreen, type WordsOnScreen } from './controls/wordsOnScreen';
 import { playLookbook } from './music/playLookbook';
@@ -53,11 +55,12 @@ export default function FittingRoomStage({ words }: { words: Translated<StageWor
         <WheelLink label={wheel} />
         <LanguageLink label={otherLanguage} />
       </nav>
+      {!isUnavailable && <StopRail tour={tour} room={room} />}
       <p role="status" className={`text-lg ${isUnavailable ? '' : 'stage:hidden'}`}>
         {unavailable}
       </p>
       <TextVersion room={room} title={title} tour={tour} wordsOnScreen={wordsOnScreen} />
-      <div className="stage:absolute stage:z-20 stage:px-4 pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] flex justify-center gap-2.5 px-4 *:pointer-events-auto md:justify-start md:px-8 noscript:hidden">
+      <div className="stage:absolute stage:z-20 stage:px-4 pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] flex flex-wrap justify-center gap-2.5 px-4 *:pointer-events-auto md:justify-start md:px-8 noscript:hidden">
         <MusicButton music={music} labels={room.music} />
         {!isUnavailable && <GravityButton tour={tour} label={room.weightless} />}
       </div>
@@ -106,6 +109,7 @@ function Stage({ tour, wordsOnScreen, onFailure, children }: StageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   useScrolledTour(tour, { pageRef, stageRef, pageLength: STOP_LINE.length });
   useMotionPreference(tour);
+  useKeys(tour);
 
   return (
     <div data-stage="">
