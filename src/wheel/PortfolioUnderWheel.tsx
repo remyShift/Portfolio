@@ -7,7 +7,7 @@ import { useTitle } from '@/language/useTitle';
 import { addressOf } from '@/lib/addresses';
 import { iconOf } from '@/lib/tabIcons';
 import { FIRST_PORTFOLIO, type PortfolioOnTheWheel } from '@/lib/portfolioChoice';
-import { isSceneDrawn } from '@/scene/sceneArrival';
+import { isPageDrawn } from '@/scene/pageArrival';
 import { useObservable } from '@/scene/useObservable';
 import { openingFor, PATIENCE } from './arrival';
 import { createDraw, type Draw, isOpen } from './draw';
@@ -43,7 +43,7 @@ export default function PortfolioUnderWheel({
   const given = useObservable(draw.portfolio);
   const locale = useLocale();
   useArrival(draw);
-  useReveal(draw, isSceneDrawn);
+  useReveal(draw, isPageDrawn);
   useAddress(draw, portfolio);
   useEffect(() => {
     // Why not before: the wheel has to come first, and they would share the network.
