@@ -12,6 +12,16 @@ export function stopOfQuestion(question: Question): number {
   return QUESTION_AND_ANSWER * QUESTIONS.indexOf(question) + 1;
 }
 
+export function stopOfAnswer(question: Question): number {
+  return stopOfQuestion(question) + 1;
+}
+
+/** Of its answer in the page, for the keyboard to go there. */
+export function headingOfAnswer(question: Question): string {
+  return `answer-${question}`;
+}
+
 export function isQuestion(stop: number): boolean {
-  return stop % QUESTION_AND_ANSWER === 1;
+  // Why not 1: the rope can leave from before the home page, by a shortcut.
+  return stop % QUESTION_AND_ANSWER !== 0;
 }

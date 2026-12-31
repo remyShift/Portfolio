@@ -7,7 +7,7 @@ export default function WheelLink({ label }: { label: string }) {
   return (
     <a href={addressOf('wheel', useLocale())} className={LABEL}>
       <PaintedWheel />
-      {label}
+      <span className="max-md:sr-only">{label}</span>
     </a>
   );
 }
