@@ -1,9 +1,11 @@
+import { careerIn, EXPERIENCES } from '@/content/experiences';
 import type { ProjectId } from '@/content/facts';
+import { buildStairs } from './stairs';
 import { LIFT, readStrokes, type Stroke } from './strokes';
 
 export type Drawn = ProjectId | 'career';
 
-const DRAWINGS: Record<Drawn, string> = {
+const PROJECT_DRAWINGS: Record<ProjectId, string> = {
   // A bottle with a pump.
   'e-commerce': [
     '.67,-.53 1,-.27 1.73,-.27 1.73,-.6 1.73,-1',
@@ -36,13 +38,12 @@ const DRAWINGS: Record<Drawn, string> = {
     '2.3,-1.8 2.33,-1.83',
     '1.4,-2.47 1.67,-2.67 2.13,-2.67 2.4,-2.47',
   ].join(LIFT),
-  // A staircase.
-  career: [
-    '.07,-3.2 .4,-3.2 .7,-3.2 .83,-3.07 .83,-2.83 .83,-2.6 .97,-2.47 1.23,-2.47 1.47,-2.47 1.6,-2.33 1.6,-2.1 1.6,-1.87 1.73,-1.73 2,-1.73 2.23,-1.73 2.37,-1.6 2.37,-1.37 2.37,-1.13 2.5,-1 2.8,-1 3.13,-1',
-  ].join(LIFT),
 };
+
+/** What the line climbs to tell the career, a tread for each step. */
+export const STAIRS = buildStairs(careerIn(EXPERIENCES).length);
 
 /** What the line becomes to tell a project, or the career. */
 export function draw(drawn: Drawn): Stroke[] {
-  return readStrokes(DRAWINGS[drawn]);
+  return drawn === 'career' ? [STAIRS.stroke] : readStrokes(PROJECT_DRAWINGS[drawn]);
 }

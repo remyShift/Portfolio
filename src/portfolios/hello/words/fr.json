@@ -10,6 +10,14 @@
     }
   },
   "welcome": "Un seul trait dessine tout ce site. Il dit salut, puis il devient mes projets.",
+  "languages": {
+    "fr": "en français",
+    "en": "en anglais",
+    "ko": "en coréen",
+    "es": "en espagnol",
+    "it": "en italien",
+    "ja": "en japonais"
+  },
   "colours": {
     "legend": "Couleur",
     "silver": "Argent sur orange",

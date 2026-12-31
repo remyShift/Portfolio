@@ -31,17 +31,19 @@ export function createGive(): Give {
   // None while the line is in its place.
   let pushes: Push[] = [];
   let isMoving = false;
+  let seen: Line = [];
   return {
     touch: (point) => {
       finger = point;
-      isMoving = true;
+      isMoving ||= pushes.some(isSeen) || isFelt(point, seen);
     },
     advance: (line, elapsed) => {
-      const scale = Math.max(...line.map(({ ink }) => ink));
+      seen = line;
+      const scale = scaleOf(line);
       const pushed = line.map((bead, index) => pushAfter(pushes[index] ?? STILL, wayOut(bead, finger, scale), elapsed));
       isMoving = pushed.some(({ x, y }, index) => {
         const before = pushes[index] ?? STILL;
-        return Math.hypot(x - before.x, y - before.y) > TOO_LITTLE_TO_SEE * elapsed;
+        return isSeen({ x: (x - before.x) / elapsed, y: (y - before.y) / elapsed });
       });
       pushes = finger || isMoving ? pushed : [];
     },
@@ -54,12 +56,26 @@ export function createGive(): Give {
   };
 }
 
-// For a second.
 const TOO_LITTLE_TO_SEE = 0.0005;
+
+/** Of a way to go, or of what is done of it in a second. */
+function isSeen({ x, y }: Point): boolean {
+  return Math.hypot(x, y) > TOO_LITTLE_TO_SEE;
+}
+
+function isFelt(finger: Point | null, line: Line): boolean {
+  const scale = scaleOf(line);
+  return line.some((bead) => isSeen(wayOut(bead, finger, scale)));
+}
+
+/** How large the line is on the screen. */
+function scaleOf(line: Line): number {
+  return Math.max(...line.map(({ ink }) => ink));
+}
 
 const STILL: Push = { x: 0, y: 0, speedX: 0, speedY: 0 };
 
-/** Where the finger wants the bead, from its place. `scale` is how large the line is on the screen. */
+/** Where the finger wants the bead, from its place. */
 function wayOut({ x, y }: Bead, finger: Point | null, scale: number): Point {
   if (!finger || scale === 0) return STILL;
   const [awayX, awayY] = [(x - finger.x) / scale, (y - finger.y) / scale];
