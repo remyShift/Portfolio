@@ -49,6 +49,8 @@ export interface RoomWords {
   outfitLabel: string;
   /** Of the button that starts the music, and stops it. */
   music: { play: string; stop: string };
+  /** Of the buttons that lead to each stop, and of the first of them. */
+  rail: { label: string; start: string };
   /** Of the button that switches the gravity off. */
   weightless: string;
   /** Invites to scroll, until the visitor has. */
@@ -65,6 +67,7 @@ interface Words {
   career: { title: string; watchTalk: string };
   contact: { title: string; text: string; write: string };
   music: RoomWords['music'];
+  rail: RoomWords['rail'];
   weightless: string;
   scroll: string;
 }
@@ -91,6 +94,7 @@ export function roomWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Roo
     firstOutfit: outfits.name,
     outfitLabel: keepMarksWithTheirWord(words.outfit),
     music: words.music,
+    rail: words.rail,
     weightless: words.weightless,
     scroll: words.scroll,
   };

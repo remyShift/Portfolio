@@ -50,6 +50,19 @@ describe('the page of the fitting room', () => {
     expect(screen.getByRole('button', { name: WORDS.fr.room.weightless })).toBeInTheDocument();
   });
 
+  it('leads to every stop, from its marks and from the keyboard', async () => {
+    const user = userEvent.setup();
+    const scrollTo = vi.fn();
+    vi.stubGlobal('scrollTo', scrollTo);
+    render(page);
+
+    await user.click(screen.getByRole('button', { name: WORDS.fr.room.contact.title }));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+
+    await user.keyboard('{ArrowDown}');
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+  });
+
   it('leads back to the wheel in the language of the visitor, before anything else', () => {
     render(page);
 
