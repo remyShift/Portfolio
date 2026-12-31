@@ -1,0 +1,88 @@
+{
+  "availability": {
+    "later": {
+      "when": "Dès le {date}.",
+      "text": "Je cherche un poste ou une mission. Écris-moi avec ta question."
+    },
+    "now": {
+      "when": "Maintenant.",
+      "text": "Je suis disponible pour un poste ou une mission. Écris-moi avec ta question."
+    }
+  },
+  "home": {
+    "call": "Demande à Rémy.",
+    "hooks": ["Un site à refaire ?", "Une app à sortir ?", "Une équipe à renforcer ?", "Une idée à lancer ?"]
+  },
+  "questions": {
+    "rebuild": {
+      "question": "Tu peux refaire mon site sans le fermer ?",
+      "answer": "Oui, porte ouverte.",
+      "proof": "Chez Oli's Lab, les clients achetaient pendant qu'on remplaçait le code de la boutique. De l'extérieur, presque rien ne devait changer.",
+      "picture": "La page d'accueil de la boutique Oli's Lab.",
+      "link": "Voir le site d'Oli's Lab",
+      "points": [
+        {
+          "title": "Morceau par morceau",
+          "text": "On remplaçait l'ancien code petit à petit, sans baisser le rideau."
+        },
+        {
+          "title": "Un nouveau CMS",
+          "text": "Je l'ai porté du premier prototype à la mise en place avec l'équipe."
+        },
+        { "title": "Des tests automatisés", "text": "Pour toucher à une boutique ouverte sans croiser les doigts." }
+      ]
+    },
+    "app": {
+      "question": "Et une app, jusqu'à l'App Store ?",
+      "answer": "Je l'ai fait seul.",
+      "proof": "KicksFolio range une collection de sneakers. On scanne le code-barres de la boîte, la paire s'ajoute et l'app estime sa valeur.",
+      "picture": "KicksFolio sur l'App Store.",
+      "points": [
+        { "title": "100 téléchargements", "text": "Et plus, dès le premier week-end." },
+        { "title": "200 utilisateurs", "text": "Environ, actifs en moyenne ensuite." },
+        { "title": "Du besoin au store", "text": "L'idée, les écrans, le code et la sortie." }
+      ]
+    },
+    "ai": {
+      "question": "L'IA, tu en fais quoi d'utile ?",
+      "answer": "Elle cite ses sources.",
+      "proof": "Dans Kasten, on interroge ses notes. L'archiviste cherche, répond, et montre d'où il tient sa réponse.",
+      "picture": "Kasten et ses notes, rangées comme dans une vieille bibliothèque.",
+      "link": "Voir le code de Kasten",
+      "points": [
+        { "title": "Ouvert à tous", "text": "Publié en open source sur npm." },
+        { "title": "Extensible", "text": "Chacun peut écrire son plugin et le proposer au catalogue." },
+        { "title": "Chez Spash aussi", "text": "J'ai codé l'outil qui montre ce que l'IA voit, et ce qu'elle rate." }
+      ]
+    },
+    "people": {
+      "question": "Tu comprends les gens, ou juste le code ?",
+      "answer": "J'ai commencé par sonner.",
+      "proof": "Avant de coder, je vendais des surgelés en porte à porte. J'y ai appris à poser les bonnes questions et à cerner le besoin avant de parler du produit.",
+      "link": "Voir mon talk en vidéo",
+      "points": [
+        { "title": "Chez Spash", "text": "Les commerciaux se servaient de mon outil de debug pour vendre." },
+        { "title": "En équipe", "text": "À trois pour Enigma, à quatre pour Drum'n Learn, puis chez Oli's Lab." },
+        { "title": "Sur scène", "text": "45 minutes de talk à Lyon Craft, en 2026." }
+      ]
+    },
+    "stuck": {
+      "question": "Et quand ça bloque ?",
+      "answer": "Je reviens.",
+      "proof": "L'école 42 m'a dit non deux fois. J'ai appris le C seul entre les deux, puis j'ai continué quand même.",
+      "points": [
+        { "title": "2022 et 2023", "text": "Deux essais, deux refus." },
+        { "title": "2024", "text": "Six mois à apprendre seul, puis Le Wagon." },
+        { "title": "2025 et 2026", "text": "Spash, Oli's Lab, et du code en production." }
+      ]
+    },
+    "free": {
+      "question": "Tu es libre quand ?",
+      "points": [
+        { "title": "À temps plein", "text": "Un poste dans ton équipe, ou une mission." },
+        { "title": "Front ou fullstack", "text": "React, Next.js, TypeScript." },
+        { "title": "À Lyon", "text": "Ou en télétravail." }
+      ]
+    }
+  }
+}

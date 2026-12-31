@@ -1,0 +1,82 @@
+{
+  "availability": {
+    "later": {
+      "when": "From {date}.",
+      "text": "I'm looking for a job or a contract. Write to me with your question."
+    },
+    "now": {
+      "when": "Right now.",
+      "text": "I'm available for a job or a contract. Write to me with your question."
+    }
+  },
+  "home": {
+    "call": "Ask Rémy.",
+    "hooks": ["A site to rebuild?", "An app to ship?", "A team to strengthen?", "An idea to launch?"]
+  },
+  "questions": {
+    "rebuild": {
+      "question": "Can you rebuild my site without closing it?",
+      "answer": "Yes, doors open.",
+      "proof": "At Oli's Lab, customers were shopping while we replaced the code of the store. From the outside, almost nothing was meant to change.",
+      "picture": "The home page of the Oli's Lab store.",
+      "link": "See the Oli's Lab site",
+      "points": [
+        { "title": "Piece by piece", "text": "We replaced the old code bit by bit, without ever closing up shop." },
+        { "title": "A new CMS", "text": "I led the way on it, from the first prototype to building it with the team." },
+        { "title": "Automated tests", "text": "To change a live store without crossing our fingers." }
+      ]
+    },
+    "app": {
+      "question": "And an app, all the way to the App Store?",
+      "answer": "Did it on my own.",
+      "proof": "KicksFolio keeps track of a sneaker collection. Scan the barcode on the box, the pair is added and the app estimates what it's worth.",
+      "picture": "KicksFolio on the App Store.",
+      "points": [
+        { "title": "100 downloads", "text": "And more, on its first weekend." },
+        { "title": "200 users", "text": "Roughly, active on average after that." },
+        { "title": "From need to store", "text": "The idea, the screens, the code and the release." }
+      ]
+    },
+    "ai": {
+      "question": "What do you do with AI that's any use?",
+      "answer": "It cites its sources.",
+      "proof": "In Kasten, you can ask your own notes. The archivist searches, answers, and shows where the answer comes from.",
+      "picture": "Kasten and its notes, filed like in an old library.",
+      "link": "See the code of Kasten",
+      "points": [
+        { "title": "Open to everyone", "text": "Released as open source on npm." },
+        { "title": "Made to extend", "text": "Anyone can write a plugin and submit it to the catalogue." },
+        { "title": "At Spash too", "text": "I built the tool that shows what the AI sees, and what it misses." }
+      ]
+    },
+    "people": {
+      "question": "Do you get people, or just code?",
+      "answer": "I started out ringing doorbells.",
+      "proof": "Before I wrote code, I sold frozen food door to door. It taught me to ask the right questions, and to understand what people need before I talk about the product.",
+      "link": "Watch my talk, in French",
+      "points": [
+        { "title": "At Spash", "text": "The sales team used my debugging tool to sell the product." },
+        { "title": "In a team", "text": "Three of us on Enigma, four on Drum'n Learn, then Oli's Lab." },
+        { "title": "On stage", "text": "A 45-minute talk at Lyon Craft, in 2026." }
+      ]
+    },
+    "stuck": {
+      "question": "And when you hit a wall?",
+      "answer": "I come back.",
+      "proof": "School 42 turned me down twice. I taught myself C between the two, then kept going anyway.",
+      "points": [
+        { "title": "2022 and 2023", "text": "Two tries, two rejections." },
+        { "title": "2024", "text": "Six months of teaching myself, then Le Wagon." },
+        { "title": "2025 and 2026", "text": "Spash, Oli's Lab, and code in production." }
+      ]
+    },
+    "free": {
+      "question": "When are you free?",
+      "points": [
+        { "title": "Full time", "text": "A job in your team, or a contract." },
+        { "title": "Front end or full stack", "text": "React, Next.js, TypeScript." },
+        { "title": "In Lyon", "text": "Or remote." }
+      ]
+    }
+  }
+}
