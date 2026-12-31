@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: "Use when implementing a feature or behavior change (strict test-first), or a bugfix where the user wants a regression test: red, green, refactor."
+description: "Use when implementing a feature, a behavior change, a refactor or any bug fix: strict test-first, red, green, refactor."
 ---
 
 # Test-Driven Development (TDD)
