@@ -1,16 +1,19 @@
 import { Box3, Object3D, PerspectiveCamera } from 'three';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { STOPS } from '../stops';
+import { readAvatarModel } from './avatarModel';
 import { createRoom } from './room';
 
 const LAPTOP = { width: 1440, height: 900 };
 const onALaptop = { screen: LAPTOP, topOfWords: () => 0 };
 
+let model: Object3D;
+
 function showRoom(place: number) {
   const camera = new PerspectiveCamera(28, LAPTOP.width / LAPTOP.height);
   camera.position.z = 12;
   camera.updateMatrixWorld();
-  const room = createRoom({ onPicture: () => undefined });
+  const room = createRoom({ model, onPicture: () => undefined });
   room.show({ place, floating: 0, adrift: 0 }, { camera, ...onALaptop });
   room.root.updateMatrixWorld(true);
   return { room, camera };
@@ -23,6 +26,10 @@ function heightsOnScreen(object: Object3D, camera: PerspectiveCamera) {
 }
 
 describe('the room', () => {
+  beforeAll(async () => {
+    model = await readAvatarModel();
+  });
+
   it.each(STOPS)('shows the whole avatar on a wide screen: %s', (stop) => {
     const { room, camera } = showRoom(STOPS.indexOf(stop));
 

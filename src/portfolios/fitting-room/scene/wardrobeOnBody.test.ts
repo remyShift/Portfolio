@@ -1,4 +1,4 @@
-import { type Material, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { type Material, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Scan, scanAt } from '../scanner';
 import { type Stop, STOPS } from '../stops';
@@ -48,6 +48,17 @@ describe('the clothes of the avatar', () => {
       expect(over).toContain(color);
       expect(under).toContain(color);
     }
+  });
+
+  it('leave the arms bare under a t-shirt', () => {
+    const skeleton = createSkeleton();
+    createWardrobeOnBody(skeleton).wear(at('name'), HIPS);
+
+    const { leftUpperArm, leftForearm } = skeleton.joints;
+    const isDressed = (joint: Object3D) => joint.children.some((part) => part instanceof Mesh && part.visible);
+
+    expect(isDressed(leftUpperArm)).toBe(true);
+    expect(isDressed(leftForearm)).toBe(false);
   });
 
   it('are the next ones over the line of the scanner, and still the ones before under it', () => {
