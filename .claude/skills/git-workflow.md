@@ -2,7 +2,7 @@
 
 ## Absolute rule
 
-**No co-author in commits.** Never add `Co-Authored-By: Claude ...` or equivalent. Commits carry only Rémy's signature.
+**No co-author in commits.** Never add `Co-Authored-By: Claude ...` or equivalent. Commits carry only Rémy's signature. The `commit-msg` hook and the CI refuse the others.
 
 ## Commit message format
 
@@ -19,7 +19,8 @@ Strict **Conventional Commits**:
 - `feat:` new user-facing feature
 - `fix:` bug fix
 - `refactor:` reorganisation with no behavior change
-- `chore:` maintenance task (deps, config, CI)
+- `chore:` maintenance task (deps, config)
+- `ci:` what runs on GitHub
 - `test:` tests only
 - `style:` visual/CSS/formatting change
 - `docs:` documentation
@@ -28,7 +29,7 @@ Strict **Conventional Commits**:
 
 - Present imperative, in **English**: `feat: throw the wheel with the speed of the gesture`
 - No trailing period
-- Under 70 characters
+- 70 characters at most
 
 ### Body
 
@@ -84,6 +85,6 @@ Never:
 
 For rebases onto main on a pushed branch, use `git push --force-with-lease` only (never bare `--force`).
 
-## Pre-commit hook
+## Hooks of a commit
 
-Husky lints and formats what is staged. It runs neither the types, the tests nor the build: run the checks listed in `CLAUDE.md` by hand before a commit.
+Husky lints and formats what is staged, then checks the format of the message and that Claude is nowhere in it. It runs neither the types, the tests nor the build: run the checks listed in `CLAUDE.md` by hand before a commit.
