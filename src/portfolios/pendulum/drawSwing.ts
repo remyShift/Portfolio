@@ -23,15 +23,23 @@ export function drawSwing(stage: HTMLElement, swing: Swing) {
     else element.style.removeProperty('--outline');
   }
   const rope = stage.querySelector<HTMLElement>('[data-rope]');
-  if (rope) Object.assign(rope.style, hangAt(swing.angle()));
+  for (const [property, value] of Object.entries(hangAt(swing.angle()))) rope?.style.setProperty(property, value);
 }
 
 // Flat, half of the rope would stay along the top of the screen, and its shadow over the answer.
 const ALMOST_FLAT = 20;
+// In radians: from there the tile leaves by the side of the screen, clear of what is to be read.
+const LEAVING = 0.9;
+const GONE = 1.5;
 
 /** The style of the rope. It fades as it gets flat. */
 export function hangAt(angle: number) {
-  return { rotate: `${angle}rad`, opacity: String(1 - Math.abs(Math.sin(angle)) ** ALMOST_FLAT) };
+  const leaving = (Math.abs(angle) - LEAVING) / (GONE - LEAVING);
+  return {
+    rotate: `${angle}rad`,
+    opacity: String(1 - Math.abs(Math.sin(angle)) ** ALMOST_FLAT),
+    '--leaving': String(Math.min(Math.max(leaving, 0), 1)),
+  };
 }
 
 /** Without any size of the screen, so that the server can write it and a phone can turn on its side. */
