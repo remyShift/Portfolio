@@ -31,10 +31,10 @@ export function createPictures({ onPicture }: { onPicture: () => void }) {
     /** `halfWidth`: how far the screen reaches on each side of the avatar, in its units. */
     show: (moment: Moment, halfWidth: number) => {
       for (const [index, picture] of hits.entries()) {
-        const { x, y, z, turn, roll, size } = orbitAt(index, moment, halfWidth);
+        const { x, y, z, turn, tip, roll, size } = orbitAt(index, moment, halfWidth);
         picture.visible = size > 0;
         picture.position.set(x, y, z);
-        picture.rotation.set(0, turn, roll);
+        picture.rotation.set(tip, turn, roll);
         picture.scale.setScalar(size);
       }
     },
