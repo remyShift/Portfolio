@@ -17,6 +17,7 @@ export interface Visit {
   /** Which section is in view, and how far the next one has come, as `placeOnPage` says it. */
   goTo: (place: number) => void;
   preferLessMotion: (prefersLessMotion: boolean) => void;
+  prefersLessMotion: () => boolean;
   /** Whether the line moves by itself, without the page. */
   isWriting: () => boolean;
   /** Lets some seconds go by. */
@@ -70,6 +71,7 @@ export function createVisit(locale: Locale): Visit {
       prefersLessMotion = prefers;
       changes.tell();
     },
+    prefersLessMotion: () => prefersLessMotion,
     isWriting: () => !prefersLessMotion && wordInView() !== undefined,
     advance: (elapsed) => wordInView()?.advance(elapsed),
     onChange: changes.listen,

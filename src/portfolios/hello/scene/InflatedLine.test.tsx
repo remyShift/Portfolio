@@ -1,11 +1,30 @@
 import { create } from '@react-three/test-renderer';
-import { InstancedMesh } from 'three';
+import { fireEvent } from '@testing-library/react';
+import { InstancedMesh, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { LOOKS } from '../looks';
 import { createVisit } from '../visit';
 import InflatedLine from './InflatedLine';
 
 const IMAGES_IN_A_SECOND = 60;
+
+/** Once its word is written, and before it is erased. */
+async function drawWord(visit = createVisit('fr')) {
+  const drawn = await create(<InflatedLine visit={visit} look={LOOKS.silver.line} />);
+  await drawn.advanceFrames(2.3 * IMAGES_IN_A_SECOND, 1 / IMAGES_IN_A_SECOND);
+  const skin = drawn.scene.find(({ instance }) => instance instanceof Mesh && !(instance instanceof InstancedMesh));
+  const { position } = (skin.instance as Mesh).geometry.attributes;
+  return { drawn, places: () => [...position!.array] };
+}
+
+function furthestMove(before: number[], after: number[]): number {
+  return Math.max(...after.map((place, index) => Math.abs(place - before[index]!)));
+}
+
+function pointAtTheMiddleOfTheWord() {
+  const { innerWidth, innerHeight } = window;
+  fireEvent.pointerMove(window, { clientX: innerWidth / 2, clientY: innerHeight * 0.38, pointerType: 'mouse' });
+}
 
 describe('the inflated line', () => {
   it('writes its word as the images go by, then erases it', async () => {
@@ -24,5 +43,27 @@ describe('the inflated line', () => {
     expect(onceWritten).toBe(4);
     expect(atFirst).toBeLessThan(onceWritten);
     expect(ends.count).toBe(0);
+  });
+
+  it('gives way under the mouse', async () => {
+    const { drawn, places } = await drawWord();
+    const before = places();
+
+    pointAtTheMiddleOfTheWord();
+    await drawn.advanceFrames(IMAGES_IN_A_SECOND / 3, 1 / IMAGES_IN_A_SECOND);
+
+    expect(furthestMove(before, places())).toBeGreaterThan(0.1);
+  });
+
+  it('stays still under the mouse of who prefers less motion', async () => {
+    const visit = createVisit('fr');
+    visit.preferLessMotion(true);
+    const { drawn, places } = await drawWord(visit);
+    const before = places();
+
+    pointAtTheMiddleOfTheWord();
+    await drawn.advanceFrames(IMAGES_IN_A_SECOND / 3, 1 / IMAGES_IN_A_SECOND);
+
+    expect(places()).toEqual(before);
   });
 });
