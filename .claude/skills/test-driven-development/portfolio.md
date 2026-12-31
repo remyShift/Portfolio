@@ -11,7 +11,7 @@ TDD is mandatory **everywhere**, scenes included: every feature, refactor and bu
 1. Move every decision to the domain first, and build it there.
 2. Write one test on the objects of the scene for a given state: what is there, where it stands, what a press calls, where a thing is after a given time. `@react-three/test-renderer` renders a scene without a browser; add it with the first scene test.
 3. Write the least code that passes, refactor, then take the next behavior.
-4. Once green, look at it on a phone and on a wide screen. A test does not say whether it is beautiful or smooth.
+4. Once green, look at it on a phone and on a wide screen. This last step is never skipped: a test does not say whether it is beautiful or smooth.
 
 A scene that has no test yet gets one for what you change, before you change it.
 
