@@ -10,10 +10,10 @@ import { useMotionPreference } from '@/scene/useMotionPreference';
 import { useObservable } from '@/scene/useObservable';
 import { useScrolledTour } from '@/scene/useScrolledTour';
 import Caption from './controls/Caption';
+import ContactButton from './controls/ContactButton';
 import FilmDate from './controls/FilmDate';
 import FrameSheet from './controls/FrameSheet';
 import LanguageLink from './controls/LanguageLink';
-import ReelMenu from './controls/ReelMenu';
 import { useHand } from './controls/useHand';
 import { useKeys } from './controls/useKeys';
 import WheelLink from './controls/WheelLink';
@@ -39,7 +39,7 @@ const ReelScene = dynamic(() => import('./scene/ReelScene'), { ssr: false });
 // Without JavaScript the film never comes: the words go back to the page.
 const NAVIGATION_ON_THE_PAGE = 'mx-auto flex max-w-xl items-center justify-between px-3 py-3';
 const NAVIGATION_OVER_THE_FILM =
-  'fixed inset-x-0 top-0 z-20 flex items-center justify-between px-2 py-2 sm:justify-start sm:gap-3 sm:px-[max(0.5rem,3vw)] sm:py-4 noscript:static noscript:mx-auto noscript:max-w-xl motion-safe:transition-colors motion-safe:duration-500';
+  'fixed inset-x-0 top-0 z-20 flex items-center justify-between px-2 py-2 sm:justify-start sm:gap-3 sm:px-[4vw] sm:py-4 short:py-1.5 noscript:static noscript:mx-auto noscript:max-w-xl motion-safe:transition-colors motion-safe:duration-500';
 const TITLE_ON_THE_PAGE = 'font-display mx-auto max-w-xl px-4 pt-4 pb-6 text-4xl leading-none text-balance';
 
 /** The career on one strip of film: scrolling the page rewinds it, from today to the first step (ADR 0017). */
@@ -65,7 +65,7 @@ export default function ReelStage({ words }: { words: Translated<StageWords> }) 
         <WheelLink label={wheel} />
         {!isUnavailable && (
           <div className="flex noscript:hidden">
-            <ReelMenu tour={tour} reel={reel} />
+            <ContactButton tour={tour} reel={reel} />
           </div>
         )}
         <LanguageLink label={otherLanguage} />
