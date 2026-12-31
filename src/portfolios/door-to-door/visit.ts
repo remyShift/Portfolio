@@ -1,4 +1,4 @@
-import type { Floor } from './looks';
+import type { Floor } from './floors';
 
 /** What happens at a door at some moment after the character came to it. */
 export interface Visit {

@@ -1,6 +1,6 @@
 import { Group, Mesh } from 'three';
 import { type Moving, springAfter } from '@/scene/spring';
-import { FLOORS } from '../looks';
+import { FLOORS } from '../floors';
 import { STOREY, TURNING } from '../plan';
 import { VOLVIC_BED } from '../volvic';
 import { CAT_NECK, CURLED_CAT, SLEEPING_CAT_HEAD, WATCHING_CAT_HEAD } from './drawing/cat';

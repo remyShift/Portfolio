@@ -1,3 +1,5 @@
+import { type Floor, FLOORS } from './floors';
+
 export type Outfit = 'polo' | 'sweatshirt' | 'hoodie' | 't-shirt' | 'overshirt' | 'badged-overshirt';
 
 export type CarriedObject =
@@ -25,34 +27,14 @@ export interface Look {
 /** How an object is held: at the end of the arm, against the body, or in front of the mouth. */
 export type Hold = 'hanging' | 'tucked' | 'raised';
 
-/** The floors of the building, from the door where it all starts to that of the visitor. */
-export const FLOORS = [
-  'maximo',
-  'school-42',
-  'ada',
-  'le-wagon',
-  'spash',
-  'kicksfolio',
-  'olis-lab',
-  'lyon-craft',
-  'kasten',
-  'your-place',
-] as const;
-
-export type Floor = (typeof FLOORS)[number];
-
-export function recordOfFloors<Value>(valueOf: (floor: Floor, number: number) => Value): Record<Floor, Value> {
-  const entries = FLOORS.map((floor, number) => [floor, valueOf(floor, number)]);
-  // Why: Object.fromEntries() forgets which keys it was given, and every floor is there.
-  return Object.fromEntries(entries) as Record<Floor, Value>;
-}
-
 const STUDENT = { head: 'capped', outfit: 'hoodie', trousers: 'white', shoes: 'plain' } as const;
 const MAKER = { head: 'capped', outfit: 't-shirt', trousers: 'black' } as const;
 const DEVELOPER = { head: 'capped', outfit: 'overshirt', trousers: 'black', shoes: 'sneakers' } as const;
 
-const LOOKS: Record<Floor, Look> = {
-  maximo: { head: 'bare', outfit: 'polo', trousers: 'white', shoes: 'plain', object: 'cooler' },
+const SELLER: Look = { head: 'bare', outfit: 'polo', trousers: 'white', shoes: 'plain', object: 'cooler' };
+
+const LOOKS: Partial<Record<Floor, Look>> = {
+  maximo: SELLER,
   'school-42': {
     head: 'capped',
     outfit: 'sweatshirt',
@@ -64,8 +46,8 @@ const LOOKS: Record<Floor, Look> = {
   'le-wagon': { ...STUDENT, object: 'thick-laptop' },
   spash: { ...MAKER, shoes: 'plain', object: 'thick-laptop-with-sticker', hasHeadphones: true },
   kicksfolio: { ...MAKER, shoes: 'sneakers', object: 'laptop-and-shoebox' },
-  'olis-lab': { ...DEVELOPER, object: 'thin-laptop' },
-  'lyon-craft': { ...DEVELOPER, outfit: 'badged-overshirt', object: 'microphone' },
+  'e-commerce': { ...DEVELOPER, object: 'thin-laptop' },
+  talk: { ...DEVELOPER, outfit: 'badged-overshirt', object: 'microphone' },
   kasten: { ...DEVELOPER, object: 'stickered-laptop' },
   'your-place': { ...DEVELOPER, object: 'carried-laptop' },
 };
@@ -78,8 +60,10 @@ const HOLDS: Partial<Record<CarriedObject, Hold>> = {
   microphone: 'raised',
 };
 
-export function lookOn(floor: Floor): Look {
-  return LOOKS[floor];
+/** Where nothing is drawn yet, the character keeps what they wore on the floor below. */
+export function lookOn(floor: Floor, floors: readonly Floor[] = FLOORS): Look {
+  const below = floors.slice(0, floors.indexOf(floor) + 1).toReversed();
+  return below.map((each) => LOOKS[each]).find((look) => look !== undefined) ?? SELLER;
 }
 
 export function holdOf(object: CarriedObject): Hold {

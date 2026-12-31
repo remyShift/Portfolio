@@ -1,9 +1,11 @@
+import type { CSSProperties } from 'react';
 import { useObservable } from '@/scene/useObservable';
 import type { FloorsCopy, StageLabels } from '../floorCopy';
-import { type Floor, FLOORS } from '../looks';
+import { type Floor, FLOORS, ofFloor } from '../floors';
 import type { Tour } from '../tour';
 import LanguageLink from './LanguageLink';
 import Leaflet from './Leaflet';
+import { pairsFromTheTop } from './menuParts';
 import WheelLink from './WheelLink';
 
 interface MenuSheetProps {
@@ -13,11 +15,10 @@ interface MenuSheetProps {
   isOpen: boolean;
 }
 
-const FLOORS_ON_A_PART = 2;
-/** From the top of the building. Two floors hold between two creases: side by side on a phone that lies down. */
-const PARTS_OF_FLOORS = Array.from({ length: FLOORS.length / FLOORS_ON_A_PART }, (_, part) =>
-  FLOORS.toReversed().slice(part * FLOORS_ON_A_PART, (part + 1) * FLOORS_ON_A_PART),
-);
+const PARTS_OF_FLOORS = pairsFromTheTop(FLOORS);
+const LINKS_AFTER_THE_FLOORS = 2;
+/** Upright, everything is on its own row. On a phone that lies down, the two links share one, like two floors. */
+const ROWS = { upright: FLOORS.length + LINKS_AFTER_THE_FLOORS, lyingDown: PARTS_OF_FLOORS.length + 1 };
 
 // As high as a finger needs, or a little less for the whole sheet to hold on a small phone.
 const ROW =
@@ -30,18 +31,21 @@ export default function MenuSheet({ tour, floors, labels, isOpen }: MenuSheetPro
     <button
       key={floor}
       type="button"
-      aria-label={floors[floor].fullName}
+      aria-label={ofFloor(floors, floor).fullName}
       aria-current={floor === current ? 'location' : undefined}
       className={`${ROW} aria-[current]:bg-ink aria-[current]:text-white aria-[current]:focus-visible:outline-white`}
       onClick={() => tour.goTo(floor)}
     >
-      <span className="w-4 text-center">{FLOORS.indexOf(floor)}</span>
-      <span>{floors[floor].name}</span>
+      <span className="w-4 shrink-0 text-center">{FLOORS.indexOf(floor)}</span>
+      <span className="truncate">{ofFloor(floors, floor).name}</span>
     </button>
   );
 
   return (
-    <div className="w-56 [--rows:12] landscape:w-104 landscape:[--rows:6]">
+    <div
+      style={{ '--rows-upright': ROWS.upright, '--rows-lying-down': ROWS.lyingDown } as CSSProperties}
+      className="w-56 [--rows:var(--rows-upright)] landscape:w-104 landscape:[--rows:var(--rows-lying-down)]"
+    >
       <Leaflet
         isOpen={isOpen}
         parts={[

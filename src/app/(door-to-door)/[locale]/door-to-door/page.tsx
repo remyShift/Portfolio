@@ -4,7 +4,7 @@ import { EMAIL_ADDRESS } from '@/content/facts';
 import { inEveryLanguage } from '@/language/inEveryLanguage';
 import DoorToDoorStage, { type StageWords } from '@/portfolios/door-to-door/DoorToDoorStage';
 import type { FloorsCopy, StageLabels } from '@/portfolios/door-to-door/floorCopy';
-import { recordOfFloors } from '@/portfolios/door-to-door/looks';
+import { recordOfFloors, ofFloor } from '@/portfolios/door-to-door/floors';
 import { storiesIn } from '@/portfolios/door-to-door/stories';
 import type { Locale } from '@/types/locale';
 
@@ -37,9 +37,8 @@ async function floorsIn(locale: Locale): Promise<FloorsCopy> {
   const stories = storiesIn(locale);
 
   return recordOfFloors((floor, number) => {
-    const name = t(`floors.${floor}`);
-    const story = stories[floor];
-    const { hook } = story;
+    const story = ofFloor(stories, floor);
+    const { name, hook } = story;
     const isYourPlace = floor === 'your-place';
     return {
       name,

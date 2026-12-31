@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { poseOf } from './character';
-import { FLOORS } from './looks';
+import { FLOORS } from './floors';
 import { PAGE_LENGTH, scrollToDoorOf } from './pageScroll';
 import { createTour, type Tour } from './tour';
 
@@ -42,10 +42,10 @@ describe('a tour of the building', () => {
   it('finds the character already there when the page opens on a floor, in another language for instance', () => {
     const tour = createTour();
 
-    tour.startAt(scrollToDoorOf('olis-lab'));
+    tour.startAt(scrollToDoorOf('e-commerce'));
 
-    expect(tour.floor.get()).toBe('olis-lab');
-    expect(tour.character()).toMatchObject({ position: 6, wears: 'olis-lab' });
+    expect(tour.floor.get()).toBe('e-commerce');
+    expect(tour.character()).toMatchObject({ position: 6, wears: 'e-commerce' });
     expect(tour.hasExplored.get()).toBe(true);
     expect(tour.isAtRest()).toBe(true);
   });

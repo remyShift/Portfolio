@@ -1,5 +1,5 @@
 import { type Moving, springAfter } from '@/scene/spring';
-import { type Floor, FLOORS } from './looks';
+import { type Floor, FLOORS } from './floors';
 import { HALFWAY, spotAt } from './route';
 
 /** What the visitor asks of the character. */
@@ -33,7 +33,7 @@ const MOST_STEPS_PER_SECOND = 9;
 const WALKING_PACE = 0.22;
 // The further behind the page, the faster: they cover about this share of the way in a second.
 const CATCHING_UP = 2.2;
-/** In floors. Why: a visitor who goes straight to a distant floor sees them arrive there, not the ten flights. */
+/** In floors. Why: a visitor who goes straight to a distant floor sees them arrive there, not every flight. */
 const FURTHEST_BEHIND = 1;
 // In half turns, as everything about how the character is turned.
 const FULL_TURN = 2;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLOORS } from './looks';
+import { FLOORS } from './floors';
 import { PAGE_LENGTH, positionAt, scrollToDoorOf } from './pageScroll';
 
 const SCROLLS = Array.from({ length: 2001 }, (_, step) => (step / 2000) * PAGE_LENGTH);

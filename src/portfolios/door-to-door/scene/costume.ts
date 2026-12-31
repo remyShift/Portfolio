@@ -1,6 +1,7 @@
 import { Mesh } from 'three';
 import type { Pose } from '../character';
-import { type Floor, lookOn } from '../looks';
+import type { Floor } from '../floors';
+import { lookOn } from '../looks';
 import type { Mark } from './drawing/marks';
 import { FROZEN_FOOD } from './drawing/objects';
 import { createLettering } from './paper/lettering';

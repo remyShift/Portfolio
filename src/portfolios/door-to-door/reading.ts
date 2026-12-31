@@ -1,6 +1,6 @@
 import { createObservable, type Observed } from '@/scene/observable';
 import type { Answer } from './doorbell';
-import type { Floor } from './looks';
+import type { Floor } from './floors';
 
 /** The words of a door: a hook that leaves the room in view, then the whole story on a sheet over it. */
 export interface Reading {

@@ -1,6 +1,6 @@
 import { createObservable, type Observed } from '@/scene/observable';
 import { CLOSED_DOORS, type Doors, doorsAfter } from './doors';
-import type { Floor } from './looks';
+import type { Floor } from './floors';
 import { visitAfter } from './visit';
 
 /** How a visit ended: in front of an open door, or of one that was slammed. */

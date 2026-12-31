@@ -7,7 +7,7 @@ import { followBeat } from '@/scene/followBeat';
 import { useSceneArrival } from '@/scene/sceneArrival';
 import { floorAt, poseOf } from '../character';
 import type { FloorsCopy } from '../floorCopy';
-import { type Floor, FLOORS } from '../looks';
+import { type Floor, FLOORS } from '../floors';
 import type { Tour } from '../tour';
 import { type Building, createBuilding } from './building/building';
 import { type DoorZones, doorZonesIn } from './doorZones';

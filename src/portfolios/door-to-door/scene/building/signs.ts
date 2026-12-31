@@ -1,6 +1,6 @@
 import type { Group } from 'three';
 import type { FloorsCopy } from '@/portfolios/door-to-door/floorCopy';
-import { type Floor, FLOORS } from '@/portfolios/door-to-door/looks';
+import { type Floor, FLOORS, ofFloor } from '@/portfolios/door-to-door/floors';
 import { INK } from '../drawing/marks';
 import { createWordSheet } from '../paper/lettering';
 import { createRefusals, type Refusals } from './refusals';
@@ -38,7 +38,7 @@ export function createSigns(levelOf: ReadonlyMap<Floor, Group>): Signs {
       refusals = createRefusals(refusal, fontFamily);
       for (const [floor, level] of levelOf) {
         const written = [
-          plateOf(floors[floor].name, { shape: NAME_PLATE, size: 62, fontFamily }),
+          plateOf(ofFloor(floors, floor).name, { shape: NAME_PLATE, size: 62, fontFamily }),
           plateOf(String(FLOORS.indexOf(floor)), { shape: NUMBER_PLATE, size: 96, fontFamily }),
         ];
         plates.push(...written);

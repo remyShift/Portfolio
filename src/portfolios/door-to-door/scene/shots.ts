@@ -1,7 +1,7 @@
 import { MathUtils, type PerspectiveCamera, Vector3 } from 'three';
 import { fitShot, type Reach, type Shot, turnOf } from '@/scene/fitShot';
 import { floorAt } from '../character';
-import { FLOORS } from '../looks';
+import { FLOORS } from '../floors';
 import { STOREY } from '../plan';
 
 // From the right, to see into the rooms, and a little from above, to see the ground of the landings.

@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { FloorsCopy } from '../floorCopy';
 import { FLOORS_COPY } from '../floorCopy.fixture';
-import type { Floor } from '../looks';
+import type { Floor } from '../floors';
 import { createTour } from '../tour';
 import DoorWords from './DoorWords';
 
@@ -27,9 +28,9 @@ beforeAll(() => {
   });
 });
 
-function renderWords() {
+function renderWords(floors: FloorsCopy = FLOORS_COPY) {
   const tour = createTour();
-  render(<DoorWords tour={tour} floors={FLOORS_COPY} labels={LABELS} />);
+  render(<DoorWords tour={tour} floors={floors} labels={LABELS} />);
   const ringAt = (floor: Floor, seconds = 12) =>
     act(() => {
       tour.ring(floor);
@@ -49,6 +50,16 @@ describe('the words of a door', () => {
 
     act(() => tour.goTo('kasten'));
     expect(screen.queryByText(FLOORS_COPY[floor].story.hook)).toBeNull();
+  });
+
+  it('open no sheet where the hook says it all', () => {
+    const { ada } = FLOORS_COPY;
+    const story = { ...ada.story, paragraphs: [], link: null };
+    const { ringAt } = renderWords({ ...FLOORS_COPY, ada: { ...ada, story } });
+    ringAt('ada');
+
+    expect(screen.getByText(story.hook)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Read more/ })).toBeNull();
   });
 
   it('open the whole story on a sheet, with its link', async () => {

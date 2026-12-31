@@ -1,4 +1,4 @@
-import { FLOORS, type Floor } from './looks';
+import { FLOORS, type Floor } from './floors';
 import { HALFWAY } from './route';
 
 /** Where Volvic, the cat of Rémy, sleeps: on the small landing over a floor, at its front, out of the way up. */
@@ -8,8 +8,10 @@ export interface Bed {
   z: number;
 }
 
-/** Why: Kasten is what Rémy builds today, and its stairs lead to the last door: whoever goes there passes him. */
-export const VOLVIC_BED: Bed = { floor: 'kasten', x: 958, z: 335 };
+const [, UNDER_THE_LAST_DOOR = FLOORS[0]] = FLOORS.toReversed();
+
+/** Why: these stairs lead to the last door, whoever goes there passes him. */
+export const VOLVIC_BED: Bed = { floor: UNDER_THE_LAST_DOOR, x: 958, z: 335 };
 
 /**
  * In floors, each way from his landing: from the top steps of the first flight to the first ones of the second. Why: on a
