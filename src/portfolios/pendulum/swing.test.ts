@@ -143,6 +143,20 @@ describe('the rope under a page that scrolls', () => {
     expect(Math.max(...angles)).toBeGreaterThan(0.5);
     expect(Math.max(...angles)).toBeLessThan(0.85);
   });
+
+  it('swings on after a tap while it falls back from the edge, wider than a hand can take it', () => {
+    const swing = restingAt(1);
+    swing.followScroll(0);
+    while (swing.angle() > -EDGE + 0.05) swing.advance(IMAGE);
+    anglesDuring(0.4, swing);
+    const tapped = swing.angle();
+    swing.grab();
+    swing.advance(IMAGE);
+    swing.letGo();
+
+    expect(tapped).toBeLessThan(-WIDEST);
+    expect(Math.max(...anglesDuring(5, swing))).toBeGreaterThan(0.5);
+  });
 });
 
 describe('the rope for who prefers less motion', () => {

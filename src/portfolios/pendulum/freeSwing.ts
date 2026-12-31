@@ -83,9 +83,10 @@ function strengthOf({ position, speed }: Moving): number {
   return HALF * speed * speed + GRAVITY * (1 - Math.cos(position));
 }
 
-/** The speed there that takes the rope to its widest and no further. */
+/** The speed there that takes the rope to its widest and no further: none when it falls from wider than that. */
 function fastestAt(angle: number): number {
-  return Math.sqrt((GRAVITY * (Math.cos(angle) - Math.cos(WIDEST))) / HALF);
+  const height = Math.max(Math.cos(angle) - Math.cos(WIDEST), 0);
+  return Math.sqrt((GRAVITY * height) / HALF);
 }
 
 function within(value: number, limit: number): number {
