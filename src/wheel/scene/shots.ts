@@ -30,6 +30,8 @@ const LAST_VIEWS: Record<PortfolioOnTheWheel, LastView> = {
   sneakers: { width: 1.5, height: 2.4, at: [0.54, 0.34] },
   // The sign and the pavement where the page draws them on a phone.
   shift24: { width: 0.9, height: 1.5, at: [0.5, 0.575] },
+  // The rope leaves from the middle of the top, as on the page.
+  pendulum: { width: 0.6, height: 1.24, at: [0.5, 0.5] },
 };
 
 // The buttons, in pixels. On a phone that lies down they are beside the wheel: the style sheet puts them there.

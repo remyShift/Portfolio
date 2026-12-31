@@ -4,21 +4,17 @@
 
 It replaces `Miniature_Shift24` and `Shift24_Door`, and what was changed by hand in them is lost. It needs a build of the
 site (`pnpm build`), for the typeface of the sign, and a Mac, for the one of the Korean and of the small "24".
-
-A miniature is seen from the front: x to the right, z up, and y from its back, at 0, to the visitor, negative.
 """
 
-import math
 import random
+import sys
 from pathlib import Path
 
-import bmesh
 import bpy
-from mathutils import Matrix, Vector
 
-NAME = "Miniature_Shift24"
-DOOR = "Shift24_Door"
-BUILT_FONTS = Path(__file__).resolve().parents[2] / ".next" / "static" / "media"
+sys.path.append(str(Path(__file__).resolve().parent))
+from miniature import Miniature, built_font  # noqa: E402  Why here: Blender runs the script, the folder is not on its path.
+
 HEAVY = "/System/Library/Fonts/Supplemental/Arial Black.ttf"
 KOREAN = "/System/Library/Fonts/AppleSDGothicNeo.ttc"
 
@@ -40,7 +36,6 @@ COLOURS = {
     "Pale": "#c9d2cd",
     "Mustard": "#c79a4a",
 }
-SLOTS = {colour: slot for slot, colour in enumerate(COLOURS)}
 # Twice in the list, twice as often on the shelves.
 GOODS = ("Green", "Green", "Green_Dark", "White", "White", "Pale", "Pale", "Stone", "Red", "Mustard")
 
@@ -51,110 +46,8 @@ STRIPES = 10
 
 # The same goods and the same bricks each time.
 chance = random.Random(24)
-shape = bmesh.new()
-
-
-def linear(colour):
-    channels = [int(colour[start : start + 2], 16) / 255 for start in (1, 3, 5)]
-    return (*(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels), 1)
-
-
-def material_of(colour):
-    name = f"Shift24_{colour}"
-    material = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    material.use_nodes = True
-    surface = next(node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
-    surface.inputs["Base Color"].default_value = linear(COLOURS[colour])
-    surface.inputs["Roughness"].default_value = 0.7
-    material.diffuse_color = linear(COLOURS[colour])
-    return material
-
-
-def add(part, colour):
-    for face in part.faces:
-        face.material_index = SLOTS[colour]
-    passing = bpy.data.meshes.new("Part")
-    part.to_mesh(passing)
-    part.free()
-    shape.from_mesh(passing)
-    bpy.data.meshes.remove(passing)
-
-
-def box(colour, x, y, z, bevel=0):
-    """Each axis goes from a side to the other."""
-    part = bmesh.new()
-    bmesh.ops.create_cube(part, size=1)
-    size = [abs(end - start) for start, end in (x, y, z)]
-    middle = [(start + end) / 2 for start, end in (x, y, z)]
-    placed = Matrix.Translation(middle) @ Matrix.Diagonal((*size, 1))
-    bmesh.ops.transform(part, matrix=placed, verts=part.verts)
-    if bevel:
-        bmesh.ops.bevel(part, geom=part.edges[:], offset=bevel, segments=1, affect="EDGES")
-    add(part, colour)
-
-
-def cone(colour, at, radii, height, sides, turned=Matrix()):
-    """The first radius is the one of its foot."""
-    part = bmesh.new()
-    bmesh.ops.create_cone(part, cap_ends=True, segments=sides, radius1=radii[0], radius2=radii[1], depth=height)
-    bmesh.ops.transform(part, matrix=Matrix.Translation(at) @ turned, verts=part.verts)
-    add(part, colour)
-
-
-def disc(colour, at, radius, depth, sides):
-    """Faces the visitor."""
-    cone(colour, at, (radius, radius), depth, sides, Matrix.Rotation(math.pi / 2, 4, "X"))
-
-
-def beam(colour, x, profile):
-    """An outline in y and z, pulled along x."""
-    part = bmesh.new()
-    start, end = ([part.verts.new((side, y, z)) for y, z in profile] for side in x)
-    for corner in range(len(profile)):
-        following = (corner + 1) % len(profile)
-        part.faces.new((start[corner], start[following], end[following], end[corner]))
-    part.faces.new(start[::-1])
-    part.faces.new(end)
-    bmesh.ops.recalc_face_normals(part, faces=part.faces)
-    add(part, colour)
-
-
-def lettering(words, colour, font, at, size, resolution=2, bold=0):
-    """Words that fill this width and this height, whatever the font."""
-    curve = bpy.data.curves.new("Lettering", "FONT")
-    curve.body = words
-    curve.font = font
-    curve.align_x = curve.align_y = "CENTER"
-    curve.resolution_u = resolution
-    curve.extrude = 0.004
-    curve.offset = bold
-    written = bpy.data.objects.new("Lettering", curve)
-    bpy.context.scene.collection.objects.link(written)
-    bpy.context.view_layer.update()
-
-    part = bmesh.new()
-    part.from_mesh(written.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh())
-    low = Vector([min(corner.co[axis] for corner in part.verts) for axis in (0, 1)] + [0])
-    high = Vector([max(corner.co[axis] for corner in part.verts) for axis in (0, 1)] + [0])
-    scale = Matrix.Diagonal((size[0] / (high.x - low.x), size[1] / (high.y - low.y), 1, 1))
-    upright = Matrix.Translation(at) @ Matrix.Rotation(math.pi / 2, 4, "X")
-    bmesh.ops.transform(part, matrix=upright @ scale @ Matrix.Translation(-(low + high) / 2), verts=part.verts)
-    # Nobody sees the back of the letters.
-    bmesh.ops.delete(part, geom=[face for face in part.faces if face.normal.y > 0.5], context="FACES")
-    add(part, colour)
-    bpy.data.objects.remove(written)
-    bpy.data.curves.remove(curve)
-
-
-def font_of_the_sign():
-    """The italic Archivo of the logo, as next/font downloads it. Its files have no name to know them by, and `.p.` is
-    the Latin alphabet."""
-    for file in sorted(BUILT_FONTS.glob("*.p.*.woff2")):
-        font = bpy.data.fonts.load(str(file))
-        if font.name.startswith("Archivo ") and "Italic" in font.name:
-            return font
-        bpy.data.fonts.remove(font)
-    raise SystemExit(f"The italic Archivo is not in {BUILT_FONTS}: run `pnpm build` first.")
+shift24 = Miniature("Shift24", COLOURS)
+box, cone, disc, beam, lettering = shift24.box, shift24.cone, shift24.disc, shift24.beam, shift24.lettering
 
 
 def pavement():
@@ -209,7 +102,7 @@ def sign():
     box("White", (-HALF_WIDTH - 0.03, HALF_WIDTH + 0.03), (-0.05, -0.56), (0, 0.29), 0.014)
     box("Green", (-edge, edge), (-0.05, -0.566), (0.245, 0.294), 0.01)
     box("Green", (-edge, edge), (-0.05, -0.566), (-0.004, 0.03), 0.01)
-    lettering("SHIFT24", "Green", font_of_the_sign(), (0, -0.564, 0.138), (0.98, 0.155))
+    lettering("SHIFT24", "Green", built_font("Archivo", "Italic"), (0, -0.564, 0.138), (0.98, 0.155))
 
 
 def awning():
@@ -283,40 +176,6 @@ def on_the_pavement():
     cone("Green", (0.12, -0.63, -0.785), (0.058, 0.048), 0.13, 16)
 
 
-def remove_the_former_one():
-    for name in (DOOR, NAME):
-        if name in bpy.data.objects:
-            bpy.data.objects.remove(bpy.data.objects[name])
-    if NAME in bpy.data.meshes:
-        bpy.data.meshes.remove(bpy.data.meshes[NAME])
-
-
-def remove_unused_fonts():
-    """The letters are shapes by now. A font left in the file would add up at each run, with its path on this Mac."""
-    for font, users in bpy.data.user_map(subset=bpy.data.fonts).items():
-        if not users:
-            bpy.data.fonts.remove(font)
-
-
-def place():
-    """The miniature, and the empty where the camera goes in."""
-    mesh = bpy.data.meshes.new(NAME)
-    for colour in COLOURS:
-        mesh.materials.append(material_of(colour))
-    shape.to_mesh(mesh)
-    shape.free()
-    miniature = bpy.data.objects.new(NAME, mesh)
-    door = bpy.data.objects.new(DOOR, None)
-    door.parent = miniature
-    door.location = (0, -0.565, -0.2)
-    door.empty_display_size = 0.2
-    for part in (miniature, door):
-        bpy.data.collections["Miniatures"].objects.link(part)
-
-
-remove_the_former_one()
 for build_part in (pavement, shop, sign, awning, upstairs, sign_that_sticks_out, on_the_roof, on_the_pavement):
     build_part()
-place()
-remove_unused_fonts()
-bpy.ops.wm.save_mainfile()
+shift24.save("Shift24_Door", (0, -0.565, -0.2))
