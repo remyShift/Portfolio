@@ -1,0 +1,24 @@
+import { partOf } from '@/scene/opening';
+import { type Stop, STOPS } from './stops';
+
+/** The line of the scanner goes down the avatar: over it the next outfit, under it the one still worn. */
+export type Scan =
+  | { phase: 'off'; worn: Stop }
+  /** `progress` goes from 0, over the head, to 1, under the feet. */
+  | { phase: 'scanning'; worn: Stop; next: Stop; progress: number };
+
+/** The part of the way from a stop to the next where the outfit changes. Around it, the outfit can be looked at. */
+const SCANNING = { from: 0.25, to: 0.75 };
+
+const LAST_STOP: Stop = 'contact';
+
+/** What the scanner does at a place of the visit, counted in stops. */
+export function scanAt(place: number): Scan {
+  const reached = Math.max(place, 0);
+  const passed = Math.floor(reached);
+  const [worn = LAST_STOP, next] = STOPS.slice(passed);
+  const progress = partOf(reached - passed, SCANNING);
+  if (!next || progress <= 0) return { phase: 'off', worn };
+  if (progress >= 1) return { phase: 'off', worn: next };
+  return { phase: 'scanning', worn, next, progress };
+}
