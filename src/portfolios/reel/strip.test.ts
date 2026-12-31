@@ -39,6 +39,12 @@ describe('the frames of the strip', () => {
     expect(strip.map(({ month }) => month)).toEqual(['2027-01', '2024-12', '2024-10', '2024-10']);
   });
 
+  it('only goes back in time, even with a step that starts while a school is running', () => {
+    const written = [experience('first-job', '2024-11'), experience('le-wagon', '2024-10', '2024-12')];
+
+    expect(idsOf(written)).toEqual(['opening', 'drumn-learn', 'first-job', 'le-wagon', 'to-be-continued']);
+  });
+
   it('opens at the latest step when that step has yet to start', () => {
     const [opening] = createStrip([experience('next-job', '2027-03')], TODAY);
 

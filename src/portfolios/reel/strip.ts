@@ -1,4 +1,4 @@
-import { type Experience, fromTheLatest } from '@/content/experiences';
+import type { Experience } from '@/content/experiences';
 import { type ProjectId, PROJECTS } from '@/content/facts';
 
 /** A picture of the strip, at a month like 2026-05. */
@@ -13,9 +13,9 @@ export type Strip = [Frame, ...Frame[]];
 
 /** The whole career on one strip, from today, a day like 2027-01-01, back to its first step. */
 export function createStrip(written: readonly Experience[], today: string): Strip {
-  const frames = fromTheLatest(written).flatMap(framesOf);
+  const frames = written.flatMap(framesOf).toSorted((one, other) => other.month.localeCompare(one.month));
   // Why: a step can be written before it starts, and the date only goes back.
-  const now = [monthOf(today), ...frames.map(({ month }) => month)].toSorted().at(-1) ?? monthOf(today);
+  const [now = today] = [monthOf(today), ...frames.map(({ month }) => month)].toSorted().toReversed();
   return [
     { kind: 'opening', id: 'opening', month: now },
     ...frames,
