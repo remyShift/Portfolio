@@ -22,6 +22,13 @@
 /* A phone held sideways: the word needs most of it. */
 @custom-variant flat (@media (min-aspect-ratio: 85/100) and (max-height: 500px));
 
+/* How much of the words of a section is there, as `presence.ts` says it. Not for what is inside: a new value at each scroll would be worked out for all of it. */
+@property --presence {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
 @theme inline {
   --font-sans: var(--font-familjen), sans-serif;
 }
