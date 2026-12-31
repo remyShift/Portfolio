@@ -20,7 +20,6 @@ const CALL_LOOK = { background: 'var(--color-ground)', color: 'var(--color-ink)'
 export default function Stage({ title, words: { home, exchanges }, swing }: StageProps) {
   // Why once: from there, `drawSwing` moves them without React.
   const [outlines] = useState(() => outlinesOf(swing));
-  const [openingAngle] = useState(swing.angle);
   return (
     <>
       <SideOfTheRope side={0} outline={outlines.get(0)} look={CALL_LOOK}>
@@ -32,7 +31,7 @@ export default function Stage({ title, words: { home, exchanges }, swing }: Stag
       {exchanges.map((exchange) => (
         <Exchange key={exchange.id} exchange={exchange} outlines={outlines} onReached={swing.goTo} />
       ))}
-      <Rope angle={openingAngle} />
+      <Rope swing={swing} />
     </>
   );
 }
