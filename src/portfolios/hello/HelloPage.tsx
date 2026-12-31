@@ -55,15 +55,15 @@ export default function HelloPage({ words }: { words: Translated<PageWords> }) {
       suppressHydrationWarning
       className="text-lg leading-normal"
     >
-      <LastColour />
       <div className={CONTROLS}>
         <nav className="contents *:justify-self-start">
           <WheelLink label={wheel} />
-          <SectionMenu words={hello.menu} places={placesOf(hello)} />
           <LanguageLink label={otherLanguage} />
+          <SectionMenu words={hello.menu} places={placesOf(hello)} />
         </nav>
         <ColourPicker words={hello.colours} picked={picked} onPick={pick} />
       </div>
+      <LastColour />
       {isUnavailable && (
         <p role="status" className="mx-auto max-w-3xl px-3 pb-3">
           {unavailable}
@@ -76,7 +76,7 @@ export default function HelloPage({ words }: { words: Translated<PageWords> }) {
 
 // Why the finger goes through: between the buttons, the page is still there to be scrolled.
 const CONTROLS =
-  'z-10 mx-auto grid grid-cols-[auto_1fr_auto_auto] items-start gap-3 p-3 upright:grid-cols-[1fr_auto] drawn:pointer-events-none drawn:fixed drawn:inset-x-0 drawn:top-0 drawn:**:pointer-events-auto unscripted:static';
+  'z-10 mx-auto grid grid-cols-[auto_auto_1fr_auto] items-start gap-3 p-3 upright:grid-cols-[1fr_auto] drawn:pointer-events-none drawn:fixed drawn:inset-x-0 drawn:top-0 drawn:**:pointer-events-auto unscripted:static';
 
 const CAREER = 'career';
 const CONTACT = 'contact';

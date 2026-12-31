@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { helloWordsIn } from '../helloWords';
 import SectionMenu from './SectionMenu';
 
@@ -22,6 +22,29 @@ beforeAll(() => {
 });
 
 describe('the menu of the greeting', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    { wish: 'less motion', isReduced: true, behavior: 'auto' },
+    { wish: 'nothing special', isReduced: false, behavior: 'smooth' },
+  ])('takes the page there with $behavior for who asks for $wish', async ({ isReduced, behavior }) => {
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: isReduced }));
+    const user = userEvent.setup();
+    render(
+      <>
+        <SectionMenu words={words} places={PLACES} />
+        <section id="first" aria-label="First" tabIndex={-1} />
+      </>,
+    );
+    const first = screen.getByRole('region', { name: 'First' });
+    first.scrollIntoView = vi.fn();
+
+    await user.click(screen.getByRole('button', { name: words.open }));
+    await user.click(screen.getByRole('link', { name: 'First' }));
+
+    expect(first.scrollIntoView).toHaveBeenCalledWith({ behavior });
+  });
+
   it('lists the sections, then closes and leads to the one that is picked', async () => {
     const user = userEvent.setup();
     render(
