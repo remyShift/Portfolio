@@ -47,6 +47,8 @@ export interface RoomWords {
   firstOutfit: string;
   /** Before what the avatar wears. */
   outfitLabel: string;
+  /** Of the button that starts the music, and stops it. */
+  music: { play: string; stop: string };
 }
 
 interface Words {
@@ -58,6 +60,7 @@ interface Words {
   links: Partial<Record<ProjectId, string>>;
   career: { title: string; watchTalk: string };
   contact: { title: string; text: string; write: string };
+  music: RoomWords['music'];
 }
 
 /** Where a step leads, when it can be seen somewhere. */
@@ -81,6 +84,7 @@ export function roomWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Roo
     },
     firstOutfit: outfits.name,
     outfitLabel: keepMarksWithTheirWord(words.outfit),
+    music: words.music,
   };
 }
 

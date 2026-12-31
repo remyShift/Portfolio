@@ -13,4 +13,15 @@
   --color-ink: #111111;
   /* The line of the scanner. */
   --color-scan: #ff2f4d;
+  /* A bar beside the name of the button, while the music plays. */
+  --animate-beat: beat 500ms ease-in-out infinite alternate;
+
+  @keyframes beat {
+    from {
+      scale: 1 0.25;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
 }
