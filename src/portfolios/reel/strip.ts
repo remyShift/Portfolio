@@ -10,6 +10,11 @@ export type Frame = { month: string } & (
   | { kind: 'ending'; id: 'to-be-continued' }
 );
 
+/** Not the two ends of the strip, which say everything beside the film. */
+export function hasAStory({ kind }: Frame): boolean {
+  return kind === 'project' || kind === 'step';
+}
+
 export type Strip = [Frame, ...Frame[]];
 
 /** The whole career on one strip, from today, a day like 2027-01-01, back to its first step. */
