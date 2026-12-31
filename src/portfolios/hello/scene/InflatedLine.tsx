@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Mesh, MeshPhysicalMaterial, SphereGeometry } from 'three';
+import { Mesh, SphereGeometry } from 'three';
 import { createGive } from '../give';
 import type { Look } from '../looks';
 import type { Ball, Visit } from '../visit';
 import { createTube } from './tube';
 import { useFinger } from './useFinger';
+import { createVinyl } from './vinyl';
 
 // Why: the first image after a rest counts all the time spent without drawing.
 const LONGEST_FRAME = 1 / 20;
@@ -15,7 +16,7 @@ const LONGEST_FRAME = 1 / 20;
 /** The line full of air, which draws what the visit asks for. */
 export default function InflatedLine({ visit, look }: { visit: Visit; look: Look['line'] }) {
   const invalidate = useThree((state) => state.invalidate);
-  const { tube, ball, material } = useTube();
+  const { tube, ball, vinyl } = useTube();
   useEffect(() => visit.onChange(invalidate), [visit, invalidate]);
 
   const [give] = useState(createGive);
@@ -28,11 +29,10 @@ export default function InflatedLine({ visit, look }: { visit: Visit; look: Look
       [give, visit, invalidate],
     ),
   );
-  // Why the same material: another one would have its shader made again, and the line would freeze for a moment.
   useLayoutEffect(() => {
-    material.setValues(look);
+    vinyl.take(look);
     invalidate();
-  }, [material, look, invalidate]);
+  }, [vinyl, look, invalidate]);
 
   useFrame(({ viewport }, elapsed) => {
     const step = Math.min(elapsed, LONGEST_FRAME);
@@ -46,9 +46,9 @@ export default function InflatedLine({ visit, look }: { visit: Visit; look: Look
 
   return (
     <>
-      <primitive object={tube.skin} material={material} />
-      <primitive object={tube.balls} material={material} />
-      <primitive object={ball} material={material} />
+      <primitive object={tube.skin} />
+      <primitive object={tube.balls} />
+      <primitive object={ball} />
     </>
   );
 }
@@ -62,19 +62,24 @@ function placeBall(mesh: Mesh, ball: Ball = NOWHERE) {
 const NOWHERE = { x: 0, y: 0, radius: 0 };
 
 function useTube() {
-  const drawn = useMemo(
-    () => ({ tube: createTube(), ball: createBall(), material: new MeshPhysicalMaterial(VINYL) }),
-    [],
-  );
+  const drawn = useMemo(() => inflateWithVinyl(), []);
   useEffect(
     () => () => {
       drawn.tube.dispose();
       drawn.ball.geometry.dispose();
-      drawn.material.dispose();
+      drawn.vinyl.dispose();
     },
     [drawn],
   );
   return drawn;
+}
+
+function inflateWithVinyl() {
+  const [tube, ball, vinyl] = [createTube(), createBall(), createVinyl()];
+  vinyl.cover(tube.skin, tube.fronts.skin);
+  vinyl.cover(tube.balls, tube.fronts.balls);
+  vinyl.cover(ball, new Mesh(ball.geometry));
+  return { tube, ball, vinyl };
 }
 
 const SIDES = 40;
@@ -86,5 +91,3 @@ function createBall(): Mesh {
   ball.castShadow = true;
   return ball;
 }
-
-const VINYL = { clearcoat: 1, clearcoatRoughness: 0.04 };
