@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useLayoutEffect } from 'react';
+import { tellPageDrawn } from '@/scene/pageArrival';
 import { useMotionPreference } from '@/scene/useMotionPreference';
 import { useScrolledTour } from '@/scene/useScrolledTour';
 import { drawSwing } from './drawSwing';
@@ -39,6 +40,7 @@ function keepSwinging(swing: Swing, stage: HTMLElement): () => void {
   const draw = (now: number) => {
     swing.advance(drawnAt === null ? 0 : (now - drawnAt) / MILLISECONDS);
     drawSwing(stage, swing);
+    tellPageDrawn();
     drawnAt = swing.isAtRest() ? null : now;
     image = swing.isAtRest() ? null : requestAnimationFrame(draw);
   };

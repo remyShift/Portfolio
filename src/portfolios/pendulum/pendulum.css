@@ -3,8 +3,8 @@
 @source '.';
 @source '../../app/(pendulum)';
 
-/* A phone held on its side: the gains take the place of the picture. */
-@custom-variant lying (@media (max-height: 30rem) and (orientation: landscape));
+/* A phone held on its side, or a window as low: the gains take the place of the picture. */
+@custom-variant lying (@media (max-height: 38rem) and (orientation: landscape));
 
 @theme inline {
   --font-sans: var(--font-onest), system-ui, sans-serif;
@@ -16,6 +16,11 @@
   --color-ink: #fff4e6;
   --color-question: #f3c6d8;
   --color-question-ink: #3a0716;
+}
+
+/* The arrows and the wheel would lead the page behind the menu. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 /* Thick paint over the colour of the element: the relief of the brush, then a light from the top left. */

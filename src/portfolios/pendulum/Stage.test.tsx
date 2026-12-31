@@ -69,6 +69,19 @@ describe('the stage of the pendulum', () => {
     expect([atHome, rope?.style.getPropertyValue('--catchable')]).toEqual(['auto', 'none']);
   });
 
+  it('keeps the tile at the same place of the rope in a hand, and sends it out by the side for a question', () => {
+    const { swing, container } = openStage();
+    const leaving = () => container.querySelector<HTMLElement>('[data-rope]')?.style.getPropertyValue('--leaving');
+    swing.grab();
+    swing.dragTo(-2);
+    drawSwing(container, swing);
+    const inTheHand = leaving();
+    swing.startAt(scrollToStop(1));
+    drawSwing(container, swing);
+
+    expect([inTheHand, leaving()]).toEqual(['0', '1']);
+  });
+
   it('shows one need at a time, the next one each time the rope comes back', () => {
     const { swing } = openStage();
     const shown = () => WORDS.home.hooks.filter((need) => screen.getByText(need).dataset.isShown === 'true');

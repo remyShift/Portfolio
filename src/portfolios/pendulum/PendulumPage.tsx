@@ -5,6 +5,8 @@ import type { Translated } from '@/language/inEveryLanguage';
 import { useWords } from '@/language/useLanguage';
 import { useTitle } from '@/language/useTitle';
 import LanguageLink from './controls/LanguageLink';
+import QuestionMenu from './controls/QuestionMenu';
+import { useKeys } from './controls/useKeys';
 import WheelLink from './controls/WheelLink';
 import { pageLengthFor } from './pageScroll';
 import type { PendulumWords } from './pendulumWords';
@@ -33,11 +35,13 @@ export default function PendulumPage({ words }: { words: Translated<PageWords> }
   const pageRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   useSwing(swing, { pageRef, stageRef, pageLength: PAGE_LENGTH });
+  useKeys(swing);
 
   return (
     <>
       <nav className={NAVIGATION}>
         <WheelLink label={wheel} />
+        <QuestionMenu words={pendulum} swing={swing} />
         <LanguageLink label={otherLanguage} />
       </nav>
       {/* As high as the screen without the bars of the browser, so that nothing shows under the stage when they go. */}

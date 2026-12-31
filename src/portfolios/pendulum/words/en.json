@@ -13,6 +13,12 @@
     "call": "Ask Rémy.",
     "hooks": ["A site to rebuild?", "An app to ship?", "A team to strengthen?", "An idea to launch?"]
   },
+  "controls": {
+    "open": "Questions",
+    "title": "What do you want to know?",
+    "close": "Close",
+    "scroll": "Scroll, and he answers"
+  },
   "questions": {
     "rebuild": {
       "question": "Can you rebuild my site without closing it?",

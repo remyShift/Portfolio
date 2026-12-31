@@ -13,6 +13,12 @@
     "call": "Demande à Rémy.",
     "hooks": ["Un site à refaire ?", "Une app à sortir ?", "Une équipe à renforcer ?", "Une idée à lancer ?"]
   },
+  "controls": {
+    "open": "Questions",
+    "title": "Que veux-tu savoir ?",
+    "close": "Fermer",
+    "scroll": "Fais défiler, il te répond"
+  },
   "questions": {
     "rebuild": {
       "question": "Tu peux refaire mon site sans le fermer ?",
