@@ -42,7 +42,7 @@ A new architectural decision gets its own ADR, next number, same shape as the ot
 - The domain is what the site decides: the choice of a portfolio, the content in both languages, the state behind a scene. It is plain TypeScript, without React or three.js. A scene is tested on its objects, not its pixels: what it holds, where, what answers a press. No end-to-end suite.
 - A bug starts with a test that reproduces it.
 - Tests run real code. A mock only stands at a boundary the test cannot cross: the network, the clock. Assert what the user or the caller gets, not how the code got there.
-- **Done means all of these pass**: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, then `pnpm weight`, which refuses a page that sends too much JavaScript: its limit is in `scripts/check-page-weight.mjs`. `pnpm format` applies Prettier. The build needs no secret.
+- **Done means all of these pass**: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm knip`, which finds the files and the packages that nothing uses, `pnpm test`, `pnpm build`, then `pnpm weight`, which refuses a page that sends too much JavaScript: its limit is in `scripts/check-page-weight.mjs`. `pnpm format` applies Prettier. The build needs no secret.
 - **A change that shows is then looked at**, in the running site, on a phone and on a wide screen. It is the last step and it is never skipped: green tests do not say how a scene looks or moves. What could not be looked at, or only on a real phone, is said to Rémy.
 - If `pnpm build` crashes inside Turbopack for no clear reason, delete `.next` and try again: a stale cache does that.
 
