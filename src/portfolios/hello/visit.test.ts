@@ -150,4 +150,14 @@ describe('the line that follows the visit', () => {
     visit.preferLessMotion(true);
     expect(visit.greeting.get()).toMatchObject({ language: 'fr' });
   });
+
+  it('lands the ball that is already jumping when the visitor asks for less motion', () => {
+    const visit = createVisit('fr');
+    visit.goTo(STAIRS);
+    visit.climbTo(2);
+
+    visit.preferLessMotion(true);
+
+    expect(visit.isMoving()).toBe(false);
+  });
 });
