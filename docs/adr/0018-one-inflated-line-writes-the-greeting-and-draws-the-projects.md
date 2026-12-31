@@ -6,7 +6,7 @@ The line is a domain, in plain TypeScript. A word or a drawing is a list of stro
 
 Behind it, the wall is made of inflated waves, welded along their edges. Their seams, their creases and their grain are worked out by the shader at each point of the wall, without any image, so nothing repeats however long the page is.
 
-There are three colours, and the visitor changes them on the page: silver on orange, red on lavender blue, cobalt on chalk. Rémy chose the waves on 31 December 2026, and kept the three colours.
+There are three colours, and the visitor changes them on the page: silver on orange, light blue on navy, and a clear bubble on metal. Rémy chose the waves on 31 December 2026. The last two replace red on lavender blue and cobalt on chalk, which he liked less once on the site.
 
 The page is its own text version. Each section fills the screen and leaves room for its drawing, and the scene stays behind them, so what is read is the same with or without it.
 

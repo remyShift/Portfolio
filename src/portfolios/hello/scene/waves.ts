@@ -1,4 +1,5 @@
-import { MeshPhysicalMaterial, type WebGLProgramParametersWithUniforms } from 'three';
+import { Color, MeshPhysicalMaterial, type WebGLProgramParametersWithUniforms } from 'three';
+import type { Look } from '../looks';
 
 /**
  * The wall at a point: how high the vinyl is there, how far the closest weld is, and how far the point is inside its wave,
@@ -92,7 +93,6 @@ export function createWaves() {
     roughness: 0.54,
     clearcoat: 0.16,
     clearcoatRoughness: 0.5,
-    envMapIntensity: 0.36,
   });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { scrolled });
@@ -100,7 +100,8 @@ export function createWaves() {
   };
   return {
     material,
-    paint: (colour: string) => material.color.set(colour).multiplyScalar(DIMMED),
+    paint: ({ color, ...matter }: Look['wall']) =>
+      material.setValues({ ...matter, color: new Color(color).multiplyScalar(DIMMED) }),
     /** In the units of the scene: the waves go up with the page. */
     scrollTo: (distance: number) => {
       scrolled.value = distance;

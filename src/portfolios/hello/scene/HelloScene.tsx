@@ -31,8 +31,8 @@ interface HelloSceneProps {
 export default function HelloScene({ visit, look, onFailure }: HelloSceneProps) {
   return (
     <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
-      <Studio room={look.room} />
-      <Wall colour={look.wall} />
+      <Studio room={look.room} shadow={look.shadow} />
+      <Wall look={look.wall} />
       <InflatedLine visit={visit} look={look.line} />
       <Arrival />
     </SceneCanvas>
@@ -44,13 +44,13 @@ function Arrival() {
   return null;
 }
 
-function Studio({ room }: { room: string }) {
+function Studio({ room, shadow }: Pick<Look, 'room' | 'shadow'>) {
   const reflections = useReflections(useCallback(() => createRoom(room), [room]));
   const sun = useMemo(() => createSun(), []);
   useEffect(() => () => sun.dispose(), [sun]);
   return (
     <>
-      <primitive object={sun} />
+      <primitive object={sun} shadow-intensity={shadow} />
       {reflections && <primitive object={reflections} attach="environment" />}
     </>
   );
@@ -61,14 +61,14 @@ const WALL_DEPTH = -0.75;
 const MARGIN = 3;
 
 /** The waves behind the line, which go up with the page. */
-function Wall({ colour }: { colour: string }) {
+function Wall({ look }: { look: Look['wall'] }) {
   const waves = useMemo(() => createWaves(), []);
   useEffect(() => () => waves.material.dispose(), [waves]);
   const invalidate = useThree((state) => state.invalidate);
   useLayoutEffect(() => {
-    waves.paint(colour);
+    waves.paint(look);
     invalidate();
-  }, [waves, colour, invalidate]);
+  }, [waves, look, invalidate]);
   const { width, height } = useThree(({ viewport, camera }) => viewport.getCurrentViewport(camera, [0, 0, WALL_DEPTH]));
   useFrame(({ size }) => waves.scrollTo((window.scrollY / size.height) * height));
 

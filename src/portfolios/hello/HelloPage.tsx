@@ -65,7 +65,7 @@ export default function HelloPage({ words }: { words: Translated<PageWords> }) {
       </div>
       <LastColour />
       {isUnavailable && (
-        <p role="status" className="mx-auto max-w-3xl px-3 pb-3">
+        <p role="status" className="bg-card mx-auto mb-3 max-w-3xl rounded-full px-5 py-3">
           {unavailable}
         </p>
       )}
@@ -142,7 +142,7 @@ function Sections({ title, hello, colour, isDrawn, onFailure }: SectionsProps) {
   );
 }
 
-const LINK = `${BUTTON} bg-ink text-card justify-self-start`;
+const LINK = `${BUTTON} bg-ink text-card focus-visible:outline-ink justify-self-start`;
 const CARD = `${PUFF} grid w-full gap-4 rounded-[1.75rem] p-5 sm:p-7`;
 // Each one fills the screen, with room for what the line draws: above on a phone, on the left of a wide screen.
 const SECTION =

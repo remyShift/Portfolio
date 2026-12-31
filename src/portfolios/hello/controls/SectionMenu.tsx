@@ -74,7 +74,11 @@ function Sheet({ words, places, isOpen, onClose }: SheetProps) {
           </li>
         ))}
       </ul>
-      <button type="button" className={`${BUTTON} bg-ink text-card cursor-pointer`} onClick={onClose}>
+      <button
+        type="button"
+        className={`${BUTTON} bg-ink text-card focus-visible:outline-ink cursor-pointer`}
+        onClick={onClose}
+      >
         {words.close}
       </button>
     </dialog>
