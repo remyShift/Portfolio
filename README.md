@@ -48,7 +48,7 @@ pnpm weight
 | `messages/` | Titles, descriptions and labels, in both languages |
 | `docs/adr/` | The decisions behind the code, and why |
 
-To change what the console says, edit the JSON files in `src/portfolios/gameboy/mountain/words/`, or `src/content/experiences.json` for the career. A test fails if one language is missing.
+To change what the console says, edit the JSON files in `src/portfolios/gameboy/mountain/words/`, or `src/content/experiences.json` for the career, by hand or with the form of [Pages CMS](https://app.pagescms.org), on a branch. A test fails if one language is missing.
 
 ## Built with
 
