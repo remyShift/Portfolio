@@ -56,9 +56,14 @@ interface Drawn {
 
 /** The skin of the avatar, which bends with its joints. */
 export function createSkin({ root, joints, bones }: Skeleton, { model, onPicture }: Drawn) {
-  const tattoos = loadTattoos(onPicture);
   const bare = new MeshStandardMaterial(SKIN);
-  const tattooed = new MeshStandardMaterial({ ...SKIN, map: tattoos });
+  const tattooed = new MeshStandardMaterial(SKIN);
+  // Why: a picture that has not arrived is drawn black, and it may never arrive.
+  const tattoos = loadTattoos(() => {
+    tattooed.map = tattoos;
+    tattooed.needsUpdate = true;
+    onPicture();
+  });
   const numberOf = (joint: JointName) => bones.bones.indexOf(joints[joint]);
   for (const [name, part] of Object.entries(PARTS)) {
     const drawn = model.getObjectByName(name);
