@@ -61,5 +61,9 @@
     "title": "On se voit ?",
     "text": "{availability}, côté front ou fullstack, à Lyon ou en télétravail. Écris-moi, je m'habille.",
     "write": "M'écrire"
+  },
+  "music": {
+    "play": "Mettre le son",
+    "stop": "Couper le son"
   }
 }

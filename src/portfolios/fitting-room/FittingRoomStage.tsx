@@ -1,10 +1,16 @@
 'use client';
 
+import { useState } from 'react';
 import type { Translated } from '@/language/inEveryLanguage';
 import { useWords } from '@/language/useLanguage';
 import { useTitle } from '@/language/useTitle';
+import { createMusic } from '@/lib/music/music';
+import { useMusic } from '@/scene/useMusic';
 import LanguageLink from './controls/LanguageLink';
+import MusicButton from './controls/MusicButton';
 import WheelLink from './controls/WheelLink';
+import { playLookbook } from './music/playLookbook';
+import { roomMusicSwitch } from './music/roomMusicSwitch';
 import type { RoomWords } from './roomWords';
 import TextVersion, { Outfit } from './TextVersion';
 
@@ -21,6 +27,8 @@ export interface StageWords {
 export default function FittingRoomStage({ words }: { words: Translated<StageWords> }) {
   const { title, otherLanguage, wheel, room } = useWords(words);
   useTitle(title);
+  const [music] = useState(() => createMusic(roomMusicSwitch));
+  useMusic(music, playLookbook);
 
   return (
     <main className="mx-auto max-w-6xl px-4 md:px-8">
@@ -35,6 +43,9 @@ export default function FittingRoomStage({ words }: { words: Translated<StageWor
         <Outfit stop="name" label={room.outfitLabel} outfit={room.firstOutfit} />
       </header>
       <TextVersion room={room} />
+      <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] flex justify-center px-8 *:pointer-events-auto md:justify-start noscript:hidden">
+        <MusicButton music={music} labels={room.music} />
+      </div>
     </main>
   );
 }
