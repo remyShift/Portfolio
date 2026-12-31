@@ -1,0 +1,43 @@
+import { MathUtils } from 'three';
+import type { Moment } from '../tour';
+
+/** Where a project is around the avatar, in the units of the avatar, from its hips. */
+export interface Orbiting {
+  x: number;
+  y: number;
+  z: number;
+  /** To face the visitor, more or less. In radians. */
+  turn: number;
+  roll: number;
+  /** From 0, gone, to 1. */
+  size: number;
+}
+
+// In radians, from the front of the avatar towards its left: where a project stands at its stop, and the next one behind.
+const BESIDE = 1.22;
+const FROM_ONE_TO_THE_NEXT = 1.12;
+const RADIUS = { wide: 3.65, deep: 2.7 };
+// Half of the widest picture, and a little air.
+const HALF_A_PICTURE = 1.5;
+
+/** The projects go around on a ring that leans: high behind the avatar, and under its feet in front, never over it. */
+export function orbitAt(project: number, { place, floating }: Moment, halfWidth: number): Orbiting {
+  const ahead = project + 1 - place;
+  const angle = BESIDE + ahead * FROM_ONE_TO_THE_NEXT;
+  const [side, front] = [Math.sin(angle), Math.cos(angle)];
+  const reach = Math.min(RADIUS.wide, (halfWidth - HALF_A_PICTURE) / Math.sin(BESIDE));
+  const height = front > 0 ? -4.9 * front * front : -1.5 * front;
+  return {
+    x: side * reach,
+    y: 0.7 + height + 0.1 * Math.sin(floating * 0.7 + project * 2.1),
+    z: front * RADIUS.deep - 0.5,
+    turn: -0.24 * side,
+    roll: 0.04 * Math.sin(floating * 0.45 + project * 3),
+    size: MathUtils.smoothstep(place, 0.1, 0.7) * comingAndGoing(ahead),
+  };
+}
+
+/** Comes from behind the avatar, and goes before it reaches the words under its feet. `ahead` is how many stops away it is. */
+function comingAndGoing(ahead: number): number {
+  return MathUtils.smoothstep(ahead, -0.85, -0.35) * (1 - MathUtils.smoothstep(ahead, 2, 2.35));
+}

@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import LanguageProvider from '@/language/LanguageProvider';
 import { EMAIL_ADDRESS } from '@/content/facts';
+import { isPageDrawn } from '@/scene/pageArrival';
 import PendulumPage from './PendulumPage';
 import { pendulumWordsIn } from './pendulumWords';
 
@@ -81,5 +82,29 @@ describe('the page of the pendulum', () => {
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(WORDS.en.title);
     expect(document.title).toBe(WORDS.en.title);
+  });
+
+  it('takes the keyboard to the answer that is chosen in the menu', async () => {
+    // Why: jsdom has no modal dialogs.
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    };
+    const user = userEvent.setup();
+    render(page);
+    const chosen = WORDS.fr.pendulum.exchanges[4];
+    await user.click(screen.getByRole('button', { name: 'Questions' }));
+    await user.click(screen.getByRole('button', { name: chosen?.question ?? '' }));
+
+    expect(screen.getByRole('heading', { name: chosen?.answer ?? '' })).toHaveFocus();
+  });
+
+  it('says that it is drawn, for the wheel to leave', async () => {
+    render(page);
+
+    await vi.waitFor(() => expect(isPageDrawn.get()).toBe(true));
   });
 });

@@ -1,24 +1,41 @@
-import type { ReactNode } from 'react';
 import { EMAIL_ADDRESS } from '@/content/facts';
 import { PILL } from './controls/styles';
+import type { WordsOnScreen } from './controls/wordsOnScreen';
+import Look from './Look';
 import type { Link, Project, RoomWords, Step } from './roomWords';
-import type { Stop } from './stops';
-import { outfitAt } from './wardrobe';
+import type { Tour } from './tour';
 
-/** Everything that the fitting room tells, in the order of the visit: the projects, the career, then the contact. */
-export default function TextVersion({ room }: { room: RoomWords }) {
-  const { projects, career, contact, outfitLabel } = room;
+interface TextVersionProps {
+  room: RoomWords;
+  title: string;
+  tour: Tour;
+  wordsOnScreen: WordsOnScreen;
+}
+
+/** Everything that the fitting room tells, in the order of the visit: who it is, the projects, the career, the contact. */
+export default function TextVersion({ room, title, tour, wordsOnScreen }: TextVersionProps) {
+  const { projects, career, contact, firstOutfit, outfitLabel } = room;
+  const shared = { tour, wordsOnScreen, label: outfitLabel };
   return (
-    <div className="grid gap-20 pb-32 text-lg leading-normal">
+    <div className="stage:contents grid gap-20 pt-14 pb-32 text-lg leading-normal md:pt-24">
+      <Look {...shared} stop="name" place={AT_THE_BOTTOM} heading={<Title text={title} />} outfit={firstOutfit}>
+        <ScrollInvitation text={room.scroll} />
+      </Look>
       {projects.map((project) => (
-        <Look key={project.id} stop={project.id} title={project.name} label={outfitLabel} outfit={project.outfit}>
+        <Look
+          key={project.id}
+          {...shared}
+          stop={project.id}
+          heading={<Name text={project.name} />}
+          outfit={project.outfit}
+        >
           <ProjectStory project={project} />
         </Look>
       ))}
-      <Look stop="career" title={career.title} label={outfitLabel} outfit={career.outfit}>
+      <Look {...shared} stop="career" heading={<Name text={career.title} />} outfit={career.outfit} place={ON_THE_LEFT}>
         <Career steps={career.steps} />
       </Look>
-      <Look stop="contact" title={contact.title} label={outfitLabel} outfit={contact.outfit}>
+      <Look {...shared} stop="contact" heading={<Name text={contact.title} />} outfit={contact.outfit}>
         <p>{contact.text}</p>
         <a href={`mailto:${EMAIL_ADDRESS}`} className={`${PILL} justify-self-start`}>
           {contact.write}
@@ -28,43 +45,35 @@ export default function TextVersion({ room }: { room: RoomWords }) {
   );
 }
 
-interface LookProps {
-  stop: Stop;
-  title: string;
-  label: string;
-  outfit: string;
-  children: ReactNode;
-}
+// Under the giant first name.
+const AT_THE_BOTTOM = 'stage:lying:right-4 stage:lying:bottom-3 stage:lying:w-[min(25rem,34vw)]';
+const ON_THE_LEFT = 'stage:lying:top-1/2 stage:lying:left-4 stage:lying:w-[58vw] stage:lying:-translate-y-1/2';
 
-/** A stop of the visit, and what the avatar wears there. */
-function Look({ stop, title, label, outfit, children }: LookProps) {
+function Title({ text }: { text: string }) {
   return (
-    <section className="border-ink grid gap-6 border-t-[1.5px] pt-6 md:grid-cols-2 md:gap-12">
-      <div className="grid content-start gap-4">
-        <h2 className="font-display text-[clamp(1.6rem,4vw,3rem)] leading-[1.1] text-balance">{title}</h2>
-        <Outfit stop={stop} label={label} outfit={outfit} />
-      </div>
-      <div className="grid content-start gap-4">{children}</div>
-    </section>
+    <h1 className="font-display stage:text-[clamp(1.35rem,2.1vw,2rem)] stage:leading-tight text-[clamp(1.9rem,7.4vw,5.5rem)] leading-[1.05] tracking-tight text-balance">
+      {text}
+    </h1>
   );
 }
 
-export function Outfit({ stop, label, outfit }: Pick<LookProps, 'stop' | 'label' | 'outfit'>) {
+function Name({ text }: { text: string }) {
   return (
-    <div className="grid gap-2.5 text-base">
-      <p>
-        <b>{label}</b> {outfit}
-      </p>
-      <div aria-hidden="true" className="flex">
-        {Object.entries(outfitAt(stop)).map(([garment, { color }]) => (
-          <span
-            key={garment}
-            className="border-ink -mr-2 size-9 rounded-full border-[1.5px]"
-            style={{ background: color }}
-          />
-        ))}
-      </div>
-    </div>
+    <h2 className="font-display stage:text-[clamp(1.35rem,2.4vw,2.25rem)] text-[clamp(1.6rem,4vw,3rem)] leading-[1.1] text-balance">
+      {text}
+    </h2>
+  );
+}
+
+/** Only over the scene: a page to read needs no invitation. */
+function ScrollInvitation({ text }: { text: string }) {
+  return (
+    <p className="stage:flex hidden items-center gap-2 font-bold">
+      {text}
+      <svg aria-hidden="true" viewBox="0 0 12 14" className="motion-safe:animate-nudge h-3.5 w-3">
+        <path d="M6 1v11M1.5 7.5 6 12l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      </svg>
+    </p>
   );
 }
 
@@ -72,9 +81,9 @@ function ProjectStory({ project }: { project: Project }) {
   const { dates, stack, line, story, link } = project;
   return (
     <>
-      <p className="text-xl font-bold text-balance">{line}</p>
+      <p className="stage:text-lg stage:leading-snug text-xl font-bold text-balance">{line}</p>
       <p>{story}</p>
-      <p className="text-base">
+      <p className="stage:text-sm text-base">
         {dates}
         <br />
         {stack}
@@ -86,12 +95,12 @@ function ProjectStory({ project }: { project: Project }) {
 
 function Career({ steps }: { steps: Step[] }) {
   return (
-    <ol className="grid gap-8">
+    <ol className="stage:gap-4 stage:lying:grid-cols-2 stage:lying:gap-x-8 grid gap-8">
       {steps.map(({ id, title, dates, text, link }) => (
-        <li key={id} className="grid gap-1.5">
-          <h3 className="text-xl font-bold">{title}</h3>
-          <p className="text-base">{dates}</p>
-          <p>{text}</p>
+        <li key={id} className="stage:gap-0.5 grid content-start gap-1.5">
+          <h3 className="stage:text-lg text-xl font-bold">{title}</h3>
+          <p className="stage:text-sm text-base">{dates}</p>
+          <p className="stage:lying:text-[0.9375rem]">{text}</p>
           <OutsideLink link={link} />
         </li>
       ))}
