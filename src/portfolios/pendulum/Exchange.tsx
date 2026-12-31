@@ -1,43 +1,78 @@
 import Image from 'next/image';
-import { ANSWER_LOOKS } from './looks';
+import type { Side } from './drawSwing';
+import { ANSWER_LOOKS, QUESTION_LOOK } from './looks';
 import type { Exchange as ExchangeWords } from './pendulumWords';
-import { BIG, FULL_WIDTH, LINK } from './styles';
+import { stopOfQuestion } from './questions';
+import SideOfTheRope from './SideOfTheRope';
+import { BIG, LINK } from './styles';
+
+interface ExchangeProps {
+  exchange: ExchangeWords;
+  outlines: Map<Side, string>;
+  onReached: (stop: number) => void;
+}
 
 /** A question on its own paint, then the answer on another. */
-export default function Exchange({ exchange }: { exchange: ExchangeWords }) {
+export default function Exchange({ exchange, outlines, onReached }: ExchangeProps) {
   const { id, question } = exchange;
   const { paint, ink } = ANSWER_LOOKS[id];
+  const asked = stopOfQuestion(id);
+  const answered = asked + 1;
   return (
     <section>
-      <div className={`${FULL_WIDTH} painted bg-question text-question-ink min-h-[70svh] content-center`}>
-        <h2 className={`${BIG} text-center text-[clamp(2rem,6.6vw,7.25rem)]`}>{question}</h2>
-      </div>
-      <div className={`${FULL_WIDTH} painted min-h-svh content-center`} style={{ background: paint, color: ink }}>
+      <SideOfTheRope side={asked} outline={outlines.get(asked)} look={QUESTION_LOOK}>
+        <h2
+          className={`${BIG} text-center text-[clamp(1.75rem,min(11vw,15svh),7.25rem)] md:text-[clamp(2rem,min(6.6vw,18svh),7.25rem)]`}
+        >
+          {question}
+        </h2>
+      </SideOfTheRope>
+      <SideOfTheRope
+        side={answered}
+        outline={outlines.get(answered)}
+        look={{ background: paint, color: ink }}
+        onReached={() => onReached(answered)}
+      >
         <Answer exchange={exchange} />
-      </div>
+      </SideOfTheRope>
     </section>
   );
 }
 
+// On a phone the picture takes the height that the words leave.
+const ANSWER =
+  'flex max-h-[calc(100svh-6rem)] flex-col gap-4 md:grid md:max-h-none md:grid-cols-[1.12fr_1fr] md:items-center md:gap-x-[5vw] md:gap-y-8 lying:grid lying:max-h-none lying:grid-cols-2 lying:items-center lying:gap-x-8';
+
 function Answer({ exchange }: { exchange: ExchangeWords }) {
   const { answer, proof, points, link, picture } = exchange;
   return (
-    <div className="grid gap-x-[5vw] gap-y-8 md:grid-cols-[1.12fr_1fr] md:items-center">
-      <div className="grid gap-5">
-        <h3 className={`${BIG} text-[clamp(2.4rem,6.8vw,7.25rem)]`}>{answer}</h3>
-        <p className="max-w-[44ch] text-lg leading-normal font-medium md:text-xl">{proof}</p>
+    <div className={ANSWER}>
+      <div className="lying:gap-2 grid gap-3 md:gap-5">
+        <h3
+          className={`${BIG} lying:text-[clamp(1.75rem,11svh,3rem)] text-[clamp(1.9rem,min(10vw,6svh),3.5rem)] md:text-[clamp(2.4rem,min(6.8vw,12svh),7.25rem)]`}
+        >
+          {answer}
+        </h3>
+        <p className="lying:text-base lying:leading-snug max-w-[44ch] leading-snug font-medium md:text-xl md:leading-normal">
+          {proof}
+        </p>
         {link && (
-          <a href={link.url} className={`${LINK} justify-self-start text-lg`}>
+          <a href={link.url} className={`${LINK} justify-self-start md:text-lg`}>
             {link.label}
           </a>
         )}
       </div>
       {picture && <Proof picture={picture} focus={ANSWER_LOOKS[exchange.id].pictureFocus} />}
-      <ul className="col-span-full grid gap-x-[4vw] gap-y-4 md:grid-cols-3">
+      <ul className="lying:col-span-1! lying:grid-cols-1! grid gap-x-[4vw] gap-y-2.5 md:col-span-full md:grid-cols-3">
         {points.map(({ title, text }) => (
-          <li key={title} className="border-t-3 pt-3">
-            <p className="font-display text-lg leading-tight font-extrabold tracking-tight">{title}</p>
-            <p className="mt-1.5 leading-snug font-medium">{text}</p>
+          <li
+            key={title}
+            className="lying:pt-1.5! border-t-2 pt-2 max-md:grid max-md:grid-cols-[2fr_3fr] max-md:gap-x-3 md:border-t-3 md:pt-3"
+          >
+            <p className="font-display lying:text-sm! text-[0.8125rem] leading-tight font-extrabold tracking-tight md:text-lg">
+              {title}
+            </p>
+            <p className="lying:mt-0! lying:text-sm! text-sm leading-snug font-medium md:mt-1.5 md:text-base">{text}</p>
           </li>
         ))}
       </ul>
@@ -60,7 +95,7 @@ function Proof({ picture: { file, shows }, focus = 'top' }: ProofProps) {
       alt={shows}
       {...PICTURE}
       sizes="(min-width: 48rem) 42vw, 90vw"
-      className="max-h-[46svh] w-full rounded-lg object-cover shadow-2xl max-md:order-first"
+      className="lying:hidden w-full rounded-lg object-cover shadow-2xl max-md:order-first max-md:min-h-0 max-md:flex-[0_1_40svh] md:max-h-[46svh] max-md:[@media(max-height:38rem)]:hidden"
       style={{ objectPosition: focus }}
     />
   );

@@ -1,18 +1,28 @@
 import { approach } from '@/scene/approach';
+import { createListeners } from '@/scene/listeners';
 import { createFreeSwing, type FreeSwing } from './freeSwing';
-import { crossingAt } from './pageScroll';
+import { crossingAt, scrollToStop } from './pageScroll';
+import { isQuestion } from './questions';
 
 /** The stops on each side of the rope: an answer, or the home page, on the left and a question on the right. */
-interface Sides {
+export interface Sides {
   left: number;
-  right: number;
+  /** On the home page, the needs of a client: they are not a stop. */
+  right: number | 'needs';
 }
 
 /** The rope that cuts the screen in two. Its angles are in radians, clockwise: above 0, it hangs to the left. */
 export interface Swing extends Omit<FreeSwing, 'dropFrom'> {
   sides: () => Sides;
+  /** The page opens scrolled this far, in screens: the rope is already there. */
+  startAt: (scrolled: number) => void;
   /** The page is scrolled this far, in screens. */
   followScroll: (scrolled: number) => void;
+  goTo: (stop: number) => void;
+  /** Calls back with how far to scroll the page, in screens, for it to be where the visitor wants to go. */
+  onScrollRequest: (listener: (scrolled: number) => void) => () => void;
+  /** Calls back each time something may move the rope, at rest until then. */
+  onStir: (listener: () => void) => () => void;
   /** Lets some seconds go by. */
   advance: (elapsed: number) => void;
 }
@@ -34,38 +44,78 @@ type Held = { by: 'page-catching'; from: number; since: number } | { by: 'page';
 type Hold = { by: 'nobody' } | Held;
 
 export function createSwing(lastStop: number): Swing {
+  return tellWhenStirred(createRope(lastStop));
+}
+
+function tellWhenStirred(rope: Omit<Swing, 'onStir'>): Swing {
+  const stirs = createListeners<void>();
+  return {
+    ...rope,
+    onStir: stirs.listen,
+    grab: () => {
+      rope.grab();
+      stirs.tell();
+    },
+    followScroll: (scrolled) => {
+      rope.followScroll(scrolled);
+      stirs.tell();
+    },
+    preferLessMotion: (prefersLess) => {
+      rope.preferLessMotion(prefersLess);
+      stirs.tell();
+    },
+  };
+}
+
+function createRope(lastStop: number): Omit<Swing, 'onStir'> {
   const free = createFreeSwing();
   let hold: Hold = { by: 'nobody' };
   let scrolled = 0;
   let prefersLessMotion = false;
 
+  const target = () => {
+    const travelled = travelledAt(scrolled, lastStop);
+    return prefersLessMotion ? Math.round(travelled) : travelled;
+  };
   const { dropFrom, ...hand } = free;
   return {
     ...hand,
+    ...createScrollRequests(),
     angle: () => (hold.by === 'nobody' ? free.angle() : heldAngle(hold)),
-    sides: () => sidesAt(hold.by === 'page' ? hold.travelled : 0, lastStop),
+    sides: () => (hold.by === 'page' ? sidesAt(hold.travelled, lastStop) : { left: 0, right: 'needs' }),
+    startAt: (opened) => {
+      scrolled = opened;
+      if (scrolled >= LEAVING_HOME) hold = { by: 'page', travelled: target() };
+    },
     followScroll: (further) => {
       scrolled = further;
       if (hold.by !== 'nobody' || scrolled < LEAVING_HOME) return;
       hold = { by: 'page-catching', from: free.angle(), since: 0 };
     },
+    isAtRest: () => (hold.by === 'nobody' ? free.isAtRest() : hold.by === 'page' && hold.travelled === target()),
     preferLessMotion: (prefersLess) => {
       prefersLessMotion = prefersLess;
       free.preferLessMotion(prefersLess);
     },
     advance: (elapsed) => {
-      if (hold.by === 'nobody') {
-        free.advance(elapsed);
-        return;
-      }
-      const { from, swung } = crossingAt(scrolled, lastStop);
-      const target = from + swung;
-      hold = prefersLessMotion ? { by: 'page', travelled: Math.round(target) } : heldAfter(hold, target, elapsed);
+      if (hold.by === 'nobody') return free.advance(elapsed);
+      hold = prefersLessMotion ? { by: 'page', travelled: target() } : heldAfter(hold, target(), elapsed);
       if (scrolled >= LEAVING_HOME || !isBackHome(hold)) return;
       dropFrom(heldAngle(hold));
       hold = { by: 'nobody' };
     },
   };
+}
+
+function createScrollRequests(): Pick<Swing, 'goTo' | 'onScrollRequest'> {
+  const requests = createListeners<number>();
+  return { goTo: (stop) => requests.tell(scrollToStop(stop)), onScrollRequest: requests.listen };
+}
+
+/** In stops from the home page. */
+function travelledAt(scrolled: number, lastStop: number): number {
+  const { from, swung } = crossingAt(scrolled, lastStop);
+  return from + swung;
 }
 
 function heldAfter(hold: Held, target: number, elapsed: number): Held {
@@ -97,13 +147,6 @@ function angleAt(travelled: number): number {
 function sidesAt(travelled: number, lastStop: number): Sides {
   const from = Math.min(Math.floor(travelled), lastStop - 1);
   return isQuestion(from) ? { left: from + 1, right: from } : { left: from, right: from + 1 };
-}
-
-// After the home page, each question comes with its answer.
-const QUESTION_AND_ANSWER = 2;
-
-function isQuestion(stop: number): boolean {
-  return stop % QUESTION_AND_ANSWER === 1;
 }
 
 function slowAtBothEnds(part: number): number {

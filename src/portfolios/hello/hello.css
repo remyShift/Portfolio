@@ -2,9 +2,13 @@
 
 @source '.';
 @source '../../app/(hello)';
-@source '../../app/provisional';
+
+@theme inline {
+  --font-sans: var(--font-familjen), sans-serif;
+}
 
 @theme {
-  --color-ground: #1330e6;
-  --color-ink: #ffffff;
+  --color-ground: #f04a12;
+  --color-ink: #1c0a02;
+  --color-card: #fff3ea;
 }
