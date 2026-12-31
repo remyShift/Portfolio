@@ -20,10 +20,15 @@ export function createTube() {
   skin.castShadow = true;
   skin.receiveShadow = true;
   const balls = new InstancedMesh(new SphereGeometry(1, SIDES, SIDES), undefined, MOST_ENDS);
+  balls.name = 'ends';
   balls.frustumCulled = false;
   balls.castShadow = true;
+  const frontOfBalls = new InstancedMesh(balls.geometry, undefined, MOST_ENDS);
+  frontOfBalls.instanceMatrix = balls.instanceMatrix;
   return {
     skin,
+    /** The same shapes again, for what has to be drawn twice. */
+    fronts: { skin: new Mesh(skin.geometry), balls: frontOfBalls },
     /** The round ends of its strokes. */
     balls,
     follow: (line: Line) => {
@@ -34,12 +39,14 @@ export function createTube() {
         balls.setMatrixAt(index, ball.makeScale(radius, radius, radius).setPosition(x, y, z));
       });
       balls.count = ends.length;
+      frontOfBalls.count = ends.length;
       balls.instanceMatrix.needsUpdate = true;
     },
     dispose: () => {
       skin.geometry.dispose();
       balls.geometry.dispose();
       balls.dispose();
+      frontOfBalls.dispose();
     },
   };
 }

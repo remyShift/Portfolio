@@ -28,8 +28,8 @@
   "colours": {
     "legend": "Couleur",
     "silver": "Argent sur orange",
-    "red": "Rouge sur bleu lavande",
-    "cobalt": "Cobalt sur craie"
+    "sky": "Bleu clair sur marine",
+    "bubble": "Bulle sur métal"
   },
   "projects": {
     "kasten": {

@@ -44,6 +44,23 @@ describe('the page of the greeting', () => {
     ).toEqual(stairs.steps.map(({ title }) => title));
   });
 
+  it('gives the focus to the controls line by line, as they stand on a phone', async () => {
+    const user = userEvent.setup();
+    render(page);
+    const { hello, otherLanguage, wheel } = WORDS.fr;
+    const [silver] = screen.getAllByRole('radio');
+
+    for (const control of [
+      screen.getByRole('link', { name: wheel }),
+      screen.getByRole('link', { name: otherLanguage }),
+      screen.getByRole('button', { name: hello.menu.open }),
+      silver,
+    ]) {
+      await user.tab();
+      expect(control).toHaveFocus();
+    }
+  });
+
   it('says everything that goes with the drawings', () => {
     const { container } = render(page);
 
@@ -102,10 +119,10 @@ describe('the page of the greeting', () => {
     const colours = within(screen.getByRole('group', { name: WORDS.fr.hello.colours.legend }));
     expect(colours.getByRole('radio', { name: WORDS.fr.hello.colours.silver })).toBeChecked();
 
-    await user.click(colours.getByRole('radio', { name: WORDS.fr.hello.colours.cobalt }));
+    await user.click(colours.getByRole('radio', { name: WORDS.fr.hello.colours.sky }));
 
-    expect(screen.getByRole('main')).toHaveAttribute('data-colour', 'cobalt');
-    expect(localStorage.getItem('hello-colour')).toBe('cobalt');
+    expect(screen.getByRole('main')).toHaveAttribute('data-colour', 'sky');
+    expect(localStorage.getItem('hello-colour')).toBe('sky');
   });
 
   it('names the language of the word that is written, for who sees it', () => {

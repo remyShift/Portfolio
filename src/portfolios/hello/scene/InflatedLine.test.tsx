@@ -1,6 +1,6 @@
 import { create } from '@react-three/test-renderer';
 import { fireEvent } from '@testing-library/react';
-import { InstancedMesh, type Mesh } from 'three';
+import type { InstancedMesh, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { LOOKS } from '../looks';
@@ -37,7 +37,7 @@ describe('the inflated line', () => {
     const drawn = await create(<InflatedLine visit={createVisit('fr')} look={LOOKS.silver.line} />);
     const letGo = (seconds: number) =>
       drawn.advanceFrames(Math.round(seconds * IMAGES_IN_A_SECOND), 1 / IMAGES_IN_A_SECOND);
-    const ends = drawn.scene.find(({ instance }) => instance instanceof InstancedMesh).instance as InstancedMesh;
+    const ends = meshOf(drawn, 'ends') as InstancedMesh;
 
     await letGo(0.1);
     const atFirst = ends.count;
@@ -71,6 +71,22 @@ describe('the inflated line', () => {
     await drawn.advanceFrames(IMAGES_IN_A_SECOND / 3, 1 / IMAGES_IN_A_SECOND);
 
     expect(places()).toEqual(before);
+  });
+
+  it('lets the waves show through a bubble, but not the other side of the bubble', async () => {
+    const visit = createVisit('fr');
+    const drawn = await create(<InflatedLine visit={visit} look={LOOKS.bubble.line} />);
+    const skin = meshOf(drawn, 'skin');
+    const [front] = skin.children as [Mesh];
+
+    expect(skin.material).toMatchObject({ transparent: true, opacity: LOOKS.bubble.line.opacity });
+    // Drawn first, it only fills the depth, and what is behind it on the line is left out.
+    expect(front.geometry).toBe(skin.geometry);
+    expect(front.renderOrder).toBeLessThan(skin.renderOrder);
+    expect(front.material).toMatchObject({ colorWrite: false, visible: true });
+
+    await drawn.update(<InflatedLine visit={visit} look={LOOKS.silver.line} />);
+    expect(front.material).toMatchObject({ visible: false });
   });
 
   it('puts a ball of the same matter on the stairs, once the line has become them', async () => {

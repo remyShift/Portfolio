@@ -9,12 +9,12 @@ describe('the colour of the line', () => {
     choice.restore();
     expect(choice.colour.get()).toBe('silver');
 
-    choice.pick('cobalt');
-    expect(choice.colour.get()).toBe('cobalt');
+    choice.pick('sky');
+    expect(choice.colour.get()).toBe('sky');
 
     const nextVisit = createColourChoice();
     nextVisit.restore();
-    expect(nextVisit.colour.get()).toBe('cobalt');
+    expect(nextVisit.colour.get()).toBe('sky');
   });
 
   it('is silver when what the browser kept is not one of the colours', () => {

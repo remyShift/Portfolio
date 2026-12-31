@@ -55,17 +55,17 @@ export default function HelloPage({ words }: { words: Translated<PageWords> }) {
       suppressHydrationWarning
       className="text-lg leading-normal"
     >
-      <LastColour />
       <div className={CONTROLS}>
         <nav className="contents *:justify-self-start">
           <WheelLink label={wheel} />
-          <SectionMenu words={hello.menu} places={placesOf(hello)} />
           <LanguageLink label={otherLanguage} />
+          <SectionMenu words={hello.menu} places={placesOf(hello)} />
         </nav>
         <ColourPicker words={hello.colours} picked={picked} onPick={pick} />
       </div>
+      <LastColour />
       {isUnavailable && (
-        <p role="status" className="mx-auto max-w-3xl px-3 pb-3">
+        <p role="status" className="bg-card mx-auto mb-3 max-w-3xl rounded-full px-5 py-3">
           {unavailable}
         </p>
       )}
@@ -76,7 +76,7 @@ export default function HelloPage({ words }: { words: Translated<PageWords> }) {
 
 // Why the finger goes through: between the buttons, the page is still there to be scrolled.
 const CONTROLS =
-  'z-10 mx-auto grid grid-cols-[auto_1fr_auto_auto] items-start gap-3 p-3 upright:grid-cols-[1fr_auto] drawn:pointer-events-none drawn:fixed drawn:inset-x-0 drawn:top-0 drawn:**:pointer-events-auto unscripted:static';
+  'z-10 mx-auto grid grid-cols-[auto_auto_1fr_auto] items-start gap-3 p-3 upright:grid-cols-[1fr_auto] drawn:pointer-events-none drawn:fixed drawn:inset-x-0 drawn:top-0 drawn:**:pointer-events-auto unscripted:static';
 
 const CAREER = 'career';
 const CONTACT = 'contact';
@@ -142,14 +142,16 @@ function Sections({ title, hello, colour, isDrawn, onFailure }: SectionsProps) {
   );
 }
 
-const LINK = `${BUTTON} bg-ink text-card justify-self-start`;
+const LINK = `${BUTTON} bg-ink text-card focus-visible:outline-ink justify-self-start`;
 const CARD = `${PUFF} grid w-full gap-4 rounded-[1.75rem] p-5 sm:p-7`;
 // Each one fills the screen, with room for what the line draws: above on a phone, on the left of a wide screen.
 const SECTION =
   'mx-auto grid max-w-3xl content-end px-3 py-3 drawn:min-h-svh drawn:max-w-none drawn:lying:px-[3vw] unscripted:min-h-0 unscripted:max-w-3xl unscripted:p-3';
-const UNDER_THE_WORD = 'drawn:pt-[58svh] drawn:lying:pt-[50svh] drawn:lying:pb-[4vh] *:max-w-5xl';
+// Why the keyboard brings them back: a link that has the focus is always seen.
+const UNDER_THE_WORD =
+  'drawn:opacity-(--presence) drawn:data-away:pointer-events-none has-focus-visible:opacity-100! drawn:pt-[58svh] drawn:lying:pt-[50svh] drawn:lying:pb-[4vh] *:max-w-5xl';
 const BESIDE_THE_DRAWING =
-  'drawn:pt-[46svh] drawn:lying:content-center drawn:lying:py-20 drawn:lying:pl-[48vw] *:max-w-3xl';
+  'drawn:upright:opacity-(--presence) drawn:upright:data-away:pointer-events-none has-focus-visible:opacity-100! drawn:pt-[46svh] drawn:lying:content-center drawn:lying:py-20 drawn:lying:pl-[48vw] *:max-w-3xl';
 
 interface WelcomeProps {
   title: string;

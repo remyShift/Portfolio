@@ -49,4 +49,20 @@ describe('the visit that follows the page', () => {
     scrollTo(1.5 * SCREEN);
     expect(goTo).toHaveBeenLastCalledWith(1.5);
   });
+
+  it('takes away the words of the section that leaves, and gives them back', () => {
+    layOut();
+    const { container } = render(<Page visit={createVisit('fr')} />);
+    const [first, second] = container.querySelectorAll('section');
+
+    scrollTo(0.5 * SCREEN);
+    expect(first).toHaveStyle({ '--presence': '0' });
+    expect(first).toHaveAttribute('data-away');
+    expect(second).toHaveStyle({ '--presence': '1' });
+    expect(second).not.toHaveAttribute('data-away');
+
+    scrollTo(0);
+    expect(first).toHaveStyle({ '--presence': '1' });
+    expect(first).not.toHaveAttribute('data-away');
+  });
 });
