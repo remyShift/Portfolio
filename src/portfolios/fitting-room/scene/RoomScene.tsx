@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { PerspectiveCamera } from 'three';
+import { type Object3D, PerspectiveCamera } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
+import { useModel } from '@/scene/useModel';
 import { useReflections } from '@/scene/useReflections';
 import type { WordsOnScreen } from '../controls/wordsOnScreen';
 import type { Tour } from '../tour';
@@ -29,10 +30,11 @@ interface RoomSceneProps {
 
 /** The avatar, which floats in the room and changes its clothes as the page goes by. */
 export default function RoomScene({ onFailure, ...visit }: RoomSceneProps) {
+  const model = useModel('/models/avatar.glb', onFailure);
   return (
     <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
       <SoftLight />
-      <Avatar {...visit} />
+      {model && <Avatar model={model} {...visit} />}
     </SceneCanvas>
   );
 }
@@ -48,9 +50,13 @@ function SoftLight() {
   return reflections && <primitive object={reflections} attach="environment" />;
 }
 
-function Avatar({ tour, wordsOnScreen }: Omit<RoomSceneProps, 'onFailure'>) {
+interface AvatarProps extends Omit<RoomSceneProps, 'onFailure'> {
+  model: Object3D;
+}
+
+function Avatar({ model, tour, wordsOnScreen }: AvatarProps) {
   const invalidate = useThree((state) => state.invalidate);
-  const room = useMemo(() => createRoom({ onPicture: invalidate }), [invalidate]);
+  const room = useMemo(() => createRoom({ model, onPicture: invalidate }), [model, invalidate]);
   const get = useThree((state) => state.get);
   useEffect(() => () => room.dispose(), [room]);
   useEffect(() => tour.onChange(invalidate), [tour, invalidate]);

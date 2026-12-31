@@ -8,16 +8,16 @@ interface Garment<Cut extends string> {
 /** What the avatar wears, from head to toe. */
 export interface Outfit {
   headwear: Garment<'beanie' | 'cap'>;
-  top: Garment<'puffer' | 'hoodie'>;
+  top: Garment<'puffer' | 'hoodie' | 'tee'>;
   trousers: Garment<'baggy'>;
   shoes: Garment<'sneakers'>;
 }
 
-/** Those of the mock-up, until Rémy gives his own. */
+/** That of his name is his own. The others are those of the mock-up, until his own take their place. */
 const WARDROBE: Record<Stop, Outfit> = {
   name: {
-    headwear: { cut: 'beanie', color: '#141416' },
-    top: { cut: 'puffer', color: '#1d1d21' },
+    headwear: { cut: 'cap', color: '#141416' },
+    top: { cut: 'tee', color: '#1d1d21' },
     trousers: { cut: 'baggy', color: '#17171a' },
     shoes: { cut: 'sneakers', color: '#ff2f4d' },
   },

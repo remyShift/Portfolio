@@ -17,8 +17,10 @@ export function followPresses({ canvas, camera, pictures, avatar, tour, signal }
   const { style } = canvas;
   const tap = followTaps(canvas, signal);
   const projectAt = (event: MouseEvent) => {
-    const hits = [...pictures.filter(({ visible }) => visible), ...meshesShownOf(avatar)];
-    const hit = hits[hitUnder(event, { canvas, camera, hits }) ?? -1];
+    const shown = pictures.filter(({ visible }) => visible);
+    const firstUnder = (hits: Object3D[]) => hits[hitUnder(event, { canvas, camera, hits }) ?? -1];
+    // Why the pictures alone first: the skin and the clothes bend, and are slow to look through at each move.
+    const hit = firstUnder(shown) && firstUnder([...shown, ...meshesShownOf(avatar)]);
     return hit && PROJECTS_FROM_THE_LATEST[pictures.indexOf(hit)];
   };
 
