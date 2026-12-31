@@ -1,0 +1,45 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import LanguageProvider from '@/language/LanguageProvider';
+import FittingRoomStage from './FittingRoomStage';
+import { roomWordsIn } from './roomWords';
+
+const WORDS = {
+  fr: { title: 'Développeur', otherLanguage: 'English version', wheel: 'Relancer la roue', room: roomWordsIn('fr') },
+  en: { title: 'Developer', otherLanguage: 'Version française', wheel: 'Spin the wheel', room: roomWordsIn('en') },
+};
+
+describe('the page of the fitting room', () => {
+  const page = (
+    <LanguageProvider locale="fr">
+      <FittingRoomStage words={WORDS} />
+    </LanguageProvider>
+  );
+
+  it('leads back to the wheel in the language of the visitor, before anything else', () => {
+    render(page);
+
+    const [first] = screen.getAllByRole('link');
+    expect(first).toHaveAccessibleName(WORDS.fr.wheel);
+    expect(first).toHaveAttribute('href', '/fr');
+  });
+
+  it('opens on its title and on the first outfit', () => {
+    const { container } = render(page);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(WORDS.fr.title);
+    expect(container).toHaveTextContent(WORDS.fr.room.firstOutfit);
+  });
+
+  it('changes its language in place', async () => {
+    const user = userEvent.setup();
+    render(page);
+
+    await user.click(screen.getByRole('link', { name: WORDS.fr.otherLanguage }));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(WORDS.en.title);
+    expect(document.title).toBe(WORDS.en.title);
+    expect(screen.getByRole('heading', { name: WORDS.en.room.career.title })).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,23 @@
+# The fitting room dresses an avatar for each project
+
+An avatar of Rémy floats in the middle of a pale room, in front of his first name in very large letters. His projects turn around him. From one project to the next, a red line goes down over him, as a scanner would, and leaves him in another outfit, from the hat to the sneakers. Rémy likes to dress, and it is what this portfolio says of him before a word is read. It answers at `/fr/fitting-room` and `/en/fitting-room`, and its name in the code is `fitting-room`. Rémy chose it among ten mock-ups on 31 December 2026, for its art direction, after asking for portfolios that are more classic to go through.
+
+So the page is a classic one. It scrolls down eight stops: his name, the five projects of `src/content/projectPeriods.ts` from the latest, the career, then the contact. Each stop has its outfit in `wardrobe.ts`. Between two stops, `scanner.ts` says where the line is: it only goes down in the middle of the way, so that each outfit can be looked at before it goes. A visitor who asked for less motion goes from outfit to outfit at once. A button switches gravity off, and lets everything float away.
+
+A trap beat plays behind, once the visitor asks for it. Like the music of the other portfolios, it is written as notes and played with Web Audio, without any file.
+
+The words are in the HTML, in `TextVersion.tsx`, in the order of the visit (ADR 0002). They say what the avatar wears too: it is part of what the page tells. Until the avatar comes, they are the page.
+
+The scene will be drawn with React Three Fiber (ADR 0006), first with a plain dummy, then with the model of Rémy, one mesh for each garment, within 1 MB compressed.
+
+## Considered Options
+
+- **The avatar in the clothes of a giant that the page climbs down:** kept, but as another portfolio (ADR 0016).
+- **A scan of Rémy, dressed:** not recommended. The body and the clothes come as one skin, so an outfit cannot be changed: each would be a scan of its own, in the same pose, and too heavy for a phone. How the model is made is still for Rémy to choose.
+- **A recording for the music:** rejected, as for the convenience store (ADR 0013). It weighs far more than notes, and its rights would have to be bought.
+
+## Consequences
+
+- A new project is one more stop, and needs its outfit: TypeScript refuses a stop without one, and a test refuses one without its words.
+- The outfits are those of the mock-up until Rémy gives his own.
+- The portfolio is built in production, at its own address, before the wheel can give it, as the pile was (ADR 0011).

@@ -7,6 +7,7 @@ import LanguageProvider from '@/language/LanguageProvider';
 import { iconOf } from '@/lib/tabIcons';
 import { SITE_URL } from '@/lib/siteUrls';
 import '@/portfolios/fitting-room/fitting-room.css';
+import { FONT_VARIABLES } from '@/portfolios/fitting-room/fonts';
 import type { Locale } from '@/types/locale';
 import PageHistory from '@/wheel/PageHistory';
 import WheelView from '@/wheel/WheelView';
@@ -43,7 +44,7 @@ export default async function RootLayout({
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className="font-sans">
+    <html lang={locale} className={`${FONT_VARIABLES} font-sans`}>
       <body className="bg-ground text-ink">
         <WheelView />
         <PageHistory />
