@@ -17,6 +17,8 @@
 /* The same limit as in `settle.ts`: below it, the screen is a phone held upright. */
 @custom-variant lying (@media (min-aspect-ratio: 85/100));
 
+@custom-variant upright (@media not all and (min-aspect-ratio: 85/100));
+
 @theme inline {
   --font-sans: var(--font-familjen), sans-serif;
 }
@@ -25,4 +27,17 @@
   --color-ground: #f04a12;
   --color-ink: #1c0a02;
   --color-card: #fff3ea;
+}
+
+/* With the colours of `looks.ts`. On the root, for the page to have them past its two ends too. */
+:root:has(main[data-colour='red']) {
+  --color-ground: #aebdf2;
+  --color-ink: #10163a;
+  --color-card: #f1f4ff;
+}
+
+:root:has(main[data-colour='cobalt']) {
+  --color-ground: #dcdbd5;
+  --color-ink: #11152b;
+  --color-card: #ffffff;
 }

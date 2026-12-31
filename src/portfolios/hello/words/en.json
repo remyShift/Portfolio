@@ -10,6 +10,12 @@
     }
   },
   "welcome": "A single line draws this whole site. It says hello, then it turns into my projects.",
+  "colours": {
+    "legend": "Colour",
+    "silver": "Silver on orange",
+    "red": "Red on lavender blue",
+    "cobalt": "Cobalt on chalk"
+  },
   "projects": {
     "kasten": {
       "name": "Kasten",

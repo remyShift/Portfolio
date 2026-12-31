@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useCallback, useId, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { EMAIL_ADDRESS } from '@/content/facts';
@@ -9,10 +9,14 @@ import { useLocale, useWords } from '@/language/useLanguage';
 import { useTitle } from '@/language/useTitle';
 import SceneBoundary from '@/scene/SceneBoundary';
 import { useMotionPreference } from '@/scene/useMotionPreference';
+import { useObservable } from '@/scene/useObservable';
+import { type Colour, createColourChoice } from './colours';
+import ColourPicker from './controls/ColourPicker';
 import LanguageLink from './controls/LanguageLink';
 import { BUTTON, PUFF } from './controls/styles';
 import WheelLink from './controls/WheelLink';
 import type { HelloWords, Project, Step } from './helloWords';
+import { LOOKS } from './looks';
 import { useVisitOnPage } from './useVisitOnPage';
 import { createVisit } from './visit';
 
@@ -34,6 +38,7 @@ const HelloScene = dynamic(() => import('./scene/HelloScene'), { ssr: false });
 export default function HelloPage({ words }: { words: Translated<PageWords> }) {
   const { title, otherLanguage, wheel, unavailable, hello } = useWords(words);
   useTitle(title);
+  const { picked, pick } = useColour();
   const [isUnavailable, setIsUnavailable] = useState(false);
   const giveUp = useCallback((reason: unknown) => {
     console.error(reason);
@@ -41,30 +46,44 @@ export default function HelloPage({ words }: { words: Translated<PageWords> }) {
   }, []);
 
   return (
-    <main data-line={isUnavailable ? undefined : ''} className="text-lg leading-normal">
-      <nav className="drawn:fixed drawn:inset-x-0 drawn:top-0 unscripted:static z-10 mx-auto flex flex-wrap justify-between gap-3 p-3">
+    <main data-line={isUnavailable ? undefined : ''} data-colour={picked} className="text-lg leading-normal">
+      <div className={CONTROLS}>
         <WheelLink label={wheel} />
-        <LanguageLink label={otherLanguage} />
-      </nav>
+        <div className="upright:flex-col upright:items-end flex gap-3">
+          <LanguageLink label={otherLanguage} />
+          <ColourPicker words={hello.colours} picked={picked} onPick={pick} />
+        </div>
+      </div>
       {isUnavailable && (
         <p role="status" className="mx-auto max-w-3xl px-3 pb-3">
           {unavailable}
         </p>
       )}
-      <Sections title={title} hello={hello} isDrawn={!isUnavailable} onFailure={giveUp} />
+      <Sections title={title} hello={hello} colour={picked} isDrawn={!isUnavailable} onFailure={giveUp} />
     </main>
   );
+}
+
+// Why the finger goes through: between the buttons, the page is still there to be scrolled.
+const CONTROLS =
+  'z-10 mx-auto flex items-start justify-between gap-3 p-3 drawn:pointer-events-none drawn:fixed drawn:inset-x-0 drawn:top-0 drawn:*:pointer-events-auto unscripted:static';
+
+function useColour() {
+  const [choice] = useState(createColourChoice);
+  useLayoutEffect(() => choice.restore(), [choice]);
+  return { picked: useObservable(choice.colour), pick: choice.pick };
 }
 
 interface SectionsProps {
   title: string;
   hello: HelloWords;
+  colour: Colour;
   isDrawn: boolean;
   onFailure: (reason: unknown) => void;
 }
 
 /** One for each thing that the line draws, and the line behind them. */
-function Sections({ title, hello, isDrawn, onFailure }: SectionsProps) {
+function Sections({ title, hello, colour, isDrawn, onFailure }: SectionsProps) {
   const locale = useLocale();
   const visit = useMemo(() => createVisit(locale), [locale]);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -77,7 +96,7 @@ function Sections({ title, hello, isDrawn, onFailure }: SectionsProps) {
       {isDrawn && (
         <div aria-hidden="true" className="unscripted:hidden fixed inset-x-0 top-0 -z-10 h-lvh">
           <SceneBoundary onFailure={onFailure}>
-            <HelloScene visit={visit} onFailure={onFailure} />
+            <HelloScene visit={visit} look={LOOKS[colour]} onFailure={onFailure} />
           </SceneBoundary>
         </div>
       )}

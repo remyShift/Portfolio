@@ -1,4 +1,4 @@
-import { Color, MeshPhysicalMaterial, type WebGLProgramParametersWithUniforms } from 'three';
+import { MeshPhysicalMaterial, type WebGLProgramParametersWithUniforms } from 'three';
 
 /**
  * The wall at a point: how high the vinyl is there, how far the closest weld is, and how far the point is inside its wave,
@@ -86,10 +86,9 @@ const NORMAL = /* glsl */ `
 const DIMMED = 0.6;
 
 /** Inflated waves of vinyl, welded along their edges and worked out at each pixel: no image, so nothing repeats. */
-export function createWaves(colour: string) {
+export function createWaves() {
   const scrolled = { value: 0 };
   const material = new MeshPhysicalMaterial({
-    color: new Color(colour).multiplyScalar(DIMMED),
     roughness: 0.54,
     clearcoat: 0.16,
     clearcoatRoughness: 0.5,
@@ -101,6 +100,7 @@ export function createWaves(colour: string) {
   };
   return {
     material,
+    paint: (colour: string) => material.color.set(colour).multiplyScalar(DIMMED),
     /** In the units of the scene: the waves go up with the page. */
     scrollTo: (distance: number) => {
       scrolled.value = distance;
