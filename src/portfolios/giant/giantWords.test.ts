@@ -27,6 +27,12 @@ describe.each(routing.locales)('the jeans of the giant in %s', (locale) => {
   });
 });
 
+it('says the months of a project on its tag', () => {
+  const drums = giantWordsIn('fr').jacket.tags.find(({ project }) => project === 'drumn-learn');
+
+  expect(drums?.months).toBe('octobre - décembre 2024');
+});
+
 it('says the months of a step on its patch', () => {
   const wagon = giantWordsIn('fr').jeans.patches.find(({ id }) => id === 'le-wagon');
 
