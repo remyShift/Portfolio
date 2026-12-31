@@ -36,14 +36,15 @@ describe('the keys of the pendulum', () => {
   });
 
   it.each([
-    { where: 'at its top', scrollTop: 0, uncovered: true, keys: '{ArrowDown}', moves: 0 },
-    { where: 'at its end', scrollTop: 100, uncovered: true, keys: '{ArrowDown}', moves: 1 },
-    { where: 'at its end', scrollTop: 100, uncovered: true, keys: '{ArrowUp}', moves: 0 },
-    { where: 'at its top', scrollTop: 0, uncovered: true, keys: '{ArrowRight}', moves: 1 },
-    { where: 'behind the rope', scrollTop: 0, uncovered: false, keys: '{ArrowDown}', moves: 1 },
+    { where: 'at its top', scrollTop: 0, stop: 2, keys: '{ArrowDown}', moves: 0 },
+    { where: 'at its end', scrollTop: 100, stop: 2, keys: '{ArrowDown}', moves: 1 },
+    { where: 'at its end', scrollTop: 100, stop: 2, keys: '{ArrowUp}', moves: 0 },
+    { where: 'at its top', scrollTop: 0, stop: 2, keys: '{ArrowRight}', moves: 1 },
+    { where: 'behind its question', scrollTop: 0, stop: 1, keys: '{ArrowDown}', moves: 1 },
+    { where: 'behind the next question', scrollTop: 0, stop: 3, keys: '{ArrowDown}', moves: 1 },
   ])('$keys in an answer higher than the screen, $where: $moves stop further', async ({ keys, moves, ...answer }) => {
     const swing = createSwing(LAST_STOP);
-    swing.followScroll(scrollToStop(2));
+    swing.startAt(scrollToStop(answer.stop));
     const asked: number[] = [];
     swing.onScrollRequest((scroll) => asked.push(scroll));
     renderHook(() => useKeys(swing));
@@ -56,9 +57,9 @@ describe('the keys of the pendulum', () => {
 });
 
 /** Why the sizes are written: jsdom lays nothing out. */
-function focusTallAnswer({ scrollTop, uncovered }: { scrollTop: number; uncovered: boolean }): void {
+function focusTallAnswer({ scrollTop }: { scrollTop: number }): void {
   document.body.innerHTML = `
-    <div data-side="2" style="${uncovered ? '--outline: polygon(0 0)' : ''}">
+    <div data-side="2">
       <div style="overflow-y: auto"><h3 tabindex="-1">Yes.</h3></div>
     </div>`;
   const heading = document.querySelector('h3');
