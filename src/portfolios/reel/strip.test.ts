@@ -75,5 +75,6 @@ describe('the date on the way', () => {
   it('stays at the ends of the strip when the page is pulled past them', () => {
     expect(monthAt(strip, -0.4)).toBe('2027-01');
     expect(monthAt(strip, 3.4)).toBe('2026-03');
+    expect(monthAt(strip, 4)).toBe('2026-03');
   });
 });

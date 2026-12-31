@@ -45,11 +45,12 @@ function isProject(id: string): id is ProjectId {
 
 /** The month to show at a place of the strip, counted in frames from the first one. */
 export function monthAt(strip: Strip, place: number): string {
-  const passed = Math.floor(place);
+  const reached = Math.min(Math.max(place, 0), strip.length - 1);
+  const passed = Math.floor(reached);
   const from = strip[passed] ?? strip[0];
   const to = strip[passed + 1] ?? from;
   const [start, end] = [countMonths(from.month), countMonths(to.month)];
-  return writeMonth(Math.round(start + (end - start) * (place - passed)));
+  return writeMonth(Math.round(start + (end - start) * (reached - passed)));
 }
 
 const MONTHS_IN_A_YEAR = 12;
