@@ -14,14 +14,10 @@ const [LAST, BEFORE_THE_LAST] = MEASURED_STEPS.toReversed() as [string, string];
 
 describe('the steps of the gauge', () => {
   it('measure the career from its first step, without the projects that have a box', () => {
-    expect(MEASURED_STEPS.slice(0, 6)).toEqual([
-      'maximo',
-      'first-piscine',
-      'second-piscine',
-      'ada',
-      'le-wagon',
-      'spash',
-    ]);
+    const known = ['maximo', 'first-piscine', 'second-piscine', 'ada', 'le-wagon', 'spash'];
+
+    // Why: Rémy can write a step between two others in experiences.json.
+    expect(MEASURED_STEPS.filter((step) => known.includes(step))).toEqual(known);
     expect(MEASURED_STEPS).not.toContain('kasten');
     expect(MEASURED_STEPS).not.toContain('kicksfolio');
   });
@@ -72,7 +68,7 @@ describe('the cursor of the gauge', () => {
     cursor.goForward();
     cursor.goBack();
 
-    expect(cursor.step.get()).toBe('first-piscine');
+    expect(cursor.step.get()).toBe(MEASURED_STEPS[1]);
   });
 
   it('goes nowhere before the first step', () => {
@@ -138,7 +134,7 @@ describe('a finger that slides across the gauge', () => {
     cursor.slide(SLIDE_TO_THE_NEXT_STEP + 1);
     cursor.slide(-SLIDE_TO_THE_NEXT_STEP - 1);
 
-    expect(cursor.step.get()).toBe('first-piscine');
+    expect(cursor.step.get()).toBe(MEASURED_STEPS[1]);
   });
 
   it('goes one step for each length that it slides', () => {
@@ -147,7 +143,7 @@ describe('a finger that slides across the gauge', () => {
     cursor.hold();
     for (let moves = 0; moves < 10; moves += 1) cursor.slide((SLIDE_TO_THE_NEXT_STEP * 3) / 10 + 0.1);
 
-    expect(cursor.step.get()).toBe('ada');
+    expect(cursor.step.get()).toBe(MEASURED_STEPS[3]);
   });
 
   it('goes as many steps as a fast slide covers at once, and keeps what is left for the next step', () => {
@@ -157,7 +153,7 @@ describe('a finger that slides across the gauge', () => {
     cursor.slide(SLIDE_TO_THE_NEXT_STEP * 2 + 1);
     cursor.slide(SLIDE_TO_THE_NEXT_STEP - 1);
 
-    expect(cursor.step.get()).toBe('ada');
+    expect(cursor.step.get()).toBe(MEASURED_STEPS[3]);
   });
 
   it('counts again from where it goes down', () => {

@@ -10,8 +10,10 @@ import {
   stepsMadeBy,
   type Wish,
 } from './character';
+import { FLOORS } from './floors';
 
 const FRAME = 1 / 60;
+const [, SECOND_FLOOR = 'your-place'] = FLOORS;
 
 function wishFor(position: number): Wish {
   return { position, prefersLessMotion: false };
@@ -36,7 +38,7 @@ const sidesOf = (frames: Character[]) =>
 
 describe('a character at a door', () => {
   it('stands there, turned to the bell on their left, until asked to go somewhere', () => {
-    const frames = film(characterAt('ada'), wishFor(2), 1);
+    const frames = film(characterAt('ada'), wishFor(FLOORS.indexOf('ada')), 1);
 
     expect(posesOf(frames)).toEqual(['standing']);
     expect(foldOf(last(frames))).toEqual({ side: 'left', angle: 0 });
@@ -55,11 +57,11 @@ describe('a character who climbs', () => {
   it('puts one foot in front of the other, then stands at the next door', () => {
     expect(posesOf(climb).slice(0, 3)).toEqual(['striding', 'passing', 'striding']);
     expect(posesOf(climb).at(-1)).toBe('standing');
-    expect(isAtDoor(last(climb), 'school-42')).toBe(true);
+    expect(isAtDoor(last(climb), SECOND_FLOOR)).toBe(true);
   });
 
   it('takes long enough to be seen, but does not keep the visitor waiting', () => {
-    const seconds = climb.findIndex((frame) => isAtDoor(frame, 'school-42')) * FRAME;
+    const seconds = climb.findIndex((frame) => isAtDoor(frame, SECOND_FLOOR)) * FRAME;
 
     expect(seconds).toBeGreaterThan(1.2);
     expect(seconds).toBeLessThan(3);
@@ -89,7 +91,7 @@ describe('a character who climbs', () => {
 
 describe('a character made of paper', () => {
   const up = film(characterAt('maximo'), wishFor(1), 5);
-  const down = film(characterAt('school-42'), wishFor(0), 5);
+  const down = film(characterAt(SECOND_FLOOR), wishFor(0), 5);
 
   it('flips like a card to go to the stairs, and once more to come back by the second flight', () => {
     expect(sidesOf(up)).toEqual(['left', 'right', 'left']);
@@ -105,7 +107,7 @@ describe('a character made of paper', () => {
   });
 
   it.each([
-    ['up', up, 'school-42'],
+    ['up', up, SECOND_FLOOR],
     ['down', down, 'maximo'],
   ] as const)(
     'changes clothes in the middle of the stairs on the way %s, while seen from the edge',
@@ -122,12 +124,12 @@ describe('a character made of paper', () => {
   it('wears the clothes of the floor they end up on, when many are crossed at once', () => {
     const hurried = last(film(characterAt('maximo'), wishFor(3), 0.25));
 
-    expect(last(film(hurried, wishFor(8), 5)).wears).toBe('kasten');
+    expect(last(film(hurried, wishFor(FLOORS.indexOf('kasten')), 5)).wears).toBe('kasten');
   });
 });
 
 describe('a character whose visitor prefers less motion', () => {
-  const wish: Wish = { position: 2.3, prefersLessMotion: true };
+  const wish: Wish = { position: FLOORS.indexOf('ada') + 0.3, prefersLessMotion: true };
 
   it('is at the closest door at once, dressed for it', () => {
     const character = characterAfter(characterAt('maximo'), wish, FRAME);

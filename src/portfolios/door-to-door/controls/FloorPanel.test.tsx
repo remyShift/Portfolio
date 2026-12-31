@@ -24,11 +24,11 @@ describe('FloorPanel', () => {
     const tour = renderPanel();
     expect(screen.getByRole('button', { current: 'location' })).toHaveAccessibleName('Floor 0, maximo');
 
-    screen.getByRole('button', { name: 'Floor 8, kasten' }).focus();
+    screen.getByRole('button', { name: /kasten/ }).focus();
     await user.keyboard('{Enter}');
 
     expect(tour.floor.get()).toBe('kasten');
-    expect(screen.getByRole('button', { current: 'location' })).toHaveAccessibleName('Floor 8, kasten');
+    expect(screen.getByRole('button', { current: 'location' })).toHaveAccessibleName(FLOORS_COPY.kasten.fullName);
   });
 
   it('leads to the other language of this portfolio', () => {

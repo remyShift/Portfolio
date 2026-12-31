@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { MEASURED_STEPS } from '../gaugeCursor';
 import { scrollTo } from '../stops';
 import { createTour } from '../tour';
 import { KEEPS_ARROWS, useKeys } from './useKeys';
@@ -56,7 +57,7 @@ describe('the keys of the pile', () => {
 
     await user.keyboard('{ArrowRight}{ArrowRight}{ArrowLeft}');
 
-    expect(tour.gauge.step.get()).toBe('first-piscine');
+    expect(tour.gauge.step.get()).toBe(MEASURED_STEPS[1]);
   });
 
   it('leave the cursor of the gauge where it is from anywhere else', async () => {

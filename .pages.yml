@@ -69,7 +69,7 @@ content:
           message: des minuscules, des chiffres et des tirets seulement
       - name: from
         label: Début
-        description: L'année puis le mois, comme 2027-03.
+        description: L'année puis le mois, comme 2027-03. Rien avant Maximo, en septembre 2020.
         type: string
         required: true
         pattern:

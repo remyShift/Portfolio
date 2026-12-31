@@ -44,10 +44,14 @@ export function createCutWord(word: Word, fontFamily: string): WordSheet {
   return sheet;
 }
 
-/** A word in the middle of a white sheet. */
-export function createWordSheet(word: Word, { width, height }: Size, fontFamily: string): WordSheet {
+/** A word in the middle of a white sheet, in smaller letters when it is longer than it may be. */
+export function createWordSheet(
+  { longest, ...word }: Word & { longest?: number },
+  { width, height }: Size,
+  fontFamily: string,
+): WordSheet {
   const canvas = canvasFor({ width, height });
-  createWordPen(canvas, VIEW, fontFamily).writeOnPaper({ ...word, x: width / 2, y: height / 2 });
+  createWordPen(canvas, VIEW, fontFamily).writeOnPaper({ ...word, x: width / 2, y: height / 2 }, longest);
   return sheetOf(canvas, { width, height });
 }
 

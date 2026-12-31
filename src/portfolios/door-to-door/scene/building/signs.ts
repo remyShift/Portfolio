@@ -54,6 +54,9 @@ export function createSigns(levelOf: ReadonlyMap<Floor, Group>): Signs {
   };
 }
 
+// Of the width of a plate: a long name does not touch its edges.
+const WRITTEN_SHARE = 0.92;
+
 interface PlateOptions {
   shape: Rectangle;
   size: number;
@@ -63,7 +66,7 @@ interface PlateOptions {
 function plateOf(text: string, { shape, size, fontFamily }: PlateOptions) {
   const margin = 6;
   const sheet = { width: shape.right - shape.left - margin, height: shape.top - shape.bottom - margin };
-  const plate = createWordSheet({ text, size, ink: INK }, sheet, fontFamily);
+  const plate = createWordSheet({ text, size, ink: INK, longest: sheet.width * WRITTEN_SHARE }, sheet, fontFamily);
   plate.position.set((shape.left + shape.right) / 2, (shape.bottom + shape.top) / 2, PLATE_FRONT + 1);
   return plate;
 }

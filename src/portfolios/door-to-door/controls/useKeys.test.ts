@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { FLOORS } from '../floors';
 import { createTour } from '../tour';
 import { useKeys } from './useKeys';
 
@@ -12,7 +13,7 @@ describe('the keys of the building', () => {
 
     await user.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}');
 
-    expect(tour.floor.get()).toBe('school-42');
+    expect(tour.floor.get()).toBe(FLOORS[1]);
   });
 
   it('leave the arrows to an open sheet, which they scroll', async () => {
@@ -29,7 +30,7 @@ describe('the keys of the building', () => {
 
     tour.closeSheet();
     await user.keyboard('{ArrowDown}');
-    expect(tour.floor.get()).toBe('school-42');
+    expect(tour.floor.get()).toBe(FLOORS[1]);
   });
 
   it('do not move the character behind the open menu', async () => {
@@ -43,6 +44,6 @@ describe('the keys of the building', () => {
 
     tour.foldMenu();
     await user.keyboard('{ArrowDown}');
-    expect(tour.floor.get()).toBe('school-42');
+    expect(tour.floor.get()).toBe(FLOORS[1]);
   });
 });

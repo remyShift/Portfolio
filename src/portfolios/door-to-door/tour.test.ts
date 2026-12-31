@@ -5,6 +5,7 @@ import { PAGE_LENGTH, scrollToDoorOf } from './pageScroll';
 import { createTour, type Tour } from './tour';
 
 const FRAME = 1 / 60;
+const [, SECOND_FLOOR = 'your-place'] = FLOORS;
 
 function wait(tour: Tour, seconds: number) {
   for (let frame = 0; frame < seconds / FRAME; frame += 1) tour.advance(FRAME);
@@ -32,7 +33,7 @@ describe('a tour of the building', () => {
     wait(tour, 5);
 
     expect(tour.floor.get()).toBe('ada');
-    expect(tour.character()).toMatchObject({ position: 2, wears: 'ada' });
+    expect(tour.character()).toMatchObject({ position: FLOORS.indexOf('ada'), wears: 'ada' });
 
     tour.followScroll(0);
     wait(tour, 5);
@@ -45,7 +46,7 @@ describe('a tour of the building', () => {
     tour.startAt(scrollToDoorOf('e-commerce'));
 
     expect(tour.floor.get()).toBe('e-commerce');
-    expect(tour.character()).toMatchObject({ position: 6, wears: 'e-commerce' });
+    expect(tour.character()).toMatchObject({ position: FLOORS.indexOf('e-commerce'), wears: 'e-commerce' });
     expect(tour.hasExplored.get()).toBe(true);
     expect(tour.isAtRest()).toBe(true);
   });
@@ -60,7 +61,7 @@ describe('a tour of the building', () => {
     expect(tour.floor.get()).toBe('kasten');
 
     wait(tour, 4);
-    expect(tour.character()).toMatchObject({ position: 8, wears: 'kasten' });
+    expect(tour.character()).toMatchObject({ position: FLOORS.indexOf('kasten'), wears: 'kasten' });
   });
 
   it('goes from floor to floor, and no further than both ends', () => {
@@ -78,16 +79,16 @@ describe('a tour of the building', () => {
   });
 
   it.each([0.3, 0.6])('goes from the stairs to the door above or below, %s of the way up', (climbed) => {
-    const onTheStairs = scrollToDoorOf('school-42') + 0.175 + climbed * 0.65;
+    const onTheStairs = scrollToDoorOf(SECOND_FLOOR) + 0.175 + climbed * 0.65;
     const tour = createVisitedTour();
 
     tour.followScroll(onTheStairs);
     tour.goUp();
-    expect(tour.floor.get()).toBe('ada');
+    expect(tour.floor.get()).toBe(FLOORS[2]);
 
     tour.followScroll(onTheStairs);
     tour.goDown();
-    expect(tour.floor.get()).toBe('school-42');
+    expect(tour.floor.get()).toBe(SECOND_FLOOR);
   });
 
   it('tells the scene each time there is something to draw', () => {
@@ -147,7 +148,7 @@ describe('ringing at a door', () => {
 
     tour.ring('ada');
     wait(tour, 8);
-    expect(tour.character().position).toBe(2);
+    expect(tour.character().position).toBe(FLOORS.indexOf('ada'));
     expect(tour.openingOf('ada')).toBe(1);
     expect(tour.openingOf('school-42')).toBe(0);
   });

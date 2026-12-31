@@ -29,12 +29,12 @@ describe('the menu of the building', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
 
     act(() => tour.goTo('ada'));
-    expect(button).toHaveAccessibleName('Menu, Floor 2, ada');
+    expect(button).toHaveAccessibleName(`Menu, ${FLOORS_COPY.ada.fullName}`);
 
     await user.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('navigation', { name: 'Menu' })).toBeVisible();
-    expect(screen.getByRole('button', { current: 'location' })).toHaveAccessibleName('Floor 2, ada');
+    expect(screen.getByRole('button', { current: 'location' })).toHaveAccessibleName(FLOORS_COPY.ada.fullName);
   });
 
   it('lists every floor, the lowest at the bottom, like a lift', async () => {

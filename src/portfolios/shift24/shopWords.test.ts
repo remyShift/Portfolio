@@ -66,15 +66,19 @@ describe('the ticket', () => {
   it('prints the career from its latest step, without the projects that have a fridge', () => {
     const { steps } = shopWordsIn('fr').ticket;
 
-    // Why: the career goes on, and a new step in experiences.json is printed over these ones.
-    expect(steps.slice(-6).map(({ id, years }) => [id, years])).toEqual([
+    const known = [
       ['spash', '2025'],
       ['le-wagon', '2024'],
       ['ada', '2023-24'],
       ['second-piscine', '2023'],
       ['first-piscine', '2022'],
       ['maximo', '2020'],
-    ]);
+    ];
+
+    // Why: Rémy can write a new step in experiences.json, over these ones or between two of them.
+    expect(steps.map(({ id, years }) => [id, years]).filter(([id]) => known.some(([step]) => step === id))).toEqual(
+      known,
+    );
     expect(steps.map(({ id }) => id)).not.toContain('kasten');
     expect(steps.map(({ id }) => id)).not.toContain('kicksfolio');
   });
