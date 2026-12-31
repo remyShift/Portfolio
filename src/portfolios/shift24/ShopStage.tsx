@@ -14,6 +14,7 @@ import LanguageLink from './controls/LanguageLink';
 import ProductSheet from './controls/ProductSheet';
 import SoundSwitch from './controls/SoundSwitch';
 import { LABEL } from './controls/styles';
+import { useHand } from './controls/useHand';
 import { useKeys } from './controls/useKeys';
 import TicketInvitation from './controls/TicketInvitation';
 import WayIn from './controls/WayIn';
@@ -155,6 +156,7 @@ function Shop({ tour, music, title, shop, onFailure }: ShopProps) {
   useLayoutEffect(() => {
     if (isOpen) tour.goOn();
   }, [tour, isOpen]);
+  useHand(tour);
   useKeys(tour);
   useShopSound(music);
   useMotionPreference(tour);

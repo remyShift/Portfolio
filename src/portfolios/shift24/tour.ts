@@ -4,7 +4,7 @@ import { createListeners } from '@/scene/listeners';
 import { createObservable, type Observed } from '@/scene/observable';
 import { SHUT, startClosing, startOpening } from '@/scene/opening';
 import { doorAfter, type DoorOpening, isReadable } from './door';
-import { FOGGED, type Glass, glassAfter, isClear, isFoggingUp, wipe } from './fog';
+import { FOGGED, type Glass, glassAfter, isClear, isFoggingUp, leave, wipe } from './fog';
 import { type Stop, STOP_LINE } from './stops';
 import { createWalk, type Walk } from './walk';
 
@@ -29,7 +29,7 @@ export function createTour(): Tour {
   const changes = createListeners<void>();
   const { scrolledPlace, ...walk } = createWalk(changes.tell);
   const doors = createDoors({ prefersLessMotion: walk.prefersLessMotion, onRequest: changes.tell });
-  const glasses = createGlasses({ stop: walk.stop, opening: doors.opening, onWipe: changes.tell });
+  const glasses = createGlasses({ walk, opening: doors.opening, onChange: changes.tell });
   // Why: the page does not scroll while a door is open, and the visit stays there.
   const isFree = () => doors.opening().phase === 'shut';
   const goTo = (stop: Stop) => {
@@ -117,7 +117,46 @@ function productOutDuring(opening: DoorOpening): ProductOut | null {
   return { project: opening.project, isReadable: isReadable(opening), isPutBack: opening.phase === 'closing' };
 }
 
-interface Glasses {
+/** What the visitor presses with. A finger only moves them: it does not wipe. */
+export type Hand = 'mouse' | 'finger';
+
+interface HandInTheShop {
+  pressWith: (hand: Hand) => void;
+  /** Whether the visitor can wipe the glasses. Otherwise their fog leaves by itself. */
+  isToWipe: Observed<boolean>;
+}
+
+interface HandMaking {
+  walk: Pick<Walk, 'stop' | 'isInside'>;
+  /** What the scene shows of the glasses has changed. */
+  onChange: () => void;
+}
+
+function createHand({ walk: { stop, isInside }, onChange }: HandMaking) {
+  const isToWipe = createObservable(true);
+  const hand: HandInTheShop = {
+    isToWipe,
+    pressWith: (used) => {
+      isToWipe.set(used === 'mouse');
+      onChange();
+    },
+  };
+  /** The fridge in front of a visitor who only has a finger, and cannot wipe. */
+  const fridgeOfTheFinger = () =>
+    !isToWipe.get() && isInside.get() ? PROJECTS_FROM_THE_LATEST.find((project) => project === stop.get()) : undefined;
+  return { hand, fridgeOfTheFinger };
+}
+
+/** Some of the fog goes from a fridge. */
+interface FogLeaving {
+  project: ProjectId;
+  /** Of what is left of it, from 0 to 1. */
+  share: number;
+}
+
+interface Glasses extends HandInTheShop {
+  /** Lets some seconds go by in front of a finger, where the fog leaves by itself. Returns what of it goes, if any does. */
+  letFogLeave: (elapsed: number) => FogLeaving | null;
   /** A hand goes this far on the glass of a fridge, in widths of the glass. */
   wipe: (project: ProjectId, distance: number) => void;
   /** Whether the product of the fridge in view can be seen. */
@@ -128,13 +167,13 @@ interface Glasses {
   letFogReturn: (elapsed: number) => ProjectId[];
 }
 
-interface GlassesMaking {
-  stop: Observed<Stop>;
+interface GlassesMaking extends HandMaking {
   opening: () => DoorOpening;
-  onWipe: () => void;
 }
 
-function createGlasses({ stop, opening, onWipe }: GlassesMaking): Glasses {
+function createGlasses({ walk, opening, onChange }: GlassesMaking): Glasses {
+  const { stop } = walk;
+  const { hand, fridgeOfTheFinger } = createHand({ walk, onChange });
   const glasses = new Map<Stop, Glass>();
   const glassOf = (fridge: Stop) => glasses.get(fridge) ?? FOGGED;
   const isGlassClear = createObservable(false);
@@ -142,11 +181,20 @@ function createGlasses({ stop, opening, onWipe }: GlassesMaking): Glasses {
   stop.subscribe(look);
 
   return {
+    ...hand,
     isGlassClear,
+    letFogLeave: (elapsed) => {
+      const project = fridgeOfTheFinger();
+      if (!project) return null;
+      const { glass, share } = leave(glassOf(project), elapsed);
+      glasses.set(project, glass);
+      look();
+      return share > 0 ? { project, share } : null;
+    },
     wipe: (project, distance) => {
       glasses.set(project, wipe(glassOf(project), distance));
       look();
-      onWipe();
+      onChange();
     },
     fogAgain: (project) => {
       glasses.set(project, FOGGED);
@@ -154,7 +202,8 @@ function createGlasses({ stop, opening, onWipe }: GlassesMaking): Glasses {
     },
     letFogReturn: (elapsed) => {
       const open = opening();
-      const shut = PROJECTS_FROM_THE_LATEST.filter((project) => open.phase === 'shut' || open.project !== project);
+      const keptClear = [fridgeOfTheFinger(), open.phase === 'shut' ? undefined : open.project];
+      const shut = PROJECTS_FROM_THE_LATEST.filter((project) => !keptClear.includes(project));
       for (const project of shut) glasses.set(project, glassAfter(glassOf(project), elapsed));
       look();
       return shut.filter((project) => isFoggingUp(glassOf(project)));

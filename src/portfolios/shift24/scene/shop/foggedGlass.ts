@@ -47,6 +47,11 @@ export function createFoggedGlass(colour: string) {
       texture.needsUpdate = true;
       return distance;
     },
+    /** Some of it goes everywhere at once: this share of what is left, from 0 to 1. */
+    clear: (share: number) => {
+      painter.erase(() => painter.cover('#000'), share);
+      texture.needsUpdate = true;
+    },
     thicken: () => {
       painter.lay(fog.image, RETURNING);
       texture.needsUpdate = true;

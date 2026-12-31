@@ -2,10 +2,12 @@
 
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import type { Object3D, Vector2 } from 'three';
+import type { Object3D } from 'three';
 import { followDrag } from '@/scene/followDrag';
-import { followTaps, hitUnder, isPointedAt, touchUnder } from '@/scene/pointing';
+import { followTaps, hitUnder, isPointedAt } from '@/scene/pointing';
 import type { Tour } from '../tour';
+import { followSwipes } from './followSwipes';
+import { followWipes } from './followWipes';
 import type { ShopFridge } from './shop/fridge';
 import type { Turning } from './shop/turning';
 
@@ -19,7 +21,7 @@ interface Pointing {
   sheetRef: RefObject<HTMLDialogElement | null>;
 }
 
-/** A tap on the doors of the shop opens them. A hand on a glass wipes it, and a tap opens the door. While a door is open, the hand turns the product, and a tap
+/** A tap on the doors of the shop opens them. The mouse on a glass wipes it, a finger that goes sideways changes fridge, and a tap opens the door. While a door is open, the hand turns the product, and a tap
  * beside it puts it back. */
 export function usePointing(pointing: Pointing) {
   useHandOnTheGlass(pointing);
@@ -29,42 +31,11 @@ export function usePointing(pointing: Pointing) {
   useHandOnTheProduct(pointing);
 }
 
-/** The mouse wipes as it goes by. A finger has to start sideways: up or down, it scrolls the page. */
+/** The mouse wipes as it goes by. A finger moves the visitor, whichever way it goes. */
 function useHandOnTheGlass({ tour, fridges }: Pointing) {
   const { canvas, camera } = useSeen();
-
-  useEffect(() => {
-    const listening = new AbortController();
-    const hits = fridges.map(({ glass }) => glass);
-    let isFingerWiping = false;
-    let last: { index: number; at: Vector2 } | null = null;
-    const stopDragging = followDrag(canvas, {
-      canDrag: () => tour.opening().phase === 'shut',
-      onHold: () => undefined,
-      onDrag: () => {
-        isFingerWiping = true;
-      },
-      onLetGo: () => {
-        isFingerWiping = false;
-        last = null;
-      },
-    });
-    const wipe = (event: PointerEvent) => {
-      const isWiping = event.pointerType === 'mouse' || isFingerWiping;
-      const touch = isWiping && tour.isInside.get() ? touchUnder(event, { canvas, camera, hits }) : null;
-      const fridge = touch && fridges[touch.index];
-      if (fridge) {
-        const from = last?.index === touch.index ? last.at : touch.at;
-        tour.wipe(fridge.project, fridge.fogged.wipe(from, touch.at));
-      }
-      last = touch;
-    };
-    canvas.addEventListener('pointermove', wipe, { signal: listening.signal });
-    return () => {
-      listening.abort();
-      stopDragging();
-    };
-  }, [canvas, camera, tour, fridges]);
+  useEffect(() => followWipes({ canvas, camera }, tour, fridges), [canvas, camera, tour, fridges]);
+  useEffect(() => followSwipes(canvas, tour), [canvas, tour]);
 }
 
 /** Goes in, from the street. */

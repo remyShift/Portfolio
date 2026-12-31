@@ -18,6 +18,7 @@ export default function FridgeControls({ tour, shop, buttonRef }: FridgeControls
   const isInside = useObservable(tour.isInside);
   const isDrawn = useObservable(tour.isDrawn);
   const isGlassClear = useObservable(tour.isGlassClear);
+  const isToWipe = useObservable(tour.isToWipe);
   const product = shop.products.find(({ project }) => project === stop);
   if (!product || !isInside || !isDrawn) return null;
   const { project, name, kind, koreanKind } = product;
@@ -25,12 +26,12 @@ export default function FridgeControls({ tour, shop, buttonRef }: FridgeControls
   return (
     <>
       <Hint>
-        {isGlassClear ? (
+        {isToWipe && !isGlassClear ? (
+          shop.controls.wipe
+        ) : (
           <>
             {kind}, <span lang="ko">{koreanKind}</span>
           </>
-        ) : (
-          shop.controls.wipe
         )}
       </Hint>
       <button
