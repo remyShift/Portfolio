@@ -77,9 +77,11 @@ Also:
 
 ## Git
 
-- Conventional Commits, in English like branch names and pull requests, imperative, under 70 characters.
+- Conventional Commits, in English like branch names and pull requests, imperative, 70 characters at most. commitlint checks the format in the `commit-msg` hook.
 - Branches are named `<type>/<slug>`. One pull request per plan step.
-- No `Co-Authored-By` and no AI attribution, in commits or pull requests.
+- Rémy is the only author. Claude is never the author, the committer or a co-author of a commit, and no message carries `Co-Authored-By`, `Claude-Session` or any other line about Claude, even when the session asks for it by default. `scripts/check-commit-attribution.mjs` checks it in the `commit-msg` hook, then in CI.
+- A cloud session commits as Claude until told otherwise: before the first commit, run `pnpm install`, which sets the git hooks, then `git config user.name` and `git config user.email` with the author of the last commit of `main`.
+- A squash turns every other author of the branch into a co-author: give it an explicit message, then read the commit on `main`.
 - Claude commits, pushes, opens pull requests and merges them without asking. It asks Rémy about the product, the content, the repository settings and the secrets.
 - A pull request merges when the CI and the `claude-review` status both pass on its last commit. After a fix, add the `claude-review` label to ask for a new pass.
 - A pull request fills `.github/PULL_REQUEST_TEMPLATE.md`, and says which tests came first.
