@@ -28,6 +28,7 @@ It works without any configuration.
 pnpm lint
 pnpm format:check
 pnpm typecheck
+pnpm knip
 pnpm test
 pnpm build
 pnpm weight
