@@ -129,4 +129,12 @@ describe('the page of the greeting', () => {
 
     expect(screen.getByText(EMAIL_ADDRESS)).toHaveClass('whitespace-nowrap');
   });
+
+  it('groups the ways out of the page where a screen reader looks for them', () => {
+    render(page);
+
+    const ways = within(screen.getByRole('navigation')).getAllByRole('link');
+
+    expect(ways.map(({ textContent }) => textContent)).toEqual([fr.wheel.link, fr.hello.otherLanguage]);
+  });
 });

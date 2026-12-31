@@ -49,11 +49,11 @@ export default function HelloPage({ words }: { words: Translated<PageWords> }) {
   return (
     <main data-line={isUnavailable ? undefined : ''} data-colour={picked} className="text-lg leading-normal">
       <div className={CONTROLS}>
-        <WheelLink label={wheel} />
-        <div className="upright:flex-col upright:items-end flex gap-3">
+        <nav className="contents *:justify-self-start">
+          <WheelLink label={wheel} />
           <LanguageLink label={otherLanguage} />
-          <ColourPicker words={hello.colours} picked={picked} onPick={pick} />
-        </div>
+        </nav>
+        <ColourPicker words={hello.colours} picked={picked} onPick={pick} />
       </div>
       {isUnavailable && (
         <p role="status" className="mx-auto max-w-3xl px-3 pb-3">
@@ -67,7 +67,7 @@ export default function HelloPage({ words }: { words: Translated<PageWords> }) {
 
 // Why the finger goes through: between the buttons, the page is still there to be scrolled.
 const CONTROLS =
-  'z-10 mx-auto flex items-start justify-between gap-3 p-3 drawn:pointer-events-none drawn:fixed drawn:inset-x-0 drawn:top-0 drawn:*:pointer-events-auto unscripted:static';
+  'z-10 mx-auto grid grid-cols-[1fr_auto_auto] items-start gap-3 p-3 upright:grid-cols-[1fr_auto] drawn:pointer-events-none drawn:fixed drawn:inset-x-0 drawn:top-0 drawn:**:pointer-events-auto unscripted:static';
 
 function useColour() {
   const [choice] = useState(createColourChoice);
