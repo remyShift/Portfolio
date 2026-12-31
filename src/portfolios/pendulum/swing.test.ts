@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest';
+import { createSwing, type Swing } from './swing';
+import { WIDEST } from './freeSwing';
+import { scrollToStop } from './pageScroll';
+const LAST_STOP = 12;
+const IMAGE = 1 / 60;
+// Flat against the top of the screen.
+const EDGE = Math.PI / 2;
+
+/** Every angle the rope goes through while these seconds go by. */
+function anglesDuring(seconds: number, swing: Swing): number[] {
+  return Array.from({ length: Math.round(seconds / IMAGE) }, () => {
+    swing.advance(IMAGE);
+    return swing.angle();
+  });
+}
+
+describe('the rope on the home page', () => {
+  it('swings by itself to both sides', () => {
+    const angles = anglesDuring(5, createSwing(LAST_STOP));
+
+    expect(Math.min(...angles)).toBeLessThan(-0.5);
+    expect(Math.max(...angles)).toBeGreaterThan(0.5);
+  });
+
+  it('lets a hand take it, and stays where the hand puts it', () => {
+    const swing = createSwing(LAST_STOP);
+
+    swing.grab();
+    swing.dragTo(-0.4);
+
+    expect(anglesDuring(1, swing).every((angle) => angle === -0.4)).toBe(true);
+  });
+
+  it('goes further when it is thrown than when it is only let go', () => {
+    const thrown = createSwing(LAST_STOP);
+    thrown.grab();
+    for (const angle of [-0.3, -0.15, 0, 0.15]) {
+      thrown.advance(IMAGE);
+      thrown.dragTo(angle);
+    }
+    thrown.letGo();
+
+    expect(Math.max(...anglesDuring(1, thrown))).toBeGreaterThan(0.85);
+  });
+
+  it('never goes over the top, however hard it is thrown', () => {
+    const thrown = createSwing(LAST_STOP);
+    thrown.grab();
+    thrown.dragTo(-3);
+    const pulled = thrown.angle();
+    thrown.advance(IMAGE);
+    thrown.dragTo(1);
+    thrown.advance(IMAGE);
+    thrown.letGo();
+
+    expect(pulled).toBe(-WIDEST);
+    expect(Math.max(...anglesDuring(10, thrown).map(Math.abs))).toBeLessThan(WIDEST + 0.05);
+  });
+
+  it.each([
+    { hand: 'throws it', from: 0.9, to: 1.2 },
+    { hand: 'stops it in the middle', from: 0, to: 0 },
+  ])('goes back to its own swing after a hand $hand', ({ from, to }) => {
+    const swing = createSwing(LAST_STOP);
+    swing.grab();
+    swing.dragTo(from);
+    swing.advance(IMAGE);
+    swing.dragTo(to);
+    swing.advance(IMAGE);
+    swing.letGo();
+    anglesDuring(20, swing);
+
+    const widest = Math.max(...anglesDuring(5, swing));
+    expect(widest).toBeGreaterThan(0.65);
+    expect(widest).toBeLessThan(0.8);
+  });
+
+  it('takes up its swing where it was after a long time in a hidden tab', () => {
+    const swing = createSwing(LAST_STOP);
+    swing.advance(60);
+
+    expect(Math.max(...anglesDuring(5, swing).map(Math.abs))).toBeLessThan(0.8);
+  });
+
+  it('changes its question each time it comes back from the right, where the question is hardly seen', () => {
+    const swing = createSwing(LAST_STOP);
+    const changes: number[] = [];
+    swing.turns.subscribe(() => changes.push(swing.angle()));
+    anglesDuring(12, swing);
+
+    expect(changes.length).toBeGreaterThanOrEqual(3);
+    expect(Math.max(...changes)).toBeLessThan(-0.6);
+    expect(swing.turns.get()).toBe(changes.length);
+  });
+});
+
+/** The rope once the page has rested there. */
+function restingAt(stop: number): Swing {
+  const swing = createSwing(LAST_STOP);
+  swing.followScroll(scrollToStop(stop));
+  anglesDuring(3, swing);
+  return swing;
+}
+
+describe('the rope under a page that scrolls', () => {
+  it.each([
+    { stop: 1, side: 'left, for the question to take the whole screen', edge: EDGE },
+    { stop: 2, side: 'right, for the answer to take the whole screen', edge: -EDGE },
+  ])('ends flat at the top, on the $side', ({ stop, edge }) => {
+    expect(restingAt(stop).angle()).toBeCloseTo(edge);
+  });
+
+  it('never jumps, wherever the page is taken from', () => {
+    const swing = createSwing(LAST_STOP);
+    const angles = anglesDuring(0.5, swing);
+    for (const scrolled of [0.1, scrollToStop(1), scrollToStop(2), 0]) {
+      swing.followScroll(scrolled);
+      angles.push(...anglesDuring(1, swing));
+    }
+
+    const steps = angles.map((angle, image) => Math.abs(angle - (angles[image - 1] ?? angle)));
+    expect(Math.max(...steps)).toBeLessThan(0.4);
+  });
+
+  it.each([
+    { stop: 0, sides: { left: 0, right: 1 } },
+    { stop: 1, sides: { left: 2, right: 1 } },
+    { stop: 2, sides: { left: 2, right: 3 } },
+    { stop: LAST_STOP, sides: { left: LAST_STOP, right: LAST_STOP - 1 } },
+  ])('keeps the question on its right and the answer on its left at stop $stop', ({ stop, sides }) => {
+    expect(restingAt(stop).sides()).toEqual(sides);
+  });
+
+  it('swings by itself again back on the home page, once it has brought it back', () => {
+    const swing = restingAt(5);
+    swing.followScroll(0);
+    anglesDuring(20, swing);
+    const angles = anglesDuring(5, swing);
+
+    expect(swing.sides()).toEqual({ left: 0, right: 1 });
+    expect(Math.min(...angles)).toBeLessThan(-0.5);
+    expect(Math.max(...angles)).toBeGreaterThan(0.5);
+    expect(Math.max(...angles)).toBeLessThan(0.85);
+  });
+});
+
+describe('the rope for who prefers less motion', () => {
+  it('hangs still on the home page, and stays where a hand leaves it', () => {
+    const swing = createSwing(LAST_STOP);
+    swing.preferLessMotion(true);
+    const [first, ...others] = anglesDuring(2, swing);
+
+    expect(others.every((angle) => angle === first)).toBe(true);
+  });
+
+  it('goes from a stop to the next at once, without crossing the screen', () => {
+    const swing = createSwing(LAST_STOP);
+    swing.preferLessMotion(true);
+    const seen = [0.1, 0.5, scrollToStop(1), scrollToStop(1) + 0.8, scrollToStop(2)].map((scrolled) => {
+      swing.followScroll(scrolled);
+      swing.advance(IMAGE);
+      return Math.sign(swing.angle()) * Math.round(Math.abs(swing.angle()) / EDGE);
+    });
+
+    expect(seen).toEqual([-1, -1, 1, -1, -1]);
+    expect(Math.abs(swing.angle())).toBeCloseTo(EDGE);
+  });
+
+  it('hangs where it hung at first once back on the home page', () => {
+    const swing = createSwing(LAST_STOP);
+    swing.preferLessMotion(true);
+    const atFirst = swing.angle();
+    for (const scrolled of [scrollToStop(1), 0]) {
+      swing.followScroll(scrolled);
+      swing.advance(IMAGE);
+    }
+
+    expect(swing.angle()).toBe(atFirst);
+  });
+});
