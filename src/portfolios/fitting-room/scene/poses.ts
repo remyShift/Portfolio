@@ -15,6 +15,8 @@ export interface Pose {
   lean: number;
   /** Of the whole body, around itself. */
   turn: number;
+  /** Of the whole body, forwards. */
+  tip: number;
 }
 
 type Joint = keyof Pose;
@@ -44,7 +46,19 @@ function pose({ arms, legs, body }: Limbs): Pose {
   const [leftShoulder, leftElbow, rightShoulder, rightElbow] = arms;
   const [leftHip, leftKnee, rightHip, rightKnee] = legs;
   const [lean, turn] = body;
-  return { leftShoulder, leftElbow, rightShoulder, rightElbow, leftHip, leftKnee, rightHip, rightKnee, lean, turn };
+  return {
+    leftShoulder,
+    leftElbow,
+    rightShoulder,
+    rightElbow,
+    leftHip,
+    leftKnee,
+    rightHip,
+    rightKnee,
+    lean,
+    turn,
+    tip: 0,
+  };
 }
 
 /** How a joint drifts as the avatar floats. */
@@ -53,25 +67,30 @@ interface Sway {
   reach: number;
   /** In radians by second. None is a multiple of another, so that the avatar never repeats itself. */
   pace: number;
+  /** How much further it goes without gravity, in radians. */
+  astray: number;
 }
 
 const SWAYS: Record<Joint, Sway> = {
-  leftShoulder: { reach: 0.08, pace: 0.9 },
-  leftElbow: { reach: 0.09, pace: 1.13 },
-  rightShoulder: { reach: 0.08, pace: 0.79 },
-  rightElbow: { reach: 0.09, pace: 1.03 },
-  leftHip: { reach: 0.07, pace: 0.71 },
-  leftKnee: { reach: 0.08, pace: 0.83 },
-  rightHip: { reach: 0.07, pace: 0.76 },
-  rightKnee: { reach: 0.08, pace: 0.94 },
-  lean: { reach: 0.03, pace: 0.41 },
-  turn: { reach: 0.18, pace: 0.35 },
+  leftShoulder: { reach: 0.08, pace: 0.9, astray: 0.45 },
+  leftElbow: { reach: 0.09, pace: 1.13, astray: 0.4 },
+  rightShoulder: { reach: 0.08, pace: 0.79, astray: 0.45 },
+  rightElbow: { reach: 0.09, pace: 1.03, astray: 0.4 },
+  leftHip: { reach: 0.07, pace: 0.71, astray: 0.35 },
+  leftKnee: { reach: 0.08, pace: 0.83, astray: 0.4 },
+  rightHip: { reach: 0.07, pace: 0.76, astray: 0.35 },
+  rightKnee: { reach: 0.08, pace: 0.94, astray: 0.4 },
+  lean: { reach: 0.03, pace: 0.41, astray: 0.85 },
+  turn: { reach: 0.18, pace: 0.35, astray: 0.6 },
+  tip: { reach: 0, pace: 0.37, astray: 0.7 },
 };
+// In seconds. The avatar has already lost its balance when it starts, so that it shows on a still image too.
+const ALREADY_ADRIFT = 5;
 
 const JOINTS = Object.keys(SWAYS) as Joint[];
 
 /** How the avatar holds itself: the pose of a stop, or on its way to the next one, and what floating adds. */
-export function poseAt({ place, floating }: Moment): Pose {
+export function poseAt({ place, floating, adrift }: Moment): Pose {
   const reached = Math.min(Math.max(place, 0), STOPS.length - 1);
   const passed = Math.floor(reached);
   const from = poseNumber(passed);
@@ -80,8 +99,9 @@ export function poseAt({ place, floating }: Moment): Pose {
 
   const turned = { ...from };
   for (const joint of JOINTS) {
-    const { reach, pace } = SWAYS[joint];
+    const { reach, pace, astray } = SWAYS[joint];
     turned[joint] += (to[joint] - from[joint]) * way + reach * Math.sin(pace * floating);
+    turned[joint] += adrift * astray * Math.sin(pace * (floating + ALREADY_ADRIFT));
   }
   return turned;
 }

@@ -25,6 +25,7 @@ async function pageWordsIn(locale: Locale): Promise<PageWords> {
   return {
     title: t('title'),
     otherLanguage: t('otherLanguage'),
+    unavailable: t('unavailable'),
     wheel: tWheel('link'),
     hello: helloWordsIn(locale),
   };

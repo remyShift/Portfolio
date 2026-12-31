@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EMAIL_ADDRESS } from '@/content/facts';
 import LanguageProvider from '@/language/LanguageProvider';
 /* eslint-disable no-restricted-imports -- messages/ sits at the root, outside src/ and its @/ alias */
@@ -16,6 +16,8 @@ const WORDS = {
 };
 
 describe('the page of the greeting', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   const page = (
     <LanguageProvider locale="fr">
       <HelloPage words={WORDS} />
@@ -81,5 +83,13 @@ describe('the page of the greeting', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(en.hello.title);
     expect(document.title).toBe(en.hello.title);
     expect(screen.getByRole('link', { name: en.hello.otherLanguage })).toHaveAttribute('href', '/fr/hello');
+  });
+
+  it('says that the line cannot be drawn when the browser refuses it, and stays readable', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(page);
+
+    expect(await screen.findByText(fr.hello.unavailable)).toBeInTheDocument();
+    expect(screen.getByText(goodbye.write)).toBeInTheDocument();
   });
 });

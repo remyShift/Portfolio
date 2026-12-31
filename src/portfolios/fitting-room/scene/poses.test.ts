@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { poseAt } from './poses';
 import { STOPS } from '../stops';
 
-const still = (place: number) => poseAt({ place, floating: 0 });
+const still = (place: number) => poseAt({ place, floating: 0, adrift: 0 });
 
 describe('the pose of the avatar', () => {
   it('is another one at each stop', () => {
@@ -25,9 +25,20 @@ describe('the pose of the avatar', () => {
   });
 
   it('sways a little while the avatar floats', () => {
-    const [atFirst, later] = [still(1), poseAt({ place: 1, floating: 2 })];
+    const [atFirst, later] = [still(1), poseAt({ place: 1, floating: 2, adrift: 0 })];
 
     expect(later.leftShoulder).not.toBe(atFirst.leftShoulder);
     expect(Math.abs(later.leftShoulder - atFirst.leftShoulder)).toBeLessThan(0.2);
   });
+
+  it.each(STOPS.map((stop, number) => [stop, number] as const))(
+    'tips over without gravity, even for who sees it still: %s',
+    (_, place) => {
+      const adrift = poseAt({ place, floating: 0, adrift: 1 });
+
+      expect(still(place).tip).toBe(0);
+      expect(Math.abs(adrift.tip)).toBeGreaterThan(0.4);
+      expect(Math.abs(adrift.lean - still(place).lean)).toBeGreaterThan(0.4);
+    },
+  );
 });

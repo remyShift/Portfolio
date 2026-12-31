@@ -41,6 +41,13 @@ describe('the page of the fitting room', () => {
 
     expect(container.querySelector('[data-stage]')).toBeNull();
     expect(screen.getByRole('status')).toBeVisible();
+    expect(screen.queryByRole('button', { name: WORDS.fr.room.weightless })).toBeNull();
+  });
+
+  it('has a button that switches the gravity of the room off', () => {
+    render(page);
+
+    expect(screen.getByRole('button', { name: WORDS.fr.room.weightless })).toBeInTheDocument();
   });
 
   it('leads back to the wheel in the language of the visitor, before anything else', () => {

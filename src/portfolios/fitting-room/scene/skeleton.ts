@@ -58,7 +58,7 @@ export function createSkeleton() {
     root,
     joints,
     take: (pose: Pose) => {
-      root.rotation.set(0, pose.turn, pose.lean, 'YXZ');
+      root.rotation.set(pose.tip, pose.turn, pose.lean, 'YXZ');
       joints.leftUpperArm.rotation.set(ARM_FORWARD, 0, pose.leftShoulder);
       joints.leftForearm.rotation.set(FOREARM_FORWARD, 0, pose.leftElbow);
       joints.rightUpperArm.rotation.set(ARM_FORWARD, 0, -pose.rightShoulder);

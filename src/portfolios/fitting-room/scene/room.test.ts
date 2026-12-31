@@ -10,8 +10,8 @@ function showRoom(place: number) {
   const camera = new PerspectiveCamera(28, LAPTOP.width / LAPTOP.height);
   camera.position.z = 12;
   camera.updateMatrixWorld();
-  const room = createRoom();
-  room.show({ place, floating: 0 }, { camera, ...onALaptop });
+  const room = createRoom({ onPicture: () => undefined });
+  room.show({ place, floating: 0, adrift: 0 }, { camera, ...onALaptop });
   room.root.updateMatrixWorld(true);
   return { room, camera };
 }

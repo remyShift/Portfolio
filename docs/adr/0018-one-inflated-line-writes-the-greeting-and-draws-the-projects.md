@@ -8,7 +8,7 @@ Behind it, the wall is made of inflated waves, welded along their edges. Their s
 
 There are three colours, and the visitor changes them on the page: silver on orange, red on lavender blue, cobalt on chalk. Rémy chose the waves on 31 December 2026, and kept the three colours.
 
-The words come first: the page is its text version, in the order of what the line draws, until the scene comes behind it.
+The page is its own text version. Each section fills the screen and leaves room for its drawing, and the scene stays behind them, so what is read is the same with or without it.
 
 ## Considered Options
 

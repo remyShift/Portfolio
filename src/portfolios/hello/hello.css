@@ -2,6 +2,20 @@
 
 @source '.';
 @source '../../app/(hello)';
+@source '../../scene';
+
+/* While the line is behind the page. It never is when the browser refuses it. */
+@custom-variant drawn (main[data-line] &, main[data-line]&);
+/* Without JavaScript the line never comes. Written twice for it to win against `drawn`. */
+@custom-variant unscripted {
+  @media (scripting: none) {
+    main[data-line][data-line] & {
+      @slot;
+    }
+  }
+}
+/* The same limit as in `settle.ts`: below it, the screen is a phone held upright. */
+@custom-variant lying (@media (min-aspect-ratio: 85/100));
 
 @theme inline {
   --font-sans: var(--font-familjen), sans-serif;
