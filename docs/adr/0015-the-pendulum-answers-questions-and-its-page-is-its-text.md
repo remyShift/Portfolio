@@ -6,6 +6,8 @@ Every answer is a fact of `src/content/` told in the words of this portfolio (AD
 
 There is no 3D here, so no text version either. The questions and the answers are ordinary HTML, written by the server in the order they are read, and that same HTML is what the string uncovers. Without JavaScript, they follow each other down the page. The string, its tile and the cut are CSS, moved by a domain in plain TypeScript.
 
+On the wheel it has a yellow seat, and with five portfolios the wheel has five seats, one for each. Its miniature is the page in small: the two paints, the rope that leans between them, the tile and a question mark. The page has no canvas to tell the wheel that it can leave, so it says so itself, with `src/scene/pageArrival.ts`.
+
 ## Considered Options
 
 - **A scene of three.js, as in the other portfolios:** rejected. A string, a tile and two flat sides need no camera and no light, and the page sends about 45 kB less JavaScript than those of the other portfolios.
