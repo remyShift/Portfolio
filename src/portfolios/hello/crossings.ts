@@ -53,8 +53,8 @@ function gapAt(distance: number): number {
 interface Place {
   /** How far the bead is from the start, along the line. */
   way: number;
-  /** How long the ring is, when the stroke of the bead is one. */
-  ring: number | undefined;
+  /** When the stroke of the bead is one: where it starts, and how long it is. */
+  ring: { start: number; length: number } | undefined;
 }
 
 function placesAlong(line: Line): Place[] {
@@ -68,14 +68,15 @@ function placesAlong(line: Line): Place[] {
     const next = line.findIndex(({ ink }, at) => at > index && ink === 0);
     const last = (next < 0 ? line.length : next) - 1;
     const isRing = distanceBetween(line[first]!, line[last]!) < TOUCHING;
-    return { way: ways[index]!, ring: isRing ? ways[last]! - ways[first]! : undefined };
+    return { way: ways[index]!, ring: isRing ? { start: first, length: ways[last]! - ways[first]! } : undefined };
   });
 }
 
-/** The short way round, in a ring. */
+/** The short way round, between two beads of the same ring. */
 function wayBetween(one: Place, other: Place): number {
   const way = other.way - one.way;
-  return one.ring ? Math.min(way, Math.abs(one.ring - way)) : way;
+  const { ring } = one;
+  return ring && ring.start === other.ring?.start ? Math.min(way, Math.abs(ring.length - way)) : way;
 }
 
 function pushApart(heights: readonly number[], crossings: readonly Crossing[]): number[] {
