@@ -14,7 +14,6 @@ import FilmDate from './controls/FilmDate';
 import FrameSheet from './controls/FrameSheet';
 import LanguageLink from './controls/LanguageLink';
 import ReelMenu from './controls/ReelMenu';
-import RewindButton from './controls/RewindButton';
 import { useHand } from './controls/useHand';
 import { useKeys } from './controls/useKeys';
 import WheelLink from './controls/WheelLink';
@@ -40,7 +39,7 @@ const ReelScene = dynamic(() => import('./scene/ReelScene'), { ssr: false });
 // Without JavaScript the film never comes: the words go back to the page.
 const NAVIGATION_ON_THE_PAGE = 'mx-auto flex max-w-xl items-center justify-between px-3 py-3';
 const NAVIGATION_OVER_THE_FILM =
-  'fixed inset-x-0 top-0 z-20 flex items-center justify-between px-2 py-2 sm:px-[max(0.5rem,3vw)] sm:py-4 noscript:static noscript:mx-auto noscript:max-w-xl motion-safe:transition-colors motion-safe:duration-500';
+  'fixed inset-x-0 top-0 z-20 flex items-center justify-between px-2 py-2 sm:justify-start sm:gap-3 sm:px-[max(0.5rem,3vw)] sm:py-4 noscript:static noscript:mx-auto noscript:max-w-xl motion-safe:transition-colors motion-safe:duration-500';
 const TITLE_ON_THE_PAGE = 'font-display mx-auto max-w-xl px-4 pt-4 pb-6 text-4xl leading-none text-balance';
 
 /** The career on one strip of film: scrolling the page rewinds it, from today to the first step (ADR 0017). */
@@ -134,7 +133,7 @@ interface AroundTheFilmProps extends Omit<ReelProps, 'onFailure'> {
   openRef: RefObject<HTMLButtonElement | null>;
 }
 
-/** The date, what the frame in view says and the button that lets the film run. */
+/** The date, and what the frame in view says. */
 function AroundTheFilm({ tour, title, reel, openRef }: AroundTheFilmProps) {
   return (
     // As high as what the browser shows: its bars do not cover what is at the bottom.
@@ -142,11 +141,8 @@ function AroundTheFilm({ tour, title, reel, openRef }: AroundTheFilmProps) {
       <div className="absolute top-16 left-4 sm:top-[12vh] sm:left-[4vw]">
         <FilmDate tour={tour} strip={reel.frames} />
       </div>
-      <div className="absolute inset-x-4 bottom-20 sm:right-auto sm:bottom-[7vh] sm:left-[4vw] sm:w-[min(26rem,33vw)]">
+      <div className="absolute inset-x-4 bottom-5 sm:right-auto sm:bottom-[7vh] sm:left-[4vw] sm:w-[min(26rem,33vw)]">
         <Caption tour={tour} title={title} reel={reel} openRef={openRef} />
-      </div>
-      <div className="pointer-events-auto absolute bottom-5 left-4 sm:right-[3vw] sm:bottom-[4vh] sm:left-auto">
-        <RewindButton tour={tour} reel={reel} />
       </div>
     </div>
   );

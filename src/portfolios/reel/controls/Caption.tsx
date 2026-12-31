@@ -4,6 +4,7 @@ import { useObservable } from '@/scene/useObservable';
 import type { ReelWords } from '../reelWords';
 import { hasAStory } from '../strip';
 import type { Tour } from '../tour';
+import RewindButton from './RewindButton';
 import { BUTTON } from './styles';
 
 interface CaptionProps {
@@ -28,16 +29,20 @@ export default function Caption({ tour, title, reel, openRef }: CaptionProps) {
         </p>
         <p className="max-w-[34ch] text-[0.9375rem] leading-snug font-medium sm:text-lg">{frame.text}</p>
       </div>
-      {hasAStory(frame) && (
-        <button ref={openRef} type="button" aria-haspopup="dialog" className={BUTTON} onClick={tour.open}>
-          {reel.controls.open} <span className="sr-only">({frame.title})</span>
-        </button>
-      )}
-      {frame.kind === 'ending' && (
-        <a href={`mailto:${EMAIL_ADDRESS}`} className={BUTTON}>
-          {EMAIL_ADDRESS}
-        </a>
-      )}
+      <div className="flex flex-wrap gap-2">
+        {/* Why first: it stays under the finger from one frame to the next. */}
+        <RewindButton tour={tour} reel={reel} />
+        {hasAStory(frame) && (
+          <button ref={openRef} type="button" aria-haspopup="dialog" className={BUTTON} onClick={tour.open}>
+            {reel.controls.open} <span className="sr-only">({frame.title})</span>
+          </button>
+        )}
+        {frame.kind === 'ending' && (
+          <a href={`mailto:${EMAIL_ADDRESS}`} className={BUTTON}>
+            {EMAIL_ADDRESS}
+          </a>
+        )}
+      </div>
     </div>
   );
 }

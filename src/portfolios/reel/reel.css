@@ -2,6 +2,7 @@
 
 @source '.';
 @source '../../app/(reel)';
+@source '../../scene';
 
 @theme inline {
   --font-text: var(--font-schibsted-grotesk), sans-serif;

@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
-import { Group } from 'three';
+import { extend, useFrame, useThree } from '@react-three/fiber';
+import { DirectionalLight, Group } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { fontReady } from '@/scene/fontReady';
 import { freeObject } from '@/scene/freeObject';
@@ -18,6 +18,8 @@ import { loadPicture, printAtOnce } from './pictures';
 import { printFrame } from './print';
 import { createReel } from './reel';
 import { usePress } from './usePress';
+
+extend({ DirectionalLight });
 
 const SCENE_OPTIONS = {
   camera: { fov: 30, near: 0.1, far: 60, position: [0, 0, 12] as [number, number, number] },
@@ -151,11 +153,12 @@ function show({ film, lower, upper, frameCount }: ReelObjects, { place, speed }:
 function frame(root: Group, aspect: number) {
   if (aspect < UPRIGHT) {
     root.rotation.set(-0.1, -0.3, -0.1);
-    root.position.set(0.1, 0.62, 0);
-    root.scale.setScalar(aspect * 1.08);
+    root.position.set(0.05, 0.62, 0);
+    // Why a limit: a short screen has less room between the date and the words.
+    root.scale.setScalar(Math.min(aspect * 0.88, 0.45));
     return;
   }
   root.rotation.set(-0.1, -0.5, -0.13);
-  root.position.set(aspect * 1.15, 0.12, 0);
-  root.scale.setScalar(Math.min(0.86, aspect * 0.5));
+  root.position.set(aspect * 1.2, 0.05, 0);
+  root.scale.setScalar(Math.min(0.78, aspect * 0.46));
 }
