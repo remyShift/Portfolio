@@ -21,4 +21,4 @@ On the wheel it has a yellow seat, and with five portfolios the wheel has five s
 - Nothing here can fail to be drawn, so the page never shows the `unavailable` message of its namespace.
 - A new fact does not appear by itself: someone has to decide which question it answers. An experience added to `experiences.json` (ADR 0014) changes nothing here.
 - What is on neither side of the string must stay readable by a screen reader, and a link reached with the Tab key must bring its answer on screen.
-- `mix-blend-mode` over a whole screen has a cost on a phone: it is checked on a real one before the pendulum joins the wheel.
+- `mix-blend-mode` over a whole screen has a cost on a phone. Rémy found it fluid on his iPhone on 31 December 2026, before the pendulum joined the wheel.
