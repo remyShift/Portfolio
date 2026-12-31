@@ -8,6 +8,7 @@ import { hoodie } from './garments/hoodie';
 import type { Piece } from './garments/piece';
 import { sneakers } from './garments/shoes';
 import { puffer } from './garments/puffer';
+import { tee } from './garments/tee';
 import { baggy } from './garments/trousers';
 import type { JointName, Skeleton } from './skeleton';
 
@@ -18,6 +19,7 @@ const PATTERNS: Record<Cut, { cut: () => Piece[]; roughness: number }> = {
   cap: { cut: cap, roughness: 0.8 },
   puffer: { cut: puffer, roughness: 0.38 },
   hoodie: { cut: hoodie, roughness: 0.95 },
+  tee: { cut: tee, roughness: 0.92 },
   baggy: { cut: baggy, roughness: 0.9 },
   sneakers: { cut: sneakers, roughness: 0.5 },
 };

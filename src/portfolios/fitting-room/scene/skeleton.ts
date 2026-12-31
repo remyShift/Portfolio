@@ -1,4 +1,4 @@
-import { Group } from 'three';
+import { Bone, Group, Skeleton as Bones } from 'three';
 import type { Pose } from './poses';
 
 export type JointName =
@@ -47,16 +47,20 @@ const FOOT_OUT = 0.3;
 /** The joints of the avatar, which the body and the clothes hang from. */
 export function createSkeleton() {
   const root = new Group();
-  const joints = Object.fromEntries(Object.keys(JOINTS).map((name) => [name, new Group()])) as Record<JointName, Group>;
+  const joints = Object.fromEntries(Object.keys(JOINTS).map((name) => [name, new Bone()])) as Record<JointName, Bone>;
   for (const [name, { holder, at }] of Object.entries(JOINTS)) {
     const joint = joints[name as JointName];
     joint.position.set(...at);
     (holder ? joints[holder] : root).add(joint);
   }
+  root.updateMatrixWorld(true);
+  // Why here: they keep where each joint stands before any pose, which is how the model was made.
+  const bones = new Bones(Object.values(joints));
 
   return {
     root,
     joints,
+    bones,
     take: (pose: Pose) => {
       root.rotation.set(pose.tip, pose.turn, pose.lean, 'YXZ');
       joints.leftUpperArm.rotation.set(ARM_FORWARD, 0, pose.leftShoulder);

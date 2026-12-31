@@ -2,7 +2,7 @@ import { type AvailabilityWords, sayAvailability } from '@/content/availability'
 import { careerIn, EXPERIENCES, periodOfExperience, wordsOf } from '@/content/experiences';
 import { AVAILABLE_FROM, EMAIL_ADDRESS, type ProjectId, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { writePeriods } from '@/content/periods';
-import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
+import { periodOf, PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
@@ -18,6 +18,7 @@ interface Link {
 export interface Tag {
   project: ProjectId;
   name: string;
+  months: string;
   line: string;
   story: string;
   /** What the project is made of, on one line. */
@@ -69,7 +70,7 @@ export function giantWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Gi
   const start = sayAvailability(availability, { locale, availableFrom }).text;
   return {
     welcome: keepMarksWithTheirWord(welcome),
-    jacket: jacketIn(jacket),
+    jacket: jacketIn(jacket, locale),
     jeans: jeansIn(jeans, locale),
     sneakers: {
       ...sneakers,
@@ -78,7 +79,7 @@ export function giantWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Gi
   };
 }
 
-function jacketIn({ title, line, tags, links }: Words['jacket']): GiantWords['jacket'] {
+function jacketIn({ title, line, tags, links }: Words['jacket'], locale: Locale): GiantWords['jacket'] {
   return {
     title,
     line,
@@ -89,6 +90,7 @@ function jacketIn({ title, line, tags, links }: Words['jacket']): GiantWords['ja
       return {
         project,
         name,
+        months: writePeriods(locale, [periodOf(project)]),
         line: keepMarksWithTheirWord(line),
         story: keepMarksWithTheirWord(story),
         stack: nameStacks(stacks),

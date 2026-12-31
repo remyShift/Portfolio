@@ -8,12 +8,12 @@ A trap beat plays behind, once the visitor asks for it. Like the music of the ot
 
 The words are in the HTML, in `TextVersion.tsx`, in the order of the visit (ADR 0002). They say what the avatar wears too: it is part of what the page tells. The same words are laid over the scene, where only those of the stop in view show, and the focus of the keyboard brings its stop. Without the scene, or without JavaScript, they are a page to read.
 
-The scene is drawn with React Three Fiber (ADR 0006). A shop dummy without a face stands there until the model of Rémy, within 1 MB compressed, takes its place. Both are dressed the same way: one body, and the garments of every outfit on its joints. The line of the scanner is a plane that cuts the materials of the two outfits, each on its side.
+The scene is drawn with React Three Fiber (ADR 0006). The avatar is sculpted by a script (`models/avatar`), after photos of Rémy, and his head will come from a scan: it has no face until then. The whole model stays within 1 MB compressed. One body wears the garments of every outfit on its joints. The line of the scanner is a plane that cuts the materials of the two outfits, each on its side.
 
 ## Considered Options
 
 - **The avatar in the clothes of a giant that the page climbs down:** kept, but as another portfolio (ADR 0016).
-- **A scan of Rémy, dressed:** not recommended. The body and the clothes come as one skin, so an outfit cannot be changed: each would be a scan of its own, in the same pose, and too heavy for a phone. How the model is made is still for Rémy to choose.
+- **A scan of Rémy, dressed:** rejected. The body and the clothes come as one skin, so an outfit cannot be changed: each would be a scan of its own, in the same pose, and too heavy for a phone. Rémy chose a sculpture, with a scan of his head only.
 - **A recording for the music:** rejected, as for the convenience store (ADR 0013). It weighs far more than notes, and its rights would have to be bought.
 
 ## Consequences
