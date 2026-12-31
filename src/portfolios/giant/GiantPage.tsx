@@ -105,11 +105,12 @@ function Garment({ title, line, fabric, children }: GarmentProps) {
 }
 
 function ProjectTag({ tag }: { tag: Tag }) {
-  const { name, line, story, stack, image, link } = tag;
+  const { name, months, line, story, stack, image, link } = tag;
   return (
     <article className="bg-cream text-ink grid content-start gap-4 rounded-t-[2.5rem] rounded-b-lg px-6 pt-5 pb-7">
       <span aria-hidden="true" className="border-ink/30 bg-lining size-7 justify-self-center rounded-full border-4" />
       <h3 className="font-display text-3xl leading-tight">{name}</h3>
+      <p className="text-base font-bold">{months}</p>
       <p className="font-bold">{line}</p>
       {image && (
         <Image
