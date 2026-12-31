@@ -34,4 +34,12 @@ describe('the skin of the avatar', () => {
     expect(boxOf('RightArm').max.y).toBeGreaterThan(placeOf('rightHand').y);
     expect(boxOf('LeftArm').min.y).toBeLessThan(placeOf('leftHand').y);
   });
+
+  it('stays on the avatar once freed: React frees a scene that it shows again, in development', () => {
+    const skeleton = createSkeleton();
+
+    createSkin(skeleton, model).dispose();
+
+    expect(skeleton.root.getObjectByName('Head')).toBeDefined();
+  });
 });

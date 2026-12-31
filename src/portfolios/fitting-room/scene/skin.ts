@@ -48,9 +48,9 @@ const REACH = new Sphere(new Vector3(), 6);
 export function createSkin({ root, joints, bones }: Skeleton, model: Object3D) {
   const material = new MeshStandardMaterial({ color: '#dba88c', roughness: 0.6 });
   const numberOf = (joint: JointName) => bones.bones.indexOf(joints[joint]);
-  const meshes = Object.entries(PARTS).flatMap(([name, part]) => {
+  for (const [name, part] of Object.entries(PARTS)) {
     const drawn = model.getObjectByName(name);
-    if (!(drawn instanceof Mesh)) return [];
+    if (!(drawn instanceof Mesh)) continue;
     const mesh = new SkinnedMesh(holdByJoints(drawn.geometry as BufferGeometry, part, numberOf), material);
     mesh.name = name;
     mesh.castShadow = true;
@@ -59,12 +59,10 @@ export function createSkin({ root, joints, bones }: Skeleton, model: Object3D) {
     mesh.boundingSphere = REACH;
     root.add(mesh);
     mesh.bind(bones, new Matrix4());
-    return [mesh];
-  });
+  }
 
   return {
     dispose: () => {
-      meshes.forEach((mesh) => mesh.removeFromParent());
       material.dispose();
       bones.dispose();
     },

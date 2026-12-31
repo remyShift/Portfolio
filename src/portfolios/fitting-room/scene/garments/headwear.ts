@@ -21,7 +21,7 @@ export function cap(): Piece[] {
   const visor = place(arched(new CylinderGeometry(0.385, 0.385, 0.03, 48, 1, false, -1.3, 2.6)), {
     scale: [1, 1, 1.45],
     turn: [0.3, 0, 0],
-    at: [0, 0.575, 0.14],
+    at: [0, 0.585, 0.12],
   });
   const button = place(new SphereGeometry(0.03, 12, 8), { at: [0, 0.87, -0.02] });
   return fabric('head', dome(0.37), visor, button);
@@ -31,7 +31,7 @@ export function cap(): Piece[] {
 function arched(visor: CylinderGeometry): CylinderGeometry {
   const position = visor.getAttribute('position');
   for (let index = 0; index < position.count; index++) {
-    position.setY(index, position.getY(index) - position.getX(index) ** 2 * 0.75);
+    position.setY(index, position.getY(index) - position.getX(index) ** 2 * 0.45);
   }
   visor.computeVertexNormals();
   return visor;

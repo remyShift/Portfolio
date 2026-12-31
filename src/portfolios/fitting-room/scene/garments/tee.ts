@@ -22,7 +22,11 @@ function chest() {
 }
 
 function collar() {
-  return place(new TorusGeometry(0.235, 0.032, 14, 48), { turn: [1.42, 0, 0], at: [0, 1.545, 0] });
+  return place(new TorusGeometry(0.245, 0.036, 14, 48), {
+    scale: [1, CHEST_DEPTH, 1],
+    turn: [1.5, 0, 0],
+    at: [0, 1.535, 0],
+  });
 }
 
 function sleeveOf(arm: 'leftUpperArm' | 'rightUpperArm'): Piece[] {
