@@ -30,4 +30,13 @@ describe('the tile at the end of the rope', () => {
     moveTo(HALF_SCREEN + 300, 300);
     expect(swing.angle()).toBeCloseTo(caughtAt - Math.PI / 4);
   });
+
+  it('stays in the hand that holds it when a second finger comes and goes', () => {
+    pressAt(HALF_SCREEN, 300);
+    fireEvent.pointerUp(tile, { isPrimary: false });
+    const heldAt = swing.angle();
+    moveTo(HALF_SCREEN + 300, 300);
+
+    expect(swing.angle()).toBeCloseTo(heldAt - Math.PI / 4);
+  });
 });

@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { hangAt } from './drawSwing';
+import { hangNow } from './drawSwing';
 import type { Swing } from './swing';
 import Tile from './Tile';
 
 /** What cuts the screen, from the middle of its top, and its tile. `drawSwing` turns them. */
 export default function Rope({ swing }: { swing: Swing }) {
-  const [opening] = useState(() => hangAt(swing.angle()));
+  const [opening] = useState(() => hangNow(swing));
   return (
     <div
       data-rope=""
