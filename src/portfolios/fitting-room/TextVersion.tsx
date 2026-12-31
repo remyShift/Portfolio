@@ -9,7 +9,7 @@ import { outfitAt } from './wardrobe';
 export default function TextVersion({ room }: { room: RoomWords }) {
   const { projects, career, contact, outfitLabel } = room;
   return (
-    <div className="grid gap-20 pb-20 text-lg leading-normal">
+    <div className="grid gap-20 pb-32 text-lg leading-normal">
       {projects.map((project) => (
         <Look key={project.id} stop={project.id} title={project.name} label={outfitLabel} outfit={project.outfit}>
           <ProjectStory project={project} />

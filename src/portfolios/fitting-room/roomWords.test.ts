@@ -59,3 +59,9 @@ describe.each(routing.locales)('the contact in %s', (locale) => {
     expect(roomWordsIn(locale, '2020-01-01').contact.text).not.toMatch(/\d{4}|\{\w+\}/);
   });
 });
+
+it.each(routing.locales)('names the button of the music for what it does, in %s', (locale) => {
+  const { play, stop } = roomWordsIn(locale).music;
+
+  expect(play).not.toBe(stop);
+});

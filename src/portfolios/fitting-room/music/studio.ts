@@ -20,7 +20,7 @@ const VOLUMES = { keys: 0.7, drums: 0.85, bass: 0.24 };
 const DISTORTION = { drive: 12, points: 1024, hertz: 4500 };
 const DUCKING = { volume: 0.35, seconds: 0.11 };
 const ROOM = { seconds: 2.6, fall: 3.4, send: 0.5, volume: 0.55 };
-/** The bells come back three times an eighth note later, at 140 beats a minute. */
+/** The bells come back a dotted quarter note later, at 140 beats a minute. */
 const ECHO = { delay: 0.643, feedback: 0.38, volume: 0.32 };
 /** Keeps the loudest hits under the limit, where the sound would crackle. */
 const LIMITER = { threshold: -9, ratio: 8, attack: 0.003, release: 0.12 };

@@ -61,5 +61,9 @@
     "title": "Shall we meet?",
     "text": "{availability}, front end or full stack, in Lyon or remote. Write to me, I'm getting dressed.",
     "write": "Write to me"
+  },
+  "music": {
+    "play": "Turn the sound on",
+    "stop": "Turn the sound off"
   }
 }
