@@ -5,7 +5,8 @@ import { orbitAt } from './orbit';
 
 const WIDE = 5;
 const LAST = STOPS.length - 1;
-const at = (place: number, project = 0, halfWidth = WIDE) => orbitAt(project, { place, floating: 0 }, halfWidth);
+const at = (place: number, project = 0, halfWidth = WIDE) =>
+  orbitAt(project, { place, floating: 0, adrift: 0 }, halfWidth);
 
 describe('the projects around the avatar', () => {
   it.each(PROJECTS_FROM_THE_LATEST)('come beside the avatar at their stop: %s', (project) => {
@@ -46,5 +47,14 @@ describe('the projects around the avatar', () => {
     const sizes = [...PROJECTS_FROM_THE_LATEST.keys()].map((project) => at(STOPS.indexOf('career'), project).size);
 
     expect(new Set(sizes)).toEqual(new Set([0]));
+  });
+
+  it('drift away and turn over without gravity, each its own way, and stay beside the avatar', () => {
+    const [kasten, next] = [0, 1].map((project) => orbitAt(project, { place: 1, floating: 0, adrift: 1 }, WIDE));
+
+    expect(Math.abs(kasten!.y - at(1).y)).toBeGreaterThan(0.2);
+    expect(Math.abs(kasten!.roll)).toBeGreaterThan(0.2);
+    expect(kasten!.roll).not.toBeCloseTo(next!.roll, 1);
+    expect(kasten!.x).toBe(at(1).x);
   });
 });

@@ -10,6 +10,7 @@ import SceneBoundary from '@/scene/SceneBoundary';
 import { useMotionPreference } from '@/scene/useMotionPreference';
 import { useMusic } from '@/scene/useMusic';
 import { useScrolledTour } from '@/scene/useScrolledTour';
+import GravityButton from './controls/GravityButton';
 import LanguageLink from './controls/LanguageLink';
 import MusicButton from './controls/MusicButton';
 import RoomBackdrop from './controls/RoomBackdrop';
@@ -56,8 +57,9 @@ export default function FittingRoomStage({ words }: { words: Translated<StageWor
         {unavailable}
       </p>
       <TextVersion room={room} title={title} tour={tour} wordsOnScreen={wordsOnScreen} />
-      <div className="stage:absolute stage:z-20 stage:px-4 pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] flex justify-center px-8 *:pointer-events-auto md:justify-start noscript:hidden">
+      <div className="stage:absolute stage:z-20 stage:px-4 pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] flex justify-center gap-2.5 px-4 *:pointer-events-auto md:justify-start md:px-8 noscript:hidden">
         <MusicButton music={music} labels={room.music} />
+        {!isUnavailable && <GravityButton tour={tour} label={room.weightless} />}
       </div>
     </>
   );

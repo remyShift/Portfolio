@@ -46,7 +46,38 @@ describe('the tour of the fitting room', () => {
     tour.followScroll(scrollOf('kasten') - 0.4);
     tour.advance(ONE_IMAGE);
 
-    expect(tour.moment()).toEqual({ place: STOPS.indexOf('kasten'), floating: 0 });
+    expect(tour.moment()).toMatchObject({ place: STOPS.indexOf('kasten'), floating: 0 });
+    expect(tour.isMoving()).toBe(false);
+  });
+
+  it('lets everything go little by little without gravity, then takes it back', () => {
+    const tour = createTour();
+    expect(tour.moment().adrift).toBe(0);
+
+    tour.switchGravity(false);
+    tour.advance(ONE_IMAGE);
+
+    expect(tour.hasGravity.get()).toBe(false);
+    expect(tour.moment().adrift).toBeGreaterThan(0);
+    expect(tour.moment().adrift).toBeLessThan(0.1);
+    tour.advance(LONG_ENOUGH * 2);
+    expect(tour.moment().adrift).toBe(1);
+    tour.switchGravity(true);
+    tour.advance(LONG_ENOUGH * 2);
+    expect(tour.moment().adrift).toBe(0);
+  });
+
+  it('loses its gravity at once for who prefers less motion, and draws it', () => {
+    const tour = createTour();
+    tour.preferLessMotion(true);
+    let changes = 0;
+    tour.onChange(() => (changes += 1));
+
+    tour.switchGravity(false);
+    tour.advance(ONE_IMAGE);
+
+    expect(changes).toBe(1);
+    expect(tour.moment()).toMatchObject({ floating: 0, adrift: 1 });
     expect(tour.isMoving()).toBe(false);
   });
 

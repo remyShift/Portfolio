@@ -16,7 +16,7 @@ function visit(shown: 'kasten' | 'kicksfolio') {
   camera.position.z = 16;
   camera.updateMatrixWorld();
   const pictures = createPictures({ onPicture: () => undefined });
-  pictures.show({ place: STOPS.indexOf(shown), floating: 0 }, 5);
+  pictures.show({ place: STOPS.indexOf(shown), floating: 0, adrift: 0 }, 5);
   pictures.group.updateMatrixWorld(true);
 
   const over = (project: (typeof STOPS)[number]) => {

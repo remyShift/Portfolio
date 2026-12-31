@@ -6,7 +6,7 @@ import { createSkeleton, type JointName } from './skeleton';
 
 function skeletonAt(stop: (typeof STOPS)[number]) {
   const skeleton = createSkeleton();
-  skeleton.take(poseAt({ place: STOPS.indexOf(stop), floating: 0 }));
+  skeleton.take(poseAt({ place: STOPS.indexOf(stop), floating: 0, adrift: 0 }));
   skeleton.root.updateMatrixWorld(true);
   const heightOf = (joint: JointName) => skeleton.joints[joint].getWorldPosition(new Vector3()).y;
   return { skeleton, heightOf };
