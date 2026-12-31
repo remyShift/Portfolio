@@ -1,0 +1,27 @@
+# One inflated line writes the greeting and draws the projects
+
+The greeting is a portfolio where a single inflated line draws everything. On arrival it writes a word, waits, erases it and starts again in another language, as a new Apple device does: French, English, Korean, Spanish, Italian and Japanese, the language of the visitor first. As the page scrolls, the line twists into the drawing of each project of `PROJECTS`, then into stairs with a step for each part of the career (ADR 0014). It ends on a greeting again, because « salut » is also how people part in French. It answers at `/fr/hello` and `/en/hello`, and its name in the code is `hello`.
+
+The line is a domain, in plain TypeScript. A word or a drawing is a list of strokes, and every one of them becomes the same number of beads, so any of them can turn into any other. A bead without ink is where the pen is lifted: that is how one line writes Korean and Japanese, which take several strokes. The scene only inflates the beads into a tube, in React Three Fiber (ADR 0006).
+
+Behind it, the wall is made of inflated waves, welded along their edges. Their seams, their creases and their grain are worked out by the shader at each point of the wall, without any image, so nothing repeats however long the page is.
+
+There are three colours, and the visitor changes them on the page: silver on orange, red on lavender blue, cobalt on chalk. Rémy chose the waves on 31 December 2026, and kept the three colours.
+
+The words come first: the page is its text version, in the order of what the line draws, until the scene comes behind it.
+
+## Considered Options
+
+- **A font, extruded:** rejected. A letter would be a shape and not a line, so it could neither be written nor turn into something else.
+- **A wall of quilted diamonds:** rejected by Rémy, who feared that it would look repetitive.
+- **A stretched canvas or a coat of plaster behind the line:** rejected by Rémy, who compared the three.
+- **Waves painted in an image:** rejected. The image shows where it repeats on a long page, and it has to be large to stay sharp.
+- **Pink, as in the first mock-up:** rejected by Rémy.
+- **A single colour:** rejected by Rémy, who prefers to let the visitor choose.
+
+## Consequences
+
+- A new project needs its drawing in `drawings.ts`: TypeScript refuses a project without one.
+- The Korean and the Japanese were drawn by hand by someone who does not write them. They have to be read by someone who does before the portfolio joins the wheel.
+- The tube is built again at each image while the line moves. How smooth it is has yet to be measured on a real iPhone.
+- The greeting joins the wheel once it is finished (ADR 0011).

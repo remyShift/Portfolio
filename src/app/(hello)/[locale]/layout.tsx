@@ -6,6 +6,7 @@ import { routing } from '@/i18n/routing';
 import LanguageProvider from '@/language/LanguageProvider';
 import { iconOf } from '@/lib/tabIcons';
 import { SITE_URL } from '@/lib/siteUrls';
+import { FONT_VARIABLES } from '@/portfolios/hello/fonts';
 import '@/portfolios/hello/hello.css';
 import type { Locale } from '@/types/locale';
 import PageHistory from '@/wheel/PageHistory';
@@ -20,7 +21,7 @@ export const dynamicParams = false;
 export const revalidate = 3600;
 
 export const viewport: Viewport = {
-  themeColor: '#1330e6',
+  themeColor: '#f04a12',
 };
 
 export const metadata: Metadata = {
@@ -43,7 +44,7 @@ export default async function RootLayout({
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className="font-sans">
+    <html lang={locale} className={`${FONT_VARIABLES} font-sans font-medium`}>
       <body className="bg-ground text-ink">
         <WheelView />
         <PageHistory />
