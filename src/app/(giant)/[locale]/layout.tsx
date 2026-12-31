@@ -6,6 +6,7 @@ import { routing } from '@/i18n/routing';
 import LanguageProvider from '@/language/LanguageProvider';
 import { iconOf } from '@/lib/tabIcons';
 import { SITE_URL } from '@/lib/siteUrls';
+import { FONT_VARIABLES } from '@/portfolios/giant/fonts';
 import '@/portfolios/giant/giant.css';
 import type { Locale } from '@/types/locale';
 import PageHistory from '@/wheel/PageHistory';
@@ -43,7 +44,7 @@ export default async function RootLayout({
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className="font-sans">
+    <html lang={locale} className={`${FONT_VARIABLES} font-sans font-medium`}>
       <body className="bg-ground text-ink">
         <WheelView />
         <PageHistory />

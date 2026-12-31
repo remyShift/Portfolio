@@ -1,0 +1,82 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { EMAIL_ADDRESS } from '@/content/facts';
+import LanguageProvider from '@/language/LanguageProvider';
+/* eslint-disable no-restricted-imports -- messages/ sits at the root, outside src/ and its @/ alias */
+import en from '../../../messages/en.json';
+import fr from '../../../messages/fr.json';
+/* eslint-enable no-restricted-imports -- only these two imports leave the folder */
+import GiantPage from './GiantPage';
+import { giantWordsIn } from './giantWords';
+
+const WORDS = {
+  fr: { ...fr.giant, wheel: fr.wheel.link, giant: giantWordsIn('fr') },
+  en: { ...en.giant, wheel: en.wheel.link, giant: giantWordsIn('en') },
+};
+
+describe('the page of the giant', () => {
+  const page = (
+    <LanguageProvider locale="fr">
+      <GiantPage words={WORDS} />
+    </LanguageProvider>
+  );
+  const { jacket, jeans, sneakers } = WORDS.fr.giant;
+  const regionOf = (name: string) => within(screen.getByRole('region', { name }));
+  const titlesIn = (name: string) =>
+    regionOf(name)
+      .getAllByRole('heading', { level: 3 })
+      .map(({ textContent }) => textContent);
+
+  it('goes down the clothes: the projects in the jacket, then the career on the jeans', () => {
+    render(page);
+
+    expect(titlesIn(jacket.title)).toEqual(jacket.tags.map(({ name }) => name));
+    expect(titlesIn(jeans.title)).toEqual(jeans.patches.map(({ title }) => title));
+  });
+
+  it('says everything that the clothes hold', () => {
+    const { container } = render(page);
+
+    const said = [
+      WORDS.fr.giant.welcome,
+      ...[jacket, jeans].map(({ line }) => line),
+      ...jacket.tags.flatMap(({ line, story, stack }) => [line, story, stack]),
+      ...jeans.patches.flatMap(({ months, text }) => [months, text]),
+      sneakers.text,
+    ];
+    // Why: the matcher reads the unbreakable spaces of French as plain ones.
+    for (const words of said) expect(container).toHaveTextContent(words.replaceAll('\u00a0', ' '));
+  });
+
+  it('leads to the work, to the talk and to the address of Rémy, each by its own name', () => {
+    render(page);
+    const linksIn = (name: string) =>
+      regionOf(name)
+        .getAllByRole('link')
+        .map((link) => ({ label: link.textContent, url: link.getAttribute('href') }));
+
+    expect(linksIn(jacket.title)).toEqual(jacket.tags.flatMap(({ link }) => link ?? []));
+    expect(linksIn(jeans.title)).toEqual(jeans.patches.flatMap(({ link }) => link ?? []));
+    expect(linksIn(sneakers.title)).toEqual([{ label: sneakers.write, url: `mailto:${EMAIL_ADDRESS}` }]);
+  });
+
+  it('leads back to the wheel in the language of the visitor, before anything else', () => {
+    render(page);
+
+    const [first] = screen.getAllByRole('link');
+    expect(first).toHaveAccessibleName(fr.wheel.link);
+    expect(first).toHaveAttribute('href', '/fr');
+  });
+
+  it('changes its language in place', async () => {
+    const user = userEvent.setup();
+    render(page);
+
+    await user.click(screen.getByRole('link', { name: fr.giant.otherLanguage }));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(en.giant.title);
+    expect(document.title).toBe(en.giant.title);
+    expect(screen.getByRole('link', { name: en.giant.otherLanguage })).toHaveAttribute('href', '/fr/giant');
+  });
+});
