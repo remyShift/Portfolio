@@ -1,0 +1,121 @@
+# The form of Pages CMS (app.pagescms.org) for the career, where Rémy adds an experience or changes its words (ADR 0014).
+# It erases from the file whatever has no field here.
+settings: false
+
+components:
+  title:
+    type: string
+    label: Titre
+    options: { maxlength: 27 }
+  text:
+    type: text
+    label: Texte
+    options: { maxlength: 160 }
+  story:
+    type: text
+    label: Histoire
+    description: Une ligne vide sépare deux paragraphes. À remplir dans les deux langues, ou dans aucune.
+
+  shared_words:
+    type: object
+    required: true
+    fields:
+      - { name: title, component: title, required: true }
+      - name: text
+        component: text
+        required: true
+        description: Une ou deux phrases, sans date ni lien, en 160 caractères au plus.
+      - name: story
+        component: story
+        label: Histoire (facultatif)
+  gameboy_words:
+    type: object
+    fields:
+      - { name: title, component: title }
+      - { name: story, component: story }
+  building_words:
+    type: object
+    fields:
+      - { name: title, component: title }
+      - { name: text, component: text }
+      - { name: story, component: story }
+  short_words:
+    type: object
+    fields:
+      - { name: title, component: title }
+      - { name: text, component: text }
+
+content:
+  - name: experiences
+    label: Expériences
+    type: file
+    path: src/content/experiences.json
+    format: json
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{fields.fr.title} ({fields.from})'
+    commit:
+      templates:
+        update: 'feat: update the career'
+    fields:
+      - name: id
+        label: Identifiant
+        description: Un nom court et unique, en minuscules, sans accent ni espace. Ne plus le changer ensuite, les dessins s'en servent.
+        type: string
+        required: true
+        pattern:
+          regex: '^[a-z0-9]+(-[a-z0-9]+)*$'
+          message: des minuscules, des chiffres et des tirets seulement
+      - name: from
+        label: Début
+        description: L'année puis le mois, comme 2027-03. Rien avant Maximo, en septembre 2020.
+        type: string
+        required: true
+        pattern:
+          regex: '^20\d\d-(0[1-9]|1[0-2])$'
+          message: l'année puis le mois, comme 2027-03
+      - name: until
+        label: Fin
+        description: Comme 2027-09. Vide pour une expérience d'un seul mois ou en cours.
+        type: string
+        pattern:
+          regex: '^20\d\d-(0[1-9]|1[0-2])$'
+          message: l'année puis le mois, comme 2027-09
+      - name: fr
+        label: En français, partout
+        component: shared_words
+      - name: en
+        label: En anglais, partout
+        component: shared_words
+      - name: variants
+        label: Les mots d'un seul portfolio (facultatif)
+        description: Ce qui reste vide reprend les mots écrits plus haut.
+        type: object
+        collapsible: { collapsed: true }
+        fields:
+          - name: gameboy
+            label: GameBoy
+            type: object
+            fields:
+              - { name: fr, label: En français, component: gameboy_words }
+              - { name: en, label: En anglais, component: gameboy_words }
+          - name: door-to-door
+            label: Porte-à-porte
+            description: Le titre est écrit sur la plaque de la porte. Un nom court s'y lit mieux, comme Spash.
+            type: object
+            fields:
+              - { name: fr, label: En français, component: building_words }
+              - { name: en, label: En anglais, component: building_words }
+          - name: sneakers
+            label: Pile de sneakers
+            type: object
+            fields:
+              - { name: fr, label: En français, component: short_words }
+              - { name: en, label: En anglais, component: short_words }
+          - name: shift24
+            label: Supérette
+            type: object
+            fields:
+              - { name: fr, label: En français, component: short_words }
+              - { name: en, label: En anglais, component: short_words }

@@ -92,6 +92,11 @@ describe('the file of the experiences', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  // Why: the gauge of the pile starts in January 2020, and every portfolio starts with this step.
+  it('starts with Maximo: nothing has its place before', () => {
+    expect(fromTheLatest(EXPERIENCES).at(-1)?.id).toBe('maximo');
+  });
+
   it.each(EXPERIENCES)('writes the months of $id as 2026-05, the first one before the last', (experience) => {
     const { from, until = from } = periodOfExperience(experience);
 

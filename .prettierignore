@@ -5,3 +5,5 @@ next-env.d.ts
 public
 .claude/worktrees
 *.md
+# Written by the form of Pages CMS, which leaves no new line at its end.
+src/content/experiences.json

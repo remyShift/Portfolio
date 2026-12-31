@@ -2,7 +2,7 @@
 
 An experience is one entry of `src/content/experiences.json`: its months, then its title, its text and, when there is more to tell, its story, in French and in English. Every portfolio that tells the career reads that entry, so adding one adds it everywhere. A portfolio that says it differently has its own words in `variants`, under its name, and takes the shared ones for whatever it leaves out. Rémy chose it on 31 December 2026, to add an experience or change its words by himself, without paying for a session of Claude.
 
-He edits the file through a form, Pages CMS, which commits to a branch of the repository. The CI then refuses a missing language, a month that is not one, or a text too long for where it is shown.
+He edits the file through a form, Pages CMS, described in `.pages.yml`, which commits to a branch of the repository. The form, then the CI, refuse a missing language, a month that is not one, or a text too long for where it is shown.
 
 This changes ADR 0003 for the career only. The words of the projects still belong to each portfolio.
 
@@ -18,6 +18,8 @@ A step that nobody has drawn still has its place. On the mountain it stands besi
 ## Consequences
 
 - The order comes from the months, not from the file.
+- The form writes the whole file again and erases what it has no field for. A test compares the two, so a new portfolio or a new key starts with its field in `.pages.yml`.
+- Pages CMS, a service of someone else, can write in the repository. `main` is protected, so whatever it writes goes through a pull request and the CI.
 - Kasten and KicksFolio are in the file for their months, but the pile and the shop leave them out of the career: they have their box and their fridge (ADR 0011, ADR 0013).
 - Both tries at School 42 are two steps, behind one door of the building: the words of that door are those of the first one.
 - The title is what the plate of a door says, in smaller letters when it is long. A short name for the building goes in its variant.

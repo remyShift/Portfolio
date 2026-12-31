@@ -52,7 +52,7 @@ describe('the mountain played with the buttons', () => {
     expect(place()).not.toBe(LATEST);
     expect(place()).not.toBe('maximo');
 
-    letTimePass(6);
+    letTimePass(CAREER_STEPS.length);
     expect(place()).toBe('maximo');
   });
 

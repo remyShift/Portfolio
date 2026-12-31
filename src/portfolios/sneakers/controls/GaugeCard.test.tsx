@@ -14,6 +14,7 @@ const { controls } = PILE_WORDS;
 // Why: the matcher reads the unbreakable spaces of French as plain ones.
 const plain = (text: string) => text.replaceAll('\u00a0', ' ');
 
+const [, SECOND_STEP] = MEASURED_STEPS as [string, string];
 const LONG_AFTER_THE_LAST_STEP = 1000;
 
 function renderAt(stop: Stop, pile = PILE_WORDS) {
@@ -44,8 +45,8 @@ describe('the card of the gauge', () => {
 
     act(() => tour.gauge.goForward());
 
-    const said = screen.getByText(plain(wordsOf('first-piscine').text)).closest('[aria-live="polite"]');
-    expect(said).toHaveTextContent(plain(wordsOf('first-piscine').title));
+    const said = screen.getByText(plain(wordsOf(SECOND_STEP).text)).closest('[aria-live="polite"]');
+    expect(said).toHaveTextContent(plain(wordsOf(SECOND_STEP).title));
   });
 
   it('goes to the next step and back with its arrows', async () => {
@@ -56,7 +57,7 @@ describe('the card of the gauge', () => {
     await user.click(screen.getByRole('button', { name: controls.nextStep }));
     await user.click(screen.getByRole('button', { name: controls.previousStep }));
 
-    expect(tour.gauge.step.get()).toBe('first-piscine');
+    expect(tour.gauge.step.get()).toBe(SECOND_STEP);
   });
 
   it('has no step before the first one', () => {

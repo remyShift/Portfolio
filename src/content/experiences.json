@@ -55,7 +55,7 @@
     "until": "2026-12",
     "fr": {
       "title": "Mission chez Oli's Lab",
-      "text": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. J'ai porté le nouveau CMS et travaillé sur la recherche, le panier et la commande.",
+      "text": "Une boutique en ligne à reconstruire en équipe, sans baisser le rideau. J'ai porté le nouveau CMS et travaillé sur la recherche, le panier et la commande.",
       "story": "Refaire une boutique de cosmétiques pendant que les clients achètent. En équipe, on remplaçait petit à petit un ancien code React et Express par Next.js, TypeScript et un nouveau CMS. De l'extérieur, presque rien ne devait changer.\n\nJ'ai porté le nouveau CMS, du premier prototype à la mise en place avec l'équipe, et travaillé sur la recherche, le panier et la commande. On a aussi monté les tests automatisés, pour toucher au code d'une boutique ouverte sans croiser les doigts."
     },
     "en": {
@@ -64,14 +64,6 @@
       "story": "Rebuilding a cosmetics store while people are shopping in it. As a team, we were replacing older React and Express code, bit by bit, with Next.js, TypeScript and a new CMS. From the outside, almost nothing was meant to change.\n\nI led the way on the new CMS, from the first prototype to building it with the team, and worked on search, the cart and checkout. We also set up the automated tests, to change the code of a live store without crossing our fingers."
     },
     "variants": {
-      "sneakers": {
-        "fr": {
-          "text": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. Son histoire est dans sa boîte."
-        },
-        "en": {
-          "text": "An online store to rebuild as a team, without ever closing up shop. Its story is in its box."
-        }
-      },
       "gameboy": {
         "fr": {
           "story": "Une mission freelance dans une équipe de développeurs. On reconstruisait une boutique de cosmétiques en ligne pendant qu'elle tournait, et de l'extérieur presque rien ne devait changer. La cartouche raconte le reste."
@@ -89,6 +81,14 @@
         "en": {
           "title": "Oli's Lab",
           "text": "An online store to rebuild as a team, without ever closing up shop. If the customers didn't notice a thing, we did it right."
+        }
+      },
+      "sneakers": {
+        "fr": {
+          "text": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. Son histoire est dans sa boîte."
+        },
+        "en": {
+          "text": "An online store to rebuild as a team, without ever closing up shop. Its story is in its box."
         }
       }
     }
