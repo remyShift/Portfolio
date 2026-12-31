@@ -8,7 +8,7 @@ There is no 3D here, so no text version either. The questions and the answers ar
 
 ## Considered Options
 
-- **A scene of three.js, as in the other portfolios:** rejected. A string, a tile and two flat sides need no camera and no light, and the page sends about 45 kB less JavaScript than those of the other portfolios.
+- **A scene of three.js, as in the other portfolios:** rejected. A string, a tile and two flat sides need no camera and no light, and without them the page sends 160 kB of JavaScript, when the other portfolios send about 410.
 - **A `TextVersion.tsx` beside the scene, as in the other portfolios (ADR 0002):** rejected. It exists because a canvas cannot be read. Here it would say everything twice.
 - **Canvas, or screen print, as the material:** shown to Rémy on 31 December 2026, who chose the paint.
 - **A texture for each colour:** rejected. Six pictures to download, for a relief that is the same.
