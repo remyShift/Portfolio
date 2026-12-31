@@ -63,7 +63,13 @@
     "write": "Write to me"
   },
   "music": {
-    "play": "Turn the sound on",
-    "stop": "Turn the sound off"
-  }
+    "play": "Play music",
+    "stop": "Stop music"
+  },
+  "rail": {
+    "label": "Go to",
+    "start": "Start"
+  },
+  "weightless": "Zero gravity",
+  "scroll": "Scroll, I get changed"
 }

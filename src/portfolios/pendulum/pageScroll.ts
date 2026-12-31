@@ -24,6 +24,7 @@ export function pageLengthFor(lastStop: number): number {
   return lastStop * FROM_STOP_TO_STOP + STOP;
 }
 
+/** To the middle of the stop. To the very top for the home page, where the rope is free only there. */
 export function scrollToStop(stop: number): number {
-  return stop * FROM_STOP_TO_STOP + STOP * MIDDLE;
+  return stop === 0 ? 0 : stop * FROM_STOP_TO_STOP + STOP * MIDDLE;
 }

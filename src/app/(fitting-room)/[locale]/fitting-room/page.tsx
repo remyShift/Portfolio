@@ -26,6 +26,7 @@ async function stageWordsIn(locale: Locale): Promise<StageWords> {
     title: t('title'),
     otherLanguage: t('otherLanguage'),
     wheel: tWheel('link'),
+    unavailable: t('unavailable'),
     room: roomWordsIn(locale),
   };
 }

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Question } from './questions';
 
 interface Look {
@@ -7,7 +8,10 @@ interface Look {
   pictureFocus?: string;
 }
 
-/** Every question is asked on the same paint, and each answer has its own. */
+/** Of every question, and of what brings a client here. */
+export const QUESTION_LOOK: CSSProperties = { background: 'var(--color-question)', color: 'var(--color-question-ink)' };
+
+/** Each answer has its own paint. */
 export const ANSWER_LOOKS: Record<Question, Look> = {
   rebuild: { paint: '#c4122f', ink: '#fff4e6' },
   app: { paint: '#f7a823', ink: '#1c1033', pictureFocus: '50% 40%' },
