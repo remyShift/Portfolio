@@ -21,13 +21,15 @@ export default function Caption({ tour, title, reel, openRef }: CaptionProps) {
   const inView = useObservable(tour.stop);
   const frame = reel.frames.find(({ id }) => id === inView) ?? reel.frames[0];
   return (
-    <div data-testid="caption" className="grid justify-items-start gap-3 sm:gap-4">
+    <div data-testid="caption" className="short:gap-3 grid justify-items-start gap-3 sm:gap-4">
       {/* Why a key: the words come into focus again with each frame, like those of a projector. */}
       <div key={frame.id} aria-hidden="true" className="motion-safe:animate-focus grid gap-2 sm:gap-3">
-        <p className="font-display text-[clamp(1.75rem,4vw,4rem)] leading-[0.95] text-balance">
+        <p className="font-display short:text-[1.625rem] text-[clamp(1.75rem,4vw,4rem)] leading-[0.95] text-balance">
           {frame.title || title}
         </p>
-        <p className="max-w-[34ch] text-[0.9375rem] leading-snug font-medium sm:text-lg">{frame.text}</p>
+        <p className="short:text-[0.9375rem] max-w-[34ch] text-[0.9375rem] leading-snug font-medium sm:text-lg">
+          {frame.text}
+        </p>
       </div>
       <div className="flex flex-wrap gap-2">
         {/* Why first: it stays under the finger from one frame to the next. */}

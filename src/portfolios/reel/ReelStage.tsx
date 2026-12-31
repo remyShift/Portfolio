@@ -138,10 +138,10 @@ function AroundTheFilm({ tour, title, reel, openRef }: AroundTheFilmProps) {
   return (
     // As high as what the browser shows: its bars do not cover what is at the bottom.
     <div className="pointer-events-none absolute inset-x-0 top-0 h-dvh">
-      <div className="absolute top-16 left-4 sm:top-[12vh] sm:left-[4vw]">
+      <div className="short:top-14 absolute top-16 left-4 sm:top-[12vh] sm:left-[4vw]">
         <FilmDate tour={tour} strip={reel.frames} />
       </div>
-      <div className="absolute inset-x-4 bottom-5 sm:right-auto sm:bottom-[7vh] sm:left-[4vw] sm:w-[min(26rem,33vw)]">
+      <div className="short:bottom-4 short:w-[44vw] absolute inset-x-4 bottom-5 sm:inset-x-[4vw] sm:bottom-[7vh] sm:landscape:w-[min(26rem,33vw)]">
         <Caption tour={tour} title={title} reel={reel} openRef={openRef} />
       </div>
     </div>

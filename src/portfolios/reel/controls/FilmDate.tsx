@@ -11,10 +11,10 @@ export default function FilmDate({ tour, strip }: { tour: Tour; strip: Strip }) 
   const date = new Date(month);
   return (
     <p data-testid="date" aria-hidden="true" className="font-medium tabular-nums">
-      <span className="block text-sm sm:text-lg">
+      <span className="short:text-sm block text-sm sm:text-lg">
         {new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(date)}
       </span>
-      <span className="font-display block text-[clamp(2.75rem,10vw,10.5rem)] leading-[0.9]">
+      <span className="font-display short:text-[2.75rem] block text-[clamp(2.75rem,10vw,10.5rem)] leading-[0.9]">
         {date.getUTCFullYear()}
       </span>
     </p>

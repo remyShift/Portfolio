@@ -4,6 +4,9 @@
 @source '../../app/(reel)';
 @source '../../scene';
 
+/* A phone on its side: the date and the words share the little height there is. */
+@custom-variant short (@media (height < 36rem) and (orientation: landscape));
+
 @theme inline {
   --font-text: var(--font-schibsted-grotesk), sans-serif;
   --font-display: var(--font-bowlby-one), sans-serif;
