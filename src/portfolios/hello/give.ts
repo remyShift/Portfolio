@@ -20,10 +20,9 @@ interface Push extends Point {
 // Of the spring that brings each bead back. It goes a little too far, as a balloon does.
 const STIFFNESS = 190;
 const DAMPING = 13;
-// How far a bead right under the finger goes.
-const STRENGTH = 0.32;
-// The larger, the further the finger is felt.
-const REACH = 0.3;
+// In the units of a drawing: how far a bead right under the finger goes, and how far the finger is felt.
+const STRENGTH = 0.5;
+const REACH = 0.85;
 // Why: right under the finger, no way out is better than another, and the line would jump from side to side.
 const UNDER_THE_FINGER = 0.05;
 
@@ -38,7 +37,8 @@ export function createGive(): Give {
       isMoving = true;
     },
     advance: (line, elapsed) => {
-      const pushed = line.map((bead, index) => pushAfter(pushes[index] ?? STILL, wayOut(bead, finger), elapsed));
+      const scale = Math.max(...line.map(({ ink }) => ink));
+      const pushed = line.map((bead, index) => pushAfter(pushes[index] ?? STILL, wayOut(bead, finger, scale), elapsed));
       isMoving = pushed.some(({ x, y }, index) => {
         const before = pushes[index] ?? STILL;
         return Math.hypot(x - before.x, y - before.y) > TOO_LITTLE_TO_SEE * elapsed;
@@ -59,13 +59,14 @@ const TOO_LITTLE_TO_SEE = 0.0005;
 
 const STILL: Push = { x: 0, y: 0, speedX: 0, speedY: 0 };
 
-/** Where the finger wants the bead, from its place. */
-function wayOut({ x, y }: Bead, finger: Point | null): Point {
-  if (!finger) return STILL;
-  const [awayX, awayY] = [x - finger.x, y - finger.y];
+/** Where the finger wants the bead, from its place. `scale` is how large the line is on the screen. */
+function wayOut({ x, y }: Bead, finger: Point | null, scale: number): Point {
+  if (!finger || scale === 0) return STILL;
+  const [awayX, awayY] = [(x - finger.x) / scale, (y - finger.y) / scale];
   const distance = Math.hypot(awayX, awayY);
-  const push = (Math.exp(-(distance * distance) / REACH) * STRENGTH) / (distance + UNDER_THE_FINGER);
-  return { x: awayX * push, y: awayY * push };
+  const felt = distance / REACH;
+  const push = (Math.exp(-(felt * felt)) * STRENGTH) / (distance + UNDER_THE_FINGER);
+  return { x: awayX * push * scale, y: awayY * push * scale };
 }
 
 function pushAfter({ x, y, speedX, speedY }: Push, goal: Point, elapsed: number): Push {

@@ -50,4 +50,16 @@ describe('the line under a finger', () => {
     give.touch({ x: 1, y: 0.1 });
     expect(give.isMoving()).toBe(true);
   });
+
+  it('gives way as much as it is large, since a wide screen shows it larger than a phone', () => {
+    const pushed = (scale: number) => {
+      const line = LINE.map(({ x, y, z, ink }) => ({ x: x * scale, y: y * scale, z: z * scale, ink: ink * scale }));
+      const give = createGive();
+      give.touch({ x: 0, y: 0.1 * scale });
+      for (let image = 0; image < 60; image += 1) give.advance(line, IMAGE);
+      return give.bend(line)[MIDDLE]!.y;
+    };
+
+    expect(pushed(2)).toBeCloseTo(2 * pushed(1), 5);
+  });
 });
