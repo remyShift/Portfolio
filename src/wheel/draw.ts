@@ -49,6 +49,8 @@ export interface Draw {
   choose: (portfolio: PortfolioOnTheWheel) => void;
   /** Lets this many seconds pass. */
   advance: (elapsed: number) => void;
+  /** The portfolio under the wheel can be seen, or takes too long: the wheel goes away. */
+  reveal: () => void;
   /** Straight to the portfolio under the wheel: the wheel cannot be drawn. */
   skip: () => void;
   /** Straight to it too, unless the wheel came in the meantime. */
@@ -70,7 +72,7 @@ export function createDraw(loaded: PortfolioOnTheWheel, chance: () => number): D
 
   return {
     ...{ stage, portfolio, isLoaded, isWheelExpected, seconds, secondsLeft, turned: turning.turned },
-    ...{ opening: openingOf({ stage, isLoaded }), ...byHand(wheel, chance), ...waysIn(wheel, isLoaded) },
+    ...{ opening: openingOf({ stage }), ...byHand(wheel, chance), ...waysIn(wheel, isLoaded) },
     awaitWheel: () => {
       if (!isAt('arriving')) return;
       isWheelExpected.set(true);
@@ -82,6 +84,9 @@ export function createDraw(loaded: PortfolioOnTheWheel, chance: () => number): D
       turning.arrive();
     },
     advance: (elapsed) => turning.advance(stages.advance(elapsed)),
+    reveal: () => {
+      if (isAt('waking')) goTo('over');
+    },
     skip: () => {
       portfolio.set(loaded);
       goTo('over');
@@ -146,7 +151,7 @@ function waysIn(
   const goIn = () => {
     // Why: the camera goes to the top, and a hand may have turned the wheel since it stopped.
     turning.rollTo(portfolio.get());
-    goTo('entering', { after: ENTRY_SECONDS, next: isLoaded() ? 'over' : 'leaving' });
+    goTo('entering', { after: ENTRY_SECONDS, next: isLoaded() ? 'waking' : 'leaving' });
   };
 
   return {
@@ -169,19 +174,19 @@ function waysIn(
   };
 }
 
-type Opening = Pick<Draw, 'stage' | 'isLoaded'>;
+type Staged = Pick<Draw, 'stage'>;
 
-function openingOf(draw: Opening): Promise<WayIn> {
+function openingOf(draw: Staged): Promise<WayIn> {
   return new Promise((resolve) => {
     draw.stage.subscribe(() => {
-      if (isOpen(draw)) resolve(draw.stage.get() === 'entering' ? 'through the wheel' : 'without the wheel');
+      if (isOpen(draw)) resolve(draw.stage.get() === 'waking' ? 'through the wheel' : 'without the wheel');
     });
   });
 }
 
 /** Whether the portfolio under the wheel is there, even if the wheel still hides it. */
-export function isOpen({ stage, isLoaded }: Opening): boolean {
-  return stage.get() === 'over' || (stage.get() === 'entering' && isLoaded());
+export function isOpen({ stage }: Staged): boolean {
+  return stage.get() === 'waking' || stage.get() === 'over';
 }
 
 const HAS_LANGUAGES: Record<Stage, boolean> = {
@@ -193,10 +198,11 @@ const HAS_LANGUAGES: Record<Stage, boolean> = {
   choosing: true,
   entering: false,
   leaving: false,
+  waking: false,
   over: false,
 };
 
 /** Whether the visitor can change the language: in front of the wheel, but not on their way into a portfolio. */
-export function canChangeLanguage({ stage }: Pick<Draw, 'stage'>): boolean {
+export function canChangeLanguage({ stage }: Staged): boolean {
   return HAS_LANGUAGES[stage.get()];
 }

@@ -3,7 +3,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { extend, type RootState, useFrame, useThree } from '@react-three/fiber';
 import { DirectionalLight, Euler, MathUtils, Mesh, type Object3D, PlaneGeometry, ShadowMaterial } from 'three';
+import { contextOf } from '@/scene/canvases';
 import SceneCanvas from '@/scene/SceneCanvas';
+import { useFirstImage } from '@/scene/sceneArrival';
 import { useModel } from '@/scene/useModel';
 import { useReflections } from '@/scene/useReflections';
 import { type Draw, SEATS } from '../draw';
@@ -32,6 +34,8 @@ const GROUND = -5.06;
 
 interface WheelSceneProps {
   draw: Draw;
+  /** The camera is in the portfolio under the wheel. Given what it sees then. */
+  onIn: (image: HTMLCanvasElement) => void;
   /** The camera is in a portfolio of another page. Given what it sees then, as the address of an image. */
   onLeave: (view: string) => void;
   onFailure: (reason: unknown) => void;
@@ -81,7 +85,7 @@ interface WheelProps extends Omit<WheelSceneProps, 'onFailure'> {
   model: Object3D;
 }
 
-function Wheel({ model, draw, onLeave }: WheelProps) {
+function Wheel({ model, draw, onIn, onLeave }: WheelProps) {
   const wheelRef = useRef<AssembledWheel>(null);
   const momentRef = useRef<Moment>(STARTING_MOMENT);
   const isDrawnRef = useRef(false);
@@ -94,6 +98,7 @@ function Wheel({ model, draw, onLeave }: WheelProps) {
     return wheel.dispose;
   }, [model]);
 
+  useFirstImage();
   useEffect(() => draw.stage.subscribe(invalidate), [draw, invalidate]);
 
   useFrame((scene, elapsed) => {
@@ -112,7 +117,10 @@ function Wheel({ model, draw, onLeave }: WheelProps) {
     aimCamera(scene, { wheel, draw, moment });
 
     // Why once: the wheel can be drawn again while the browser leaves, and each departure is a page to go back through.
-    if (moment.stage === 'leaving' && before.stage !== 'leaving') onLeave(pictureOf(scene));
+    if (moment.stage !== before.stage) {
+      if (moment.stage === 'waking') onIn(copyOf(scene));
+      if (moment.stage === 'leaving') onLeave(pictureOf(scene));
+    }
     if (moment.stage === 'waiting' || !moment.isAtRest) scene.invalidate();
   });
 
@@ -128,8 +136,22 @@ function aimCamera(
   placeCamera(camera, shotAt(shots, moment));
 }
 
-/** What the camera sees. Why drawn here: a browser throws a drawing away as soon as it has shown it. */
-function pictureOf({ gl, scene, camera }: RootState): string {
+/** What the camera sees, for this page. Why not an address as for another one: the browser takes time to read it, and nothing would show. */
+function copyOf(state: RootState): HTMLCanvasElement {
+  const seen = seenBy(state);
+  const copy = document.createElement('canvas');
+  Object.assign(copy, { width: seen.width, height: seen.height });
+  contextOf(copy).drawImage(seen, 0, 0);
+  return copy;
+}
+
+/** What the camera sees, as the address of an image. */
+function pictureOf(state: RootState): string {
+  return seenBy(state).toDataURL('image/jpeg', 0.8);
+}
+
+/** Why drawn here: a browser throws a drawing away as soon as it has shown it. */
+function seenBy({ gl, scene, camera }: RootState): HTMLCanvasElement {
   gl.render(scene, camera);
-  return gl.domElement.toDataURL('image/jpeg', 0.8);
+  return gl.domElement;
 }

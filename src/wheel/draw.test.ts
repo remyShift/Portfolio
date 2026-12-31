@@ -274,14 +274,30 @@ describe('the result', () => {
 });
 
 describe('the way in', () => {
-  it('opens the portfolio under the wheel, then is over', () => {
+  it('ends on the last image of the wheel, while the portfolio under it starts', () => {
     const draw = drawAt('stopped');
 
     draw.enter();
     expect(draw.stage.get()).toBe('entering');
 
     letPass(ENTRY_SECONDS + 0.1, draw);
+    expect(draw.stage.get()).toBe('waking');
+  });
+
+  it('is over once the portfolio can be seen', () => {
+    const draw = drawAt('waking');
+
+    draw.reveal();
+
     expect(draw.stage.get()).toBe('over');
+  });
+
+  it.each(['still', 'stopped', 'entering'] as const)('does not reveal a portfolio that sleeps: %s', (stage) => {
+    const draw = drawAt(stage);
+
+    draw.reveal();
+
+    expect(draw.stage.get()).toBe(stage);
   });
 
   it('leaves the page when the portfolio is another one', () => {
@@ -316,13 +332,15 @@ describe('the way in', () => {
     expect(draw.stage.get()).toBe(stage);
   });
 
-  it('wakes the portfolio under the wheel, which sleeps until then', async () => {
+  it('leaves the portfolio asleep until the camera is in, which its start would freeze', async () => {
     const draw = drawAt('stopped');
     const isAwake = followOpening(draw);
 
+    draw.enter();
+    letPass(ENTRY_SECONDS - 0.1, draw);
     expect(await isAwake()).toBe(false);
 
-    draw.enter();
+    letPass(0.2, draw);
     expect(await isAwake()).toBe(true);
   });
 
@@ -388,7 +406,7 @@ describe('the choice of a portfolio by hand', () => {
 });
 
 describe('a wheel that cannot be drawn', () => {
-  it.each(['arriving', 'waiting', 'still', 'spinning', 'stopped', 'choosing', 'entering'] as const)(
+  it.each(['arriving', 'waiting', 'still', 'spinning', 'stopped', 'choosing', 'entering', 'waking'] as const)(
     'leads to the portfolio under it, even %s, for good',
     async (stage) => {
       const draw = drawAt(stage);
@@ -441,7 +459,7 @@ describe('another language', () => {
     },
   );
 
-  it.each(['arriving', 'waiting', 'entering'] as const)(
+  it.each(['arriving', 'waiting', 'entering', 'waking'] as const)(
     'cannot before the wheel is there, nor on the way into a portfolio: %s',
     (stage) => {
       expect(canChangeLanguage(drawAt(stage))).toBe(false);
@@ -449,8 +467,8 @@ describe('another language', () => {
   );
 
   it('cannot once the wheel is over, nor while another page opens', () => {
-    const over = drawAt('entering');
-    letPass(ENTRY_SECONDS + 0.1, over);
+    const over = drawAt('waking');
+    over.skip();
     const leaving = drawAt('choosing', { loaded: 'gameboy' });
     leaving.choose('door-to-door');
     letPass(ENTRY_SECONDS + 0.1, leaving);
@@ -462,7 +480,7 @@ describe('another language', () => {
 
 describe('the way the portfolio opens', () => {
   it('is through the wheel for a visitor who goes in, for the back button to lead there', async () => {
-    await expect(drawAt('entering').opening).resolves.toBe('through the wheel');
+    await expect(drawAt('waking').opening).resolves.toBe('through the wheel');
   });
 
   it.each(['skip', 'giveUp'] as const)('is without it when it never came (%s)', async (way) => {
@@ -493,6 +511,7 @@ const WAY_TO: Record<Exclude<Stage, 'leaving' | 'over'>, ((draw: Draw) => void)[
   stopped: [arrive, show, waitForTheArrival, launch, waitForTheStop],
   choosing: [arrive, show, waitForTheArrival, openChoice],
   entering: [arrive, show, waitForTheArrival, launch, waitForTheStop, enter],
+  waking: [arrive, show, waitForTheArrival, launch, waitForTheStop, enter, waitForTheCamera],
 };
 
 function drawAt(stage: keyof typeof WAY_TO, setting?: Setting): Draw {
@@ -527,6 +546,10 @@ function openChoice(draw: Draw) {
 
 function enter(draw: Draw) {
   draw.enter();
+}
+
+function waitForTheCamera(draw: Draw) {
+  letPass(ENTRY_SECONDS + 0.1, draw);
 }
 
 function letPass(seconds: number, draw: Draw) {

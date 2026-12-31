@@ -3,7 +3,7 @@ import { createObservable, type Observed } from '@/scene/observable';
 /** From the press on the button to the portfolio. */
 export const ENTRY_SECONDS = 0.75;
 
-// Why: the portfolio starts behind the wheel and may hold the page for a while. The way in waits for it.
+// Why: the page may be held for a while. The wheel goes on from where it was, without a jump.
 const LONGEST_FRAME = 0.1;
 
 export type Stage =
@@ -20,6 +20,8 @@ export type Stage =
   | 'entering'
   /** The camera is in, and the portfolio is on another page. */
   | 'leaving'
+  /** The camera is in, and the portfolio under the wheel starts behind its last image. */
+  | 'waking'
   | 'over';
 
 /** For a stage that ends by itself. */

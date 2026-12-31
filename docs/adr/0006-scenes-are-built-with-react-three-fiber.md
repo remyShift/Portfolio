@@ -11,6 +11,7 @@ A scene opens its own root with `createRoot` and registers only the three.js cla
 
 ## Consequences
 
+- A scene draws nothing until its main part calls `useFirstImage`, or `useSceneArrival` for the scene of a page. The browser then prepares the shaders beside the page: a first image that asks for them itself holds the page until they are ready.
 - Resizing the canvas is our job, written once and shared by the scenes.
 - A scene is loaded after the text of the page. The home page measured on the same day has its largest paint at 3.6 s on a simulated phone, 0.7 s on a computer: a scene is compared with that.
 - React Three Fiber 9.8 accepts React up to 19.3. A later React waits for it.
