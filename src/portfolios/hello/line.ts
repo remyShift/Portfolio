@@ -1,8 +1,11 @@
+import { raiseCrossings } from './crossings';
 import { type Curve, curveThrough, lengthOf, pointBetween, soften, spreadAlong } from './curve';
 import type { Point, Stroke } from './strokes';
 
 /** One of the points that carry the line. */
 export interface Bead extends Point {
+  /** Towards the visitor. */
+  z: number;
   /** From 0, where the pen is in the air, to 1. */
   ink: number;
 }
@@ -17,7 +20,8 @@ const HALFWAY = 0.5;
 export function traceLine(strokes: readonly Stroke[]): Line {
   const curves = strokes.map(curveThrough);
   const beadsOf = shareBeads(curves);
-  return centre(curves.map((curve, index) => soften(spreadAlong(curve, beadsOf[index]!))).reduce(joinInTheAir, []));
+  const line = curves.map((curve, index) => soften(spreadAlong(curve, beadsOf[index]!))).reduce(joinInTheAir, []);
+  return raiseCrossings(centre(line));
 }
 
 /** To each stroke the beads that its length asks for. The longest one takes what is left. */
@@ -32,12 +36,13 @@ function shareBeads(curves: readonly Curve[]): number[] {
 }
 
 function joinInTheAir(line: Line, stroke: Curve): Line {
-  const drawn = stroke.map((point) => ({ ...point, ink: 1 }));
+  const drawn = stroke.map((point) => ({ ...point, z: 0, ink: 1 }));
   const from = line.at(-1);
   const to = stroke[0];
   if (!from || !to) return drawn;
   const air = Array.from({ length: BEADS_IN_THE_AIR }, (_, index) => ({
     ...pointBetween(from, to, index / (BEADS_IN_THE_AIR - 1)),
+    z: 0,
     ink: 0,
   }));
   return [...line, ...air, ...drawn];

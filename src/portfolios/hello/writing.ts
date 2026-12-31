@@ -11,7 +11,7 @@ export interface Writing {
 }
 
 // Seconds.
-const WRITING = 2.1;
+export const WRITING = 2.1;
 const READING = 1.3;
 const ERASING = 1.1;
 const EMPTY_PAGE = 0.25;
