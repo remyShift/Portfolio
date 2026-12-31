@@ -1,7 +1,7 @@
 'use client';
 
 import { type CSSProperties, useEffect, useState } from 'react';
-import { isSceneDrawn } from '@/scene/sceneArrival';
+import { isPageDrawn } from '@/scene/pageArrival';
 import { useObservable } from '@/scene/useObservable';
 import { PATIENCE } from './arrival';
 import { VIEW_KEY } from './entrance';
@@ -24,7 +24,7 @@ const SHOW_THE_VIEW = `(() => {
 
 /** The last image of the wheel, for who comes from the one of another page, until the scene of the portfolio is drawn. */
 export default function WheelView() {
-  const isDrawn = useObservable(isSceneDrawn);
+  const isDrawn = useObservable(isPageDrawn);
   const isLate = useIsLate();
   const isOver = isDrawn || isLate;
   const { isGone } = useFade({ isOver });

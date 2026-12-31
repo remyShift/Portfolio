@@ -48,3 +48,18 @@
 @utility rope {
   background: repeating-linear-gradient(-58deg, #1b0309 0 3px, #5a2030 3px 5px);
 }
+
+/* How long the rope is: short enough for a phone to keep its tile on screen. It hangs under the words, and goes out by the side with `--leaving`. */
+@utility reach {
+  --reach: calc(min(68svh, 88vw) * (1 - var(--leaving)) + max(70svh, 50vw + 8rem) * var(--leaving));
+}
+
+/* Glazed clay, lit from the top left like the paint. */
+@utility tile {
+  color: var(--color-ink);
+  background: radial-gradient(circle at 30% 18%, #fff9, #fff0 26%), linear-gradient(150deg, #e42a4d, #7d0620 85%);
+  box-shadow:
+    inset 0 -8px 14px #42000f99,
+    inset 0 3px 3px #ffb7c5,
+    -14px 26px 34px -8px #0009;
+}
