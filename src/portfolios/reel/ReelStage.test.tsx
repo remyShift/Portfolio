@@ -69,18 +69,15 @@ describe('the page of the reel', () => {
     expect(screen.getByRole('link', { name: EMAIL_ADDRESS })).toHaveAttribute('href', `mailto:${EMAIL_ADDRESS}`);
   });
 
-  it('goes to the projects, the career and the contact from its menu', async () => {
+  it('has nothing in its menu but the wheel, the contact and the other language', async () => {
     const user = open();
-    const caption = screen.getByTestId('caption');
+    const menu = within(screen.getByRole('navigation'));
+    expect(menu.getAllByRole('link')).toHaveLength(2);
+    expect(menu.getAllByRole('button')).toEqual([menu.getByRole('button', { name: controls.contact })]);
 
-    await user.click(screen.getByRole('button', { name: controls.career }));
-    expect(plain(caption.textContent)).toContain(plain(frames.find(({ kind }) => kind === 'step')!.title));
+    await user.click(menu.getByRole('button', { name: controls.contact }));
 
-    await user.click(screen.getByRole('button', { name: controls.projects }));
-    expect(plain(caption.textContent)).toContain(plain(frames.find(({ kind }) => kind === 'project')!.title));
-
-    await user.click(screen.getByRole('button', { name: controls.contact }));
-    expect(plain(caption.textContent)).toContain('Fin de la bande.');
+    expect(plain(screen.getByTestId('caption').textContent)).toContain('Fin de la bande.');
   });
 
   it('shows the date of the frame in view', async () => {
@@ -94,7 +91,7 @@ describe('the page of the reel', () => {
 
   it('tells the story of the frame in view, and closes it', async () => {
     const user = open();
-    await user.click(screen.getByRole('button', { name: controls.projects }));
+    await user.keyboard('{ArrowDown}');
 
     await user.click(screen.getByRole('button', { name: `${controls.open} (Kasten)` }));
     const sheet = screen.getByRole('dialog', { name: 'Kasten' });
