@@ -23,4 +23,4 @@ Decided on 31 December 2026. Until then only the domain was built with TDD, and 
 - A scene is tested without a browser, so without WebGL. `@react-three/test-renderer` does that for React Three Fiber; it is not installed yet, and comes with the first scene test.
 - What a shader paints cannot be read that way. The values it is given are tested, its picture is judged by eye.
 - The tests run in seconds, so they can run at each step of a cycle.
-- A change is done when lint, formatting, types, tests and build pass, and when the review by Claude finds nothing important. These checks arrive one pull request at a time: `CLAUDE.md` lists those that exist today.
+- A change is done when lint, formatting, types, tests and build pass, when the review by Claude finds nothing important, and when what shows has been looked at. These checks arrive one pull request at a time: `CLAUDE.md` lists those that exist today.
