@@ -10,7 +10,8 @@ const SCREEN = { width: 11.4, height: 6.4 };
 const wordOf = (word: string) => settle(traceLine(spell(word)), 'word', SCREEN);
 const drawingOf = (drawn: Drawn) => settle(traceLine(draw(drawn)), 'drawing', SCREEN);
 const SALUT = wordOf('salut');
-const GOODBYE = PROJECTS_FROM_THE_LATEST.length + 2;
+const STAIRS = PROJECTS_FROM_THE_LATEST.length + 1;
+const GOODBYE = STAIRS + 1;
 
 describe('the line that follows the visit', () => {
   it('writes the greeting in the language of the visitor, from an empty page', () => {
@@ -80,15 +81,33 @@ describe('the line that follows the visit', () => {
 
   it('moves by itself only while a word is written, and never for who prefers less motion', () => {
     const visit = createVisit('fr');
-    expect(visit.isWriting()).toBe(true);
+    expect(visit.isMoving()).toBe(true);
 
     visit.goTo(1);
-    expect(visit.isWriting()).toBe(false);
+    expect(visit.isMoving()).toBe(false);
     visit.goTo(GOODBYE);
-    expect(visit.isWriting()).toBe(true);
+    expect(visit.isMoving()).toBe(true);
 
     visit.preferLessMotion(true);
-    expect(visit.isWriting()).toBe(false);
+    expect(visit.isMoving()).toBe(false);
+  });
+
+  it('puts a ball on the stairs, on the tread of the step that is read', () => {
+    const visit = createVisit('fr');
+    expect(visit.ball(SCREEN)).toBeUndefined();
+
+    visit.goTo(STAIRS);
+    const line = visit.line(SCREEN);
+    const first = visit.ball(SCREEN)!;
+    expect(first.x).toBeGreaterThan(line[0]!.x);
+    expect(first.y - first.radius).toBeGreaterThan(line[0]!.y);
+
+    visit.climbTo(1);
+    expect(visit.isMoving()).toBe(true);
+    visit.advance(2);
+    expect(visit.isMoving()).toBe(false);
+    expect(visit.ball(SCREEN)!.x).toBeGreaterThan(first.x);
+    expect(visit.ball(SCREEN)!.y).toBeGreaterThan(first.y);
   });
 
   it('tells each time the page moves, or the visitor prefers another motion', () => {
@@ -103,5 +122,21 @@ describe('the line that follows the visit', () => {
     stop();
     visit.goTo(2);
     expect(told).toHaveBeenCalledTimes(2);
+  });
+
+  it('puts the ball at once on another tread for who prefers less motion', () => {
+    const visit = createVisit('fr');
+    visit.goTo(STAIRS);
+    visit.climbTo(2);
+    visit.advance(3);
+    const third = visit.ball(SCREEN);
+
+    const calm = createVisit('fr');
+    calm.preferLessMotion(true);
+    calm.goTo(STAIRS);
+    calm.climbTo(2);
+
+    expect(calm.ball(SCREEN)).toEqual(third);
+    expect(calm.isMoving()).toBe(false);
   });
 });

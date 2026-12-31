@@ -1,19 +1,25 @@
 import { create } from '@react-three/test-renderer';
 import { fireEvent } from '@testing-library/react';
-import { InstancedMesh, Mesh } from 'three';
+import { InstancedMesh, type Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
+import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { LOOKS } from '../looks';
 import { createVisit } from '../visit';
 import InflatedLine from './InflatedLine';
 
 const IMAGES_IN_A_SECOND = 60;
 
+type Drawing = Awaited<ReturnType<typeof create>>;
+
+function meshOf(drawn: Drawing, name: string): Mesh {
+  return drawn.scene.find(({ instance }) => instance.name === name).instance as Mesh;
+}
+
 /** Once its word is written, and before it is erased. */
 async function drawWord(visit = createVisit('fr')) {
   const drawn = await create(<InflatedLine visit={visit} look={LOOKS.silver.line} />);
   await drawn.advanceFrames(2.3 * IMAGES_IN_A_SECOND, 1 / IMAGES_IN_A_SECOND);
-  const skin = drawn.scene.find(({ instance }) => instance instanceof Mesh && !(instance instanceof InstancedMesh));
-  const { position } = (skin.instance as Mesh).geometry.attributes;
+  const { position } = meshOf(drawn, 'skin').geometry.attributes;
   return { drawn, places: () => [...position!.array] };
 }
 
@@ -65,5 +71,19 @@ describe('the inflated line', () => {
     await drawn.advanceFrames(IMAGES_IN_A_SECOND / 3, 1 / IMAGES_IN_A_SECOND);
 
     expect(places()).toEqual(before);
+  });
+
+  it('puts a ball of the same matter on the stairs, once the line has become them', async () => {
+    const visit = createVisit('fr');
+    const drawn = await create(<InflatedLine visit={visit} look={LOOKS.silver.line} />);
+    const ball = meshOf(drawn, 'ball');
+    await drawn.advanceFrames(1, 1 / IMAGES_IN_A_SECOND);
+    expect(ball.scale.x).toBe(0);
+
+    visit.goTo(PROJECTS_FROM_THE_LATEST.length + 1);
+    await drawn.advanceFrames(1, 1 / IMAGES_IN_A_SECOND);
+
+    expect(ball.scale.x).toBeGreaterThan(0);
+    expect(ball.material).toBe(meshOf(drawn, 'skin').material);
   });
 });

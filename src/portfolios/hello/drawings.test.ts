@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { careerIn, EXPERIENCES } from '@/content/experiences';
 import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { draw } from './drawings';
 import { type Line, traceLine } from './line';
+import { buildStairs } from './stairs';
 
 describe('the drawings', () => {
   it('give another shape to each project, and to the career', () => {
@@ -18,5 +20,11 @@ describe('the drawings', () => {
     const [first, latest] = [stairs[0]!, stairs.at(-1)!];
     expect(latest.x).toBeGreaterThan(first.x);
     expect(latest.y).toBeGreaterThan(first.y);
+  });
+
+  it('have a tread for each step of the career', () => {
+    const steps = careerIn(EXPERIENCES).length;
+
+    expect(draw('career')).toEqual([buildStairs(steps).stroke]);
   });
 });

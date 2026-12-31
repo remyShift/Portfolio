@@ -14,6 +14,7 @@ const ball = new Matrix4();
 /** The line full of air. The same tube follows every drawing, since they all have as many beads. */
 export function createTube() {
   const skin = new Mesh(createSkin());
+  skin.name = 'skin';
   // Why: the tube moves at each image, and three.js would go on with the box where it started.
   skin.frustumCulled = false;
   skin.castShadow = true;
