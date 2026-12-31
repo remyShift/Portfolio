@@ -20,6 +20,8 @@ export interface Tour extends Omit<Itinerary<string>, 'askToScroll' | 'scrolledP
   /** Tells the story of the frame in view, if it has one. */
   open: () => void;
   close: () => void;
+  /** A press on the frame in view opens it. Another one comes in view first. */
+  press: (frame: string) => void;
   /** Calls back each time something changes that the scene shows. Returns what stops it. */
   onChange: (listener: () => void) => () => void;
   /** Lets some seconds go by. */
@@ -39,6 +41,13 @@ export function createTour(strip: Strip): Tour {
     itinerary.goTo(frame);
   };
 
+  const open = () => {
+    const inView = itinerary.stop.get();
+    if (!strip.some((frame) => frame.id === inView && hasAStory(frame))) return;
+    rewinding.takeBack();
+    opened.set(inView);
+  };
+
   return {
     ...itinerary,
     ...rewinding,
@@ -48,13 +57,9 @@ export function createTour(strip: Strip): Tour {
     goFurther: () => goTo(line.after(itinerary.scrolledPlace())),
     goBack: () => goTo(line.before(itinerary.scrolledPlace())),
     opened,
-    open: () => {
-      const inView = itinerary.stop.get();
-      if (!strip.some((frame) => frame.id === inView && hasAStory(frame))) return;
-      rewinding.takeBack();
-      opened.set(inView);
-    },
+    open,
     close: () => opened.set(null),
+    press: (frame) => (frame === itinerary.stop.get() ? open() : goTo(frame)),
     onChange: changes.listen,
   };
 }
@@ -86,7 +91,7 @@ function createRewinding(itinerary: Itinerary<string>, length: number) {
       if (!isRewinding.get()) return;
       const next = Math.min(Math.max(scrolled + elapsed * speed, 0), length);
       itinerary.askToScroll(next);
-      if (next === 0 || next === length) isRewinding.set(false);
+      if (next === (speed < 0 ? 0 : length)) isRewinding.set(false);
     },
   };
 }

@@ -69,6 +69,16 @@ describe('rewinding by itself', () => {
     expect(tour.isRewinding.get()).toBe(false);
   });
 
+  it('runs back to today from a little past the end, where a phone with its bars showing can scroll', () => {
+    const tour = visit();
+    tour.followScroll(LAST + 0.1);
+
+    tour.toggleRewind();
+    letSecondsGoBy(tour, 60);
+
+    expect(tour.place()).toBe(0);
+  });
+
   it('stops as soon as the visitor takes the page back', () => {
     const tour = visit();
     tour.toggleRewind();
@@ -136,5 +146,19 @@ describe('opening a frame', () => {
     tour.followScroll(LAST);
     tour.open();
     expect(tour.opened.get()).toBeNull();
+  });
+});
+
+describe('pressing a frame of the film', () => {
+  it('opens the one in view, and brings another one in view first', () => {
+    const tour = visit();
+    tour.followScroll(1);
+
+    tour.press('first-job');
+    expect(tour.stop.get()).toBe('first-job');
+    expect(tour.opened.get()).toBeNull();
+
+    tour.press('first-job');
+    expect(tour.opened.get()).toBe('first-job');
   });
 });

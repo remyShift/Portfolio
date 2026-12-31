@@ -10,7 +10,7 @@ interface Pressed {
   film: ReturnType<typeof createFilm>;
 }
 
-/** A press on the frame in view opens it. Another one comes in view first. */
+/** Tells the tour which frame of the film is pressed. */
 export function usePress(tour: Tour, { reel, film }: Pressed) {
   const canvas = useThree((state) => state.gl.domElement);
   const camera = useThree((state) => state.camera);
@@ -22,9 +22,7 @@ export function usePress(tour: Tour, { reel, film }: Pressed) {
     const press = (event: MouseEvent) => {
       if (!tap.isTap(event)) return;
       const pressed = reel.frames[hitUnder(event, { canvas, camera, hits: film.frames }) ?? -1];
-      if (!pressed) return;
-      if (pressed.id === tour.stop.get()) tour.open();
-      else tour.goTo(pressed.id);
+      if (pressed) tour.press(pressed.id);
     };
     const showHand = (event: PointerEvent) => {
       const isOnTheFilm = hitUnder(event, { canvas, camera, hits: film.frames }) !== null;
