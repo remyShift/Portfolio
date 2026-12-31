@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo } from 'react';
 import { extend, useFrame, useThree } from '@react-three/fiber';
 import { Mesh, PlaneGeometry } from 'three';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
 import { useReflections } from '@/scene/useReflections';
-import { LOOK } from '../looks';
+import type { Look } from '../looks';
 import type { Visit } from '../visit';
 import InflatedLine from './InflatedLine';
 import { createRoom, createSun } from './studio';
@@ -24,15 +24,16 @@ const SCENE_OPTIONS = {
 
 interface HelloSceneProps {
   visit: Visit;
+  look: Look;
   onFailure: (reason: unknown) => void;
 }
 
-export default function HelloScene({ visit, onFailure }: HelloSceneProps) {
+export default function HelloScene({ visit, look, onFailure }: HelloSceneProps) {
   return (
     <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
-      <Studio />
-      <Wall />
-      <InflatedLine visit={visit} />
+      <Studio room={look.room} />
+      <Wall colour={look.wall} />
+      <InflatedLine visit={visit} look={look.line} />
       <Arrival />
     </SceneCanvas>
   );
@@ -43,8 +44,8 @@ function Arrival() {
   return null;
 }
 
-function Studio() {
-  const reflections = useReflections(useCallback(() => createRoom(LOOK.room), []));
+function Studio({ room }: { room: string }) {
+  const reflections = useReflections(useCallback(() => createRoom(room), [room]));
   const sun = useMemo(() => createSun(), []);
   useEffect(() => () => sun.dispose(), [sun]);
   return (
@@ -60,9 +61,14 @@ const WALL_DEPTH = -0.75;
 const MARGIN = 3;
 
 /** The waves behind the line, which go up with the page. */
-function Wall() {
-  const waves = useMemo(() => createWaves(LOOK.wall), []);
+function Wall({ colour }: { colour: string }) {
+  const waves = useMemo(() => createWaves(), []);
   useEffect(() => () => waves.material.dispose(), [waves]);
+  const invalidate = useThree((state) => state.invalidate);
+  useLayoutEffect(() => {
+    waves.paint(colour);
+    invalidate();
+  }, [waves, colour, invalidate]);
   const { width, height } = useThree(({ viewport, camera }) => viewport.getCurrentViewport(camera, [0, 0, WALL_DEPTH]));
   useFrame(({ size }) => waves.scrollTo((window.scrollY / size.height) * height));
 

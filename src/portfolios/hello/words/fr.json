@@ -10,6 +10,12 @@
     }
   },
   "welcome": "Un seul trait dessine tout ce site. Il dit salut, puis il devient mes projets.",
+  "colours": {
+    "legend": "Couleur",
+    "silver": "Argent sur orange",
+    "red": "Rouge sur bleu lavande",
+    "cobalt": "Cobalt sur craie"
+  },
   "projects": {
     "kasten": {
       "name": "Kasten",

@@ -16,7 +16,10 @@ const WORDS = {
 };
 
 describe('the page of the greeting', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
 
   const page = (
     <LanguageProvider locale="fr">
@@ -91,5 +94,17 @@ describe('the page of the greeting', () => {
 
     expect(await screen.findByText(fr.hello.unavailable)).toBeInTheDocument();
     expect(screen.getByText(goodbye.write)).toBeInTheDocument();
+  });
+
+  it('changes its colour, and remembers it', async () => {
+    const user = userEvent.setup();
+    render(page);
+    const colours = within(screen.getByRole('group', { name: WORDS.fr.hello.colours.legend }));
+    expect(colours.getByRole('radio', { name: WORDS.fr.hello.colours.silver })).toBeChecked();
+
+    await user.click(colours.getByRole('radio', { name: WORDS.fr.hello.colours.cobalt }));
+
+    expect(screen.getByRole('main')).toHaveAttribute('data-colour', 'cobalt');
+    expect(localStorage.getItem('hello-colour')).toBe('cobalt');
   });
 });
