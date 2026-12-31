@@ -118,6 +118,7 @@ const CORNERS: Record<PortfolioOnTheWheel, Pick<ComponentProps<typeof PlayingCar
   'door-to-door': { rank: 'Q', corner: 'heart' },
   sneakers: { rank: 'J', corner: 'club' },
   shift24: { rank: '10', corner: 'spade' },
+  pendulum: { rank: '9', corner: 'diamond' },
 };
 
 function Choice({ draw, words }: WheelControlsProps) {
