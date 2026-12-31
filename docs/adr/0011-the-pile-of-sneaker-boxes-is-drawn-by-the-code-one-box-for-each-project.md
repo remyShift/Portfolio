@@ -32,7 +32,7 @@ The pile joined the wheel on 21 December 2026, in one pull request: its name wen
 ## Consequences
 
 - The pages of the pile keep the limit of weight of the others (`pnpm weight`). The rounded boxes come from the examples of three.js, `RoundedBoxGeometry`, and count there. The reflections go through `src/scene/useReflections.ts`.
-- The domain says where the visitor is: the stop of the scroll, the box that is out, the step of the gauge. It is plain TypeScript, built with tests (ADR 0004). The fall, the bounce and the twist belong to the scene and are checked by eye.
+- The domain says where the visitor is: the stop of the scroll, the box that is out, the step of the gauge. It is plain TypeScript, built with tests (ADR 0004). The fall, the bounce and the twist belong to the scene: they are tested on its objects, then judged by eye.
 - The name, the stack and the years of a label come from the facts (ADR 0003). The sentence and the story are the copy of the pile, in both languages, in `src/portfolios/sneakers/words/`, and its `TextVersion.tsx` puts them in the HTML, in the order of the pile.
 - A new project is one more box, at the top: the pile grows by one, and the camera has one more stop.
 - An open box keeps drawing while it is out, because its object moves. On the pile, nothing moves by itself: the slow sway of the camera and the trembling lid of the empty box, in the mock-up, are dropped. A phone draws nothing while the visitor reads.

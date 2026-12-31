@@ -49,7 +49,7 @@ It was built in production, at its own address, before the wheel could give it, 
 ## Consequences
 
 - A visitor who only scrolls stays in the street. The line and the button at the bottom of the screen say what to do, and "My career" leads to the ticket without the walk. Without JavaScript or without 3D there is no door: the ticket is on the page.
-- The domain says where the visitor is, which door is open and how fogged each one is. It is plain TypeScript, built with tests (ADR 0004). The street, the shop and the gestures on the glass are checked by eye, on a phone first.
+- The domain says where the visitor is, which door is open and how fogged each one is. It is plain TypeScript, built with tests (ADR 0004). The street, the shop and the gestures on the glass are tested on the objects of the scene, then judged by eye, on a phone first.
 - A finger that wipes is the one gesture that a visitor has to discover. Words in the fog and a line under the door say it, and nothing depends on it.
 - What is written in Korean still has to be read by a speaker. That was meant to come before the shop joined the wheel, and Rémy chose not to wait for it. It is only decoration: everything that tells something is in French or in English.
 - A new project is one more fridge, the first after the doors, and one more stop.
