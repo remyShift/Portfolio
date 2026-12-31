@@ -29,7 +29,7 @@ interface Furniture {
 /** The avatar in the room, its clothes, and the line that changes them. */
 export function createRoom({ model, onPicture }: Furniture) {
   const skeleton = createSkeleton();
-  const skin = createSkin(skeleton, model);
+  const skin = createSkin(skeleton, { model, onPicture });
   const wardrobe = createWardrobeOnBody(skeleton);
   const scanLine = createScanLine();
   const lighting = createLights();

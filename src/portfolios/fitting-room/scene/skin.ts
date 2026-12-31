@@ -8,6 +8,8 @@ import {
   type Object3D,
   SkinnedMesh,
   Sphere,
+  SRGBColorSpace,
+  TextureLoader,
   Uint16BufferAttribute,
   Vector3,
 } from 'three';
@@ -44,14 +46,32 @@ const HOLDS = 4;
 // All that the avatar can reach, whatever its pose.
 const REACH = new Sphere(new Vector3(), 6);
 
+const SKIN = { color: '#dba88c', roughness: 0.6 };
+
+interface Drawn {
+  model: Object3D;
+  /** Once the tattoos can be drawn. */
+  onPicture: () => void;
+}
+
 /** The skin of the avatar, which bends with its joints. */
-export function createSkin({ root, joints, bones }: Skeleton, model: Object3D) {
-  const material = new MeshStandardMaterial({ color: '#dba88c', roughness: 0.6 });
+export function createSkin({ root, joints, bones }: Skeleton, { model, onPicture }: Drawn) {
+  const bare = new MeshStandardMaterial(SKIN);
+  const tattooed = new MeshStandardMaterial(SKIN);
+  // Why: a picture that has not arrived is drawn black, and it may never arrive.
+  const tattoos = loadTattoos(() => {
+    tattooed.map = tattoos;
+    tattooed.needsUpdate = true;
+    onPicture();
+  });
   const numberOf = (joint: JointName) => bones.bones.indexOf(joints[joint]);
   for (const [name, part] of Object.entries(PARTS)) {
     const drawn = model.getObjectByName(name);
     if (!(drawn instanceof Mesh)) continue;
-    const mesh = new SkinnedMesh(holdByJoints(drawn.geometry as BufferGeometry, part, numberOf), material);
+    const mesh = new SkinnedMesh(
+      holdByJoints(drawn.geometry as BufferGeometry, part, numberOf),
+      name === 'Head' ? bare : tattooed,
+    );
     mesh.name = name;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -63,8 +83,7 @@ export function createSkin({ root, joints, bones }: Skeleton, model: Object3D) {
 
   return {
     dispose: () => {
-      material.dispose();
-      bones.dispose();
+      [tattoos, bare, tattooed, bones].forEach((held) => held.dispose());
     },
   };
 }
@@ -90,4 +109,14 @@ function holdAt(height: number, { top, bends }: Part) {
     above = below;
   }
   return { above, below: above, way: 0 };
+}
+
+/** White where the skin is bare: the picture darkens its colour. */
+function loadTattoos(onPicture: () => void) {
+  const picture = new TextureLoader().load('/models/tattoos.webp', onPicture);
+  picture.colorSpace = SRGBColorSpace;
+  // Why: the model counts from the top of the picture, as every glTF does.
+  picture.flipY = false;
+  picture.anisotropy = 8;
+  return picture;
 }
