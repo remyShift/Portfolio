@@ -8,19 +8,19 @@ import { BIG, LINK } from './styles';
 
 interface ExchangeProps {
   exchange: ExchangeWords;
-  outlines: Map<Side, string>;
+  cuts: Map<Side, number>;
   onReached: (stop: number) => void;
 }
 
 /** A question on its own paint, then the answer on another. */
-export default function Exchange({ exchange, outlines, onReached }: ExchangeProps) {
+export default function Exchange({ exchange, cuts, onReached }: ExchangeProps) {
   const { id, question } = exchange;
   const { paint, ink } = ANSWER_LOOKS[id];
   const asked = stopOfQuestion(id);
   const answered = stopOfAnswer(id);
   return (
     <section>
-      <SideOfTheRope side={asked} outline={outlines.get(asked)} look={QUESTION_LOOK}>
+      <SideOfTheRope side={asked} cut={cuts.get(asked)} look={QUESTION_LOOK}>
         <h2
           className={`${BIG} text-center text-[clamp(1.75rem,min(11vw,15svh),7.25rem)] md:text-[clamp(2rem,min(6.6vw,18svh),7.25rem)]`}
         >
@@ -29,7 +29,7 @@ export default function Exchange({ exchange, outlines, onReached }: ExchangeProp
       </SideOfTheRope>
       <SideOfTheRope
         side={answered}
-        outline={outlines.get(answered)}
+        cut={cuts.get(answered)}
         look={{ background: paint, color: ink }}
         onReached={() => onReached(answered)}
       >

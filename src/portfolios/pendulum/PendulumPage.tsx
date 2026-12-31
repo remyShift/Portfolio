@@ -50,7 +50,10 @@ export default function PendulumPage({ words }: { words: Translated<PageWords> }
         className="h-(--page-height) noscript:h-auto"
         style={{ '--page-height': `calc(${PAGE_LENGTH} * 100svh + 100lvh)` } as CSSProperties}
       >
-        <div ref={stageRef} className="sticky top-0 h-lvh overflow-clip noscript:static noscript:h-auto">
+        <div
+          ref={stageRef}
+          className="[container-type:size] sticky top-0 h-lvh overflow-clip noscript:[container-type:normal] noscript:static noscript:h-auto"
+        >
           <Stage title={title} words={pendulum} swing={swing} />
         </div>
       </main>

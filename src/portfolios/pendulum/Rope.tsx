@@ -10,7 +10,7 @@ export default function Rope({ swing }: { swing: Swing }) {
     <div
       data-rope=""
       aria-hidden="true"
-      className="reach absolute top-0 left-1/2 z-10 size-0 noscript:hidden"
+      className="reach absolute top-0 left-1/2 z-10 size-0 will-change-transform noscript:hidden"
       style={opening}
     >
       {/* The side on the left hangs over the other, and the rope throws its shadow on it. */}

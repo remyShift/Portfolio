@@ -14,6 +14,7 @@ On the wheel it has a yellow seat, and with five portfolios the wheel has five s
 - **A `TextVersion.tsx` beside the scene, as in the other portfolios (ADR 0002):** rejected. It exists because a canvas cannot be read. Here it would say everything twice.
 - **Canvas, or screen print, as the material:** shown to Rémy on 31 December 2026, who chose the paint.
 - **A texture for each colour:** rejected. Six pictures to download, for a relief that is the same.
+- **A `clip-path` for the cut:** the first version. The browser painted the whole screen again for each image of the swing, letters and paint included, and Rémy saw it stutter on his phone and on his computer. Each side is now half of the plane, which turns with the rope, and what it holds turns back: the browser paints it once, then only moves it.
 - **The projects one after the other:** rejected by Rémy. A portfolio has to say what a client gets from it.
 
 ## Consequences
@@ -21,4 +22,4 @@ On the wheel it has a yellow seat, and with five portfolios the wheel has five s
 - Nothing here can fail to be drawn, so the page never shows the `unavailable` message of its namespace.
 - A new fact does not appear by itself: someone has to decide which question it answers. An experience added to `experiences.json` (ADR 0014) changes nothing here.
 - What is on neither side of the string must stay readable by a screen reader, and a link reached with the Tab key must bring its answer on screen.
-- `mix-blend-mode` over a whole screen has a cost on a phone. Rémy found it fluid on his iPhone on 31 December 2026, before the pendulum joined the wheel.
+- `mix-blend-mode` over a whole screen has a cost, so the paint is a layer of its own, apart from the words. Nothing in it may change while the rope moves.
