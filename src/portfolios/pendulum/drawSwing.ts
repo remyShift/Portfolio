@@ -1,4 +1,5 @@
 import { cutAt, type Point } from './cut';
+import { WIDEST } from './freeSwing';
 import type { Swing } from './swing';
 import type { Sides } from './walk';
 
@@ -29,14 +30,13 @@ export function drawSwing(stage: HTMLElement, swing: Swing) {
 
 // Flat, half of the rope would stay along the top of the screen, and its shadow over the answer.
 const ALMOST_FLAT = 20;
-// In radians: from there the tile leaves by the side of the screen, clear of what is to be read.
-const LEAVING = 0.9;
+// In radians. Past what a hand can reach, the tile leaves by the side of the screen, clear of what is to be read.
 const GONE = 1.5;
 
 /** The style of the rope. It fades as it gets flat. */
 export function hangNow(swing: Swing) {
   const angle = swing.angle();
-  const leaving = (Math.abs(angle) - LEAVING) / (GONE - LEAVING);
+  const leaving = (Math.abs(angle) - WIDEST) / (GONE - WIDEST);
   return {
     rotate: `${angle}rad`,
     opacity: String(1 - Math.abs(Math.sin(angle)) ** ALMOST_FLAT),
