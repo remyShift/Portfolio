@@ -23,7 +23,7 @@ export default function InflatedLine({ visit, look }: { visit: Visit; look: Look
     useCallback(
       (finger) => {
         give.touch(visit.prefersLessMotion() ? null : finger);
-        invalidate();
+        if (give.isMoving()) invalidate();
       },
       [give, visit, invalidate],
     ),

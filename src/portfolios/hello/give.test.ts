@@ -27,6 +27,7 @@ describe('the line under a finger', () => {
 
   it('comes back once the finger is gone, then rests', () => {
     const give = createGive();
+    wait(give, 0.1);
     give.touch({ x: 0, y: 0.1 });
     expect(give.isMoving()).toBe(true);
     wait(give, 1);
@@ -61,5 +62,18 @@ describe('the line under a finger', () => {
     };
 
     expect(pushed(2)).toBeCloseTo(2 * pushed(1), 5);
+  });
+
+  it('does not wake for a finger too far to push it', () => {
+    const give = createGive();
+    wait(give, 0.1);
+
+    give.touch({ x: 0, y: 5 });
+    expect(give.isMoving()).toBe(false);
+
+    give.touch({ x: 0, y: 0.5 });
+    expect(give.isMoving()).toBe(true);
+    give.touch({ x: 0, y: 5 });
+    expect(give.isMoving()).toBe(true);
   });
 });
