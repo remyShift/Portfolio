@@ -3,6 +3,7 @@ import { musicSwitch } from '@/lib/audioSettings';
 import type { Button } from './buttons';
 import { createGameBoy, type GameBoy } from './gameBoy';
 import { mountainCopyIn } from './mountain/copy';
+import type { ShownProject } from './mountain/mountainScreen';
 import { CAREER_STEPS, type CareerStep } from './mountain/trail';
 
 // Why: the career goes on, and a new step in experiences.json is the first one down the trail.
@@ -15,6 +16,11 @@ function press({ buttons }: GameBoy, ...pressed: Button[]) {
     buttons.hold('finger', button);
     buttons.release('finger');
   }
+}
+
+function insert({ cartridges }: GameBoy, project: ShownProject) {
+  cartridges.pressCartridge(project);
+  cartridges.advance(LONG_ENOUGH_TO_LAND);
 }
 
 describe('the buttons of the console', () => {
@@ -42,13 +48,50 @@ describe('the buttons of the console', () => {
 describe('the music of the console', () => {
   beforeEach(() => musicSwitch.switchTo(true));
 
-  it.each(['a', 'down', 'start', 'light'] as const)('starts with the first button pressed, here %s', (button) => {
+  it.each(['a', 'down', 'start'] as const)('starts with the first button pressed, here %s', (button) => {
     const gameBoy = createGameBoy(mountainCopyIn('en'));
     expect(gameBoy.music.state.get()).toBe('silent');
 
     press(gameBoy, button);
 
     expect(gameBoy.music.state.get()).toBe('playing');
+  });
+
+  it('stops when the console is turned off', () => {
+    const gameBoy = createGameBoy(mountainCopyIn('en'));
+    press(gameBoy, 'a');
+
+    press(gameBoy, 'light');
+
+    expect(gameBoy.music.state.get()).toBe('silent');
+  });
+
+  it.each(['a', 'down', 'start'] as const)(
+    'stays silent while the console is off, whatever is pressed, here %s',
+    (button) => {
+      const gameBoy = createGameBoy(mountainCopyIn('en'));
+
+      press(gameBoy, 'light', button);
+
+      expect(gameBoy.music.state.get()).toBe('silent');
+    },
+  );
+
+  it('starts again when the console is turned on again', () => {
+    const gameBoy = createGameBoy(mountainCopyIn('en'));
+
+    press(gameBoy, 'a', 'light', 'light');
+
+    expect(gameBoy.music.state.get()).toBe('playing');
+  });
+
+  it('stays off when the console is turned on again, for a visitor who turned it off from the menu', () => {
+    const gameBoy = createGameBoy(mountainCopyIn('en'));
+    press(gameBoy, 'start', 'down', 'down', 'down', 'down', 'a');
+
+    press(gameBoy, 'light', 'light');
+
+    expect(gameBoy.music.state.get()).toBe('silent');
   });
 
   it('is turned off from the menu, which tells so when it opens again', () => {
@@ -69,11 +112,6 @@ describe('the cartridges of the console', () => {
     gameBoy = createGameBoy(mountainCopyIn('en'));
   });
 
-  const insert = () => {
-    gameBoy.cartridges.pressCartridge('enigma');
-    gameBoy.cartridges.advance(LONG_ENOUGH_TO_LAND);
-  };
-
   it('go in from the menu too', () => {
     press(gameBoy, 'start', 'a', 'down', 'a');
 
@@ -84,7 +122,7 @@ describe('the cartridges of the console', () => {
     press(gameBoy, 'down', 'a');
     const left = gameBoy.mountain.screen.get();
 
-    insert();
+    insert(gameBoy, 'enigma');
     press(gameBoy, 'a', 'right', 'b');
     expect(gameBoy.mountain.screen.get()).toBe(left);
 
@@ -93,7 +131,7 @@ describe('the cartridges of the console', () => {
   });
 
   it('go out with Start, which opens the menu of the mountain', () => {
-    insert();
+    insert(gameBoy, 'enigma');
     press(gameBoy, 'start');
 
     expect(gameBoy.cartridges.deck.get().wanted).toBeNull();
@@ -102,9 +140,30 @@ describe('the cartridges of the console', () => {
 
   it('turn the screen on when a project starts', () => {
     press(gameBoy, 'light');
-    insert();
+    insert(gameBoy, 'enigma');
 
     expect(gameBoy.screen.get().isLit).toBe(true);
+  });
+});
+
+describe('a cartridge that starts', () => {
+  beforeEach(() => musicSwitch.switchTo(true));
+
+  it('brings the music back with the light of a console that was off', () => {
+    const gameBoy = createGameBoy(mountainCopyIn('en'));
+    press(gameBoy, 'a', 'light');
+
+    insert(gameBoy, 'enigma');
+
+    expect(gameBoy.music.state.get()).toBe('playing');
+  });
+
+  it('starts no music by itself in a console that was on, before any button is pressed', () => {
+    const gameBoy = createGameBoy(mountainCopyIn('en'));
+
+    insert(gameBoy, 'enigma');
+
+    expect(gameBoy.music.state.get()).toBe('silent');
   });
 });
 
@@ -128,8 +187,7 @@ describe('the words of the console in another language', () => {
   });
 
   it('leave the cartridge in the slot, on its last page when it takes fewer of them', () => {
-    gameBoy.cartridges.pressCartridge('kasten');
-    gameBoy.cartridges.advance(LONG_ENOUGH_TO_LAND);
+    insert(gameBoy, 'kasten');
     press(gameBoy, 'a', 'right', 'right', 'right');
     expect(gameBoy.cartridges.screen.get()?.view).toEqual({
       kind: 'reading',
@@ -148,8 +206,7 @@ describe('the words of the console in another language', () => {
     { pages: 'as many', pressed: ['a'] },
     { pages: 'fewer', pressed: ['a', 'right', 'right', 'right'] },
   ] as const)('leave the light off when the text in view takes $pages pages', ({ pressed }) => {
-    gameBoy.cartridges.pressCartridge('kasten');
-    gameBoy.cartridges.advance(LONG_ENOUGH_TO_LAND);
+    insert(gameBoy, 'kasten');
     press(gameBoy, ...pressed, 'light');
     expect(gameBoy.screen.get().isLit).toBe(false);
 
@@ -160,8 +217,7 @@ describe('the words of the console in another language', () => {
 
   it('count their own pages from then on', () => {
     gameBoy.translate(SHORTER);
-    gameBoy.cartridges.pressCartridge('kasten');
-    gameBoy.cartridges.advance(LONG_ENOUGH_TO_LAND);
+    insert(gameBoy, 'kasten');
 
     press(gameBoy, 'a', 'right', 'right', 'right', 'right');
 

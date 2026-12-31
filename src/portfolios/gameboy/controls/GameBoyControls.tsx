@@ -29,7 +29,7 @@ function ControlsIn({ zones, gameBoy, labels }: GameBoyControlsProps & { zones: 
   const isReadyToPlay = useObservable(gameBoy.isReadyToPlay);
   const pressed = { buttons, isReadyToPlay };
   useReleaseInTime(pressed);
-  useClickSound(buttons);
+  useButtonSound(buttons);
 
   return (
     <div role="group" aria-label={labels.console} className="pointer-events-none absolute inset-0 overflow-clip">
@@ -58,11 +58,13 @@ function useReleaseInTime({ buttons, isReadyToPlay }: { buttons: Buttons; isRead
   }, [buttons, isReadyToPlay]);
 }
 
-function useClickSound(buttons: Buttons) {
+function useButtonSound(buttons: Buttons) {
   useEffect(
     () =>
       buttons.onPress(({ button }) => {
-        if (button === 'a' || button === 'b') playButtonBlip(unlockAudioContext());
+        // Why: every button, because the music may start later without a press, when a cartridge turns the console on.
+        const ctx = unlockAudioContext();
+        if (button === 'a' || button === 'b') playButtonBlip(ctx);
       }),
     [buttons],
   );

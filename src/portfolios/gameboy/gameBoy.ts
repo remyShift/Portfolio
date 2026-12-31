@@ -67,13 +67,14 @@ export function createGameBoy(copyAtStart: MountainCopy): GameBoy {
   buttons.onPress((press) => {
     if (screen.get().isLit) pressOnScreen(press, { mountain, cartridges });
     screen.set(screenAfter(screen.get(), press.button));
-    music.start();
+    if (screen.get().isLit) music.start();
   });
   mountain.onRequest((request) => {
     if (request.kind === 'open-project') cartridges.pressCartridge(request.project);
     if (request.kind === 'switch-music') music.switchTo(request.isOn);
   });
   lightUpForProjects({ cartridges, screen });
+  playOnlyWhileLit({ music, screen });
 
   return {
     buttons,
@@ -98,6 +99,18 @@ function lightUpForProjects({ cartridges, screen }: Pick<GameBoy, 'cartridges' |
     const project = cartridges.screen.get()?.project;
     if (project && project !== shown) screen.set({ ...screen.get(), isLit: true });
     shown = project;
+  });
+}
+
+/** The light button is the power button of the console: its music goes out with the screen, and comes back with it. */
+function playOnlyWhileLit({ music, screen }: Pick<GameBoy, 'music' | 'screen'>) {
+  let wasLit = screen.get().isLit;
+  screen.subscribe(() => {
+    const { isLit } = screen.get();
+    if (isLit === wasLit) return;
+    wasLit = isLit;
+    if (isLit) music.start();
+    else music.stop();
   });
 }
 
