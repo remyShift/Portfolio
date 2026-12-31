@@ -103,6 +103,16 @@ describe('the rope on the home page', () => {
 
     expect(Math.max(...anglesDuring(5, swing))).toBeGreaterThan(0.5);
   });
+
+  it('has the needs of a client on its right until the page takes it to the first question', () => {
+    const swing = createSwing(LAST_STOP);
+    const alone = swing.sides();
+    swing.followScroll(0.2);
+    anglesDuring(1, swing);
+
+    expect(alone).toEqual({ left: 0, right: 'needs' });
+    expect(swing.sides()).toEqual({ left: 0, right: 1 });
+  });
 });
 
 /** The rope once the page has rested there. */
@@ -148,7 +158,7 @@ describe('the rope under a page that scrolls', () => {
     anglesDuring(20, swing);
     const angles = anglesDuring(5, swing);
 
-    expect(swing.sides()).toEqual({ left: 0, right: 1 });
+    expect(swing.sides()).toEqual({ left: 0, right: 'needs' });
     expect(Math.min(...angles)).toBeLessThan(-0.5);
     expect(Math.max(...angles)).toBeGreaterThan(0.5);
     expect(Math.max(...angles)).toBeLessThan(0.85);
@@ -179,6 +189,33 @@ describe('the rope under a page that scrolls', () => {
 
     expect(taken).toBeLessThan(-WIDEST);
     expect(swing.angle()).toBeCloseTo(taken + 0.01);
+  });
+
+  it('is already at its question when the page opens further down', () => {
+    const swing = createSwing(LAST_STOP);
+    swing.startAt(scrollToStop(3));
+
+    expect(swing.angle()).toBeCloseTo(EDGE);
+    expect(swing.sides()).toEqual({ left: 4, right: 3 });
+  });
+
+  it('rests once it is where the page took it, and nothing has to be drawn until the page moves', () => {
+    const swing = restingAt(2);
+    const atTheStop = swing.isAtRest();
+    swing.followScroll(scrollToStop(3));
+
+    expect(atTheStop).toBe(true);
+    expect(swing.isAtRest()).toBe(false);
+    expect(createSwing(LAST_STOP).isAtRest()).toBe(false);
+  });
+
+  it('asks the page to go to the stop that the visitor wants', () => {
+    const swing = createSwing(LAST_STOP);
+    const asked: number[] = [];
+    swing.onScrollRequest((scroll) => asked.push(scroll));
+    swing.goTo(4);
+
+    expect(asked).toEqual([scrollToStop(4)]);
   });
 });
 
