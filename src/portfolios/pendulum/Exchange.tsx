@@ -2,7 +2,7 @@ import Image from 'next/image';
 import type { Side } from './drawSwing';
 import { ANSWER_LOOKS, QUESTION_LOOK } from './looks';
 import type { Exchange as ExchangeWords } from './pendulumWords';
-import { stopOfAnswer, stopOfQuestion } from './questions';
+import { headingOfAnswer, stopOfAnswer, stopOfQuestion } from './questions';
 import SideOfTheRope from './SideOfTheRope';
 import { BIG, LINK } from './styles';
 
@@ -49,7 +49,9 @@ function Answer({ exchange }: { exchange: ExchangeWords }) {
     <div className={ANSWER}>
       <div className="lying:gap-2 grid gap-3 md:gap-5">
         <h3
-          className={`${BIG} lying:text-[clamp(1.75rem,11svh,3rem)] text-[clamp(1.9rem,min(10vw,6svh),3.5rem)] md:text-[clamp(2.4rem,min(6.8vw,12svh),7.25rem)]`}
+          id={headingOfAnswer(exchange.id)}
+          tabIndex={-1}
+          className={`outline-none ${BIG} lying:text-[clamp(1.75rem,11svh,3rem)] text-[clamp(1.9rem,min(10vw,6svh),3.5rem)] md:text-[clamp(2.4rem,min(6.8vw,12svh),7.25rem)]`}
         >
           {answer}
         </h3>

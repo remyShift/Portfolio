@@ -84,6 +84,24 @@ describe('the page of the pendulum', () => {
     expect(document.title).toBe(WORDS.en.title);
   });
 
+  it('takes the keyboard to the answer that is chosen in the menu', async () => {
+    // Why: jsdom has no modal dialogs.
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    };
+    const user = userEvent.setup();
+    render(page);
+    const chosen = WORDS.fr.pendulum.exchanges[4];
+    await user.click(screen.getByRole('button', { name: 'Questions' }));
+    await user.click(screen.getByRole('button', { name: chosen?.question ?? '' }));
+
+    expect(screen.getByRole('heading', { name: chosen?.answer ?? '' })).toHaveFocus();
+  });
+
   it('says that it is drawn, for the wheel to leave', async () => {
     render(page);
 

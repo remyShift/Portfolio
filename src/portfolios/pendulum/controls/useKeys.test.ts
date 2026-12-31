@@ -28,7 +28,7 @@ describe('the keys of the pendulum', () => {
     swing.onScrollRequest((scroll) => asked.push(scroll));
     renderHook(() => useKeys(swing));
     document.body.innerHTML = '<dialog open><button>Close</button></dialog>';
-    document.querySelector('button')?.focus();
+    // As after a press on an empty part of the menu, which takes the focus out of it.
 
     await userEvent.setup().keyboard('{ArrowDown}');
 

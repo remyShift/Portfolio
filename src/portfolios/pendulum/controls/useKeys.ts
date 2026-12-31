@@ -12,13 +12,14 @@ export function useKeys({ goForward, goBack }: Pick<Wishes, 'goForward' | 'goBac
       ArrowLeft: goBack,
     };
     return followKeys({
-      isUsed: (key) => key in moves && !isInADialog(),
+      isUsed: (key) => key in moves && !isMenuOpen(),
       onPress: (key) => moves[key]?.(),
       onRelease: () => undefined,
     });
   }, [goForward, goBack]);
 }
 
-function isInADialog(): boolean {
-  return Boolean(document.activeElement?.closest('dialog'));
+// Why not where the focus is: a press on an empty part of the menu takes it out.
+function isMenuOpen(): boolean {
+  return document.querySelector('dialog[open]') !== null;
 }

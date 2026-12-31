@@ -18,6 +18,11 @@
   --color-question-ink: #3a0716;
 }
 
+/* The arrows and the wheel would lead the page behind the menu. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* Thick paint over the colour of the element: the relief of the brush, then a light from the top left. */
 @utility painted {
   position: relative;

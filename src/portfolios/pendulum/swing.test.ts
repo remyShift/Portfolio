@@ -258,6 +258,33 @@ describe('going far along the page without scrolling it', () => {
     expect(swing.isAtRest()).toBe(true);
   });
 
+  it.each([
+    { from: 3.6, to: 10, seen: ['4 3', '4 9', '10 9'] },
+    { from: 4.4, to: 10, seen: ['4 5', '4 9', '10 9'] },
+    { from: 7.7, to: 2, seen: ['8 7', '8 1', '2 1'] },
+    { from: 9.3, to: 1, seen: ['10 9', '2 9', '2 1'] },
+  ])('leaves for stop $to from $from, between two stops, without changing what is in view', ({ from, to, seen }) => {
+    const swing = onAPageAt(0);
+    const [before, after] = [Math.floor(from), Math.ceil(from)].map(scrollToStop) as [number, number];
+    // The rope swings after the stop, not all along the way to the next one.
+    const swung = (from % 1) * 0.85 + 0.175;
+    expect(after - before).toBeGreaterThan(swung);
+    swing.followScroll(before + swung);
+    anglesDuring(6, swing);
+    const startedAt = swing.angle();
+    const sides = new Set([Object.values(swing.sides()).join(' ')]);
+    swing.goTo(to);
+    swing.advance(IMAGE);
+    expect(Math.abs(swing.angle() - startedAt)).toBeLessThan(0.4);
+    expect([...sides]).toEqual([Object.values(swing.sides()).join(' ')]);
+    for (let image = 0; image < 180; image += 1) {
+      sides.add(Object.values(swing.sides()).join(' '));
+      swing.advance(IMAGE);
+    }
+
+    expect([...sides].filter((pair) => pair !== `${to} ${to + 1}`)).toEqual(seen);
+  });
+
   it('goes to the next stop, or back to the one before, and no further than the last', () => {
     const swing = onAPageAt(LAST_STOP - 1);
     const asked: number[] = [];
