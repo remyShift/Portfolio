@@ -37,40 +37,6 @@
     "drumn-learn": { "label": "Voir le code de Drum'n Learn", "shortLabel": "Voir le code" },
     "enigma": { "label": "Jouer à Enigma", "shortLabel": "Jouer" }
   },
-  "steps": {
-    "talk": {
-      "title": "Speaker à Lyon Craft",
-      "text": "Mon premier talk : « Développeur par obstination ». 45 minutes sur les portes qui claquent, et sur ce qu'on en fait."
-    },
-    "e-commerce": {
-      "title": "Mission chez Oli's Lab",
-      "text": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. J'ai porté le nouveau CMS et travaillé sur la recherche, le panier et la commande."
-    },
-    "spash": {
-      "title": "Développeur chez Spash",
-      "text": "Une IA y analyse des matchs de padel filmés. J'ai codé l'outil qui montre ce qu'elle voit, et ce qu'elle rate."
-    },
-    "le-wagon": {
-      "title": "Le Wagon",
-      "text": "Un bootcamp intensif, après six mois à apprendre seul TypeScript, React et Next.js. J'en ressors avec Ruby on Rails, un cadre et Drum'n Learn."
-    },
-    "ada": {
-      "title": "Ada Tech School",
-      "text": "Les bases du web, mes premiers projets en équipe et mes premiers meetups entre devs. L'école ne me correspondait pas, j'ai continué seul."
-    },
-    "second-piscine": {
-      "title": "École 42, deuxième essai",
-      "text": "J'y retourne un an après, avec le C appris seul entre-temps. Plus rapide, plus structuré, et c'est encore non. Je continue quand même."
-    },
-    "first-piscine": {
-      "title": "École 42, premier essai",
-      "text": "Quatre semaines intensives de C pour entrer à l'école. Je découvre le code, j'accroche tout de suite, et c'est non, sans explication."
-    },
-    "maximo": {
-      "title": "Commercial chez Maximo",
-      "text": "Je vendais des surgelés en porte à porte. J'y ai appris à sonner sans trembler, et à écouter avant de vendre."
-    }
-  },
   "ticket": {
     "customer": "Rémy Cassagne, développeur",
     "place": "Lyon ou télétravail",

@@ -5,25 +5,46 @@ import {
   hasStepBefore,
   MEASURED_STEPS,
   monthOf,
+  monthsOnTheGauge,
   SLIDE_TO_THE_NEXT_STEP,
 } from './gaugeCursor';
 
+// Why: the career goes on, and a new step in experiences.json comes after these ones.
+const [LAST, BEFORE_THE_LAST] = MEASURED_STEPS.toReversed() as [string, string];
+
 describe('the steps of the gauge', () => {
   it('measure the career from its first step, without the projects that have a box', () => {
-    expect(MEASURED_STEPS).toEqual([
+    expect(MEASURED_STEPS.slice(0, 6)).toEqual([
       'maximo',
       'first-piscine',
       'second-piscine',
       'ada',
       'le-wagon',
       'spash',
-      'e-commerce',
-      'talk',
     ]);
+    expect(MEASURED_STEPS).not.toContain('kasten');
+    expect(MEASURED_STEPS).not.toContain('kicksfolio');
   });
 
   it('stand where they began, in months since January 2020', () => {
-    expect(MEASURED_STEPS.map(monthOf)).toEqual([8, 32, 43, 45, 57, 60, 68, 76]);
+    expect(['maximo', 'first-piscine', 'second-piscine', 'ada', 'le-wagon', 'spash'].map(monthOf)).toEqual([
+      8, 32, 43, 45, 57, 60,
+    ]);
+  });
+});
+
+describe('the scale of the gauge', () => {
+  it('goes to January 2027 for the career of 2026', () => {
+    const may2026 = 76;
+
+    expect(monthsOnTheGauge(may2026)).toBe(84);
+  });
+
+  it('grows to the January after a later step', () => {
+    const march2028 = 98;
+    const january2029 = 108;
+
+    expect(monthsOnTheGauge(march2028)).toBe(january2029);
   });
 });
 
@@ -34,8 +55,8 @@ describe('the steps around a step', () => {
   });
 
   it('are none after the last step', () => {
-    expect(hasStepBefore('talk')).toBe(true);
-    expect(hasStepAfter('talk')).toBe(false);
+    expect(hasStepBefore(LAST)).toBe(true);
+    expect(hasStepAfter(LAST)).toBe(false);
   });
 });
 
@@ -67,7 +88,7 @@ describe('the cursor of the gauge', () => {
 
     MEASURED_STEPS.forEach(() => cursor.goForward());
 
-    expect(cursor.step.get()).toBe('talk');
+    expect(cursor.step.get()).toBe(LAST);
   });
 });
 
@@ -92,9 +113,9 @@ describe('a tap on the scale of the gauge', () => {
   it('takes it to the last step from anywhere after it', () => {
     const cursor = createGaugeCursor();
 
-    cursor.touch(monthOf('talk') + 30);
+    cursor.touch(monthOf(LAST) + 30);
 
-    expect(cursor.step.get()).toBe('talk');
+    expect(cursor.step.get()).toBe(LAST);
   });
 });
 
@@ -157,6 +178,6 @@ describe('a finger that slides across the gauge', () => {
     MEASURED_STEPS.forEach(() => cursor.slide(SLIDE_TO_THE_NEXT_STEP + 1));
     cursor.slide(-SLIDE_TO_THE_NEXT_STEP - 1);
 
-    expect(cursor.step.get()).toBe('e-commerce');
+    expect(cursor.step.get()).toBe(BEFORE_THE_LAST);
   });
 });

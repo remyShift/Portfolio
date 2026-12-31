@@ -7,8 +7,10 @@ const UNBREAKABLE = '\u00a0';
 
 describe('the screen of the till', () => {
   it('counts the steps of the ticket, from the first year to the last', () => {
-    expect(shopWordsIn('fr').till.steps).toBe('8 étapes, 2020 à 2026');
-    expect(shopWordsIn('en').till.steps).toBe('8 steps, 2020 to 2026');
+    const { till, ticket } = shopWordsIn('fr');
+
+    expect(till.steps).toMatch(new RegExp(`^${ticket.steps.length} étapes, 2020 à 20\\d\\d$`));
+    expect(shopWordsIn('en').till.steps).toMatch(new RegExp(`^${ticket.steps.length} steps, 2020 to 20\\d\\d$`));
   });
 });
 
@@ -64,16 +66,17 @@ describe('the ticket', () => {
   it('prints the career from its latest step, without the projects that have a fridge', () => {
     const { steps } = shopWordsIn('fr').ticket;
 
-    expect(steps.map(({ title, years }) => [title, years])).toEqual([
-      ['Speaker à Lyon Craft', '2026'],
-      ["Mission chez Oli's Lab", '2025-26'],
-      ['Développeur chez Spash', '2025'],
-      ['Le Wagon', '2024'],
-      ['Ada Tech School', '2023-24'],
-      ['École 42, deuxième essai', '2023'],
-      ['École 42, premier essai', '2022'],
-      ['Commercial chez Maximo', '2020'],
+    // Why: the career goes on, and a new step in experiences.json is printed over these ones.
+    expect(steps.slice(-6).map(({ id, years }) => [id, years])).toEqual([
+      ['spash', '2025'],
+      ['le-wagon', '2024'],
+      ['ada', '2023-24'],
+      ['second-piscine', '2023'],
+      ['first-piscine', '2022'],
+      ['maximo', '2020'],
     ]);
+    expect(steps.map(({ id }) => id)).not.toContain('kasten');
+    expect(steps.map(({ id }) => id)).not.toContain('kicksfolio');
   });
 
   it.each(routing.locales)('leads to the video of the talk, and nowhere else, in %s', (locale) => {

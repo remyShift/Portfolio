@@ -1,10 +1,8 @@
-/** A year and a month, as in 2026-05. */
-type Month = `${number}-${number}`;
-
 export interface Period {
-  from: Month;
+  /** A year and a month, as in 2026-05. */
+  from: string;
   /** The same month when there is none. */
-  until?: Month;
+  until?: string;
 }
 
 /** The only place where this date is written. */
@@ -13,20 +11,6 @@ export const EMAIL_ADDRESS = 'contact@remy-shift.dev';
 export const TALK_VIDEO_URL = 'https://youtu.be/ByUHoqpBp6Q';
 /** KicksFolio on the App Store, as a phone shows it, 560 pixels wide. Its path from `public/`. */
 export const KICKSFOLIO_SCREENSHOT = '/assets/img/projects/kicksfolio-app-store.jpg';
-
-export const CAREER = {
-  // Kasten and KicksFolio stand at the month they came out.
-  kasten: { from: '2026-12' },
-  talk: { from: '2026-05' },
-  'e-commerce': { from: '2025-09', until: '2026-12' },
-  kicksfolio: { from: '2025-09' },
-  spash: { from: '2025-01', until: '2025-06' },
-  'le-wagon': { from: '2024-10', until: '2024-12' },
-  ada: { from: '2023-10', until: '2024-02' },
-  'second-piscine': { from: '2023-08' },
-  'first-piscine': { from: '2022-09' },
-  maximo: { from: '2020-09' },
-} satisfies Record<string, Period>;
 
 export type Stack =
   'css' | 'html' | 'js' | 'lua' | 'next' | 'rails' | 'react' | 'react-native' | 'sql' | 'supabase' | 'ts';

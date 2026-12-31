@@ -1,6 +1,6 @@
 # Facts are shared and copy belongs to each portfolio
 
-Each portfolio presents the same projects in its own voice. The facts (dates, links, technologies, images) live in one shared source, so correcting one corrects it everywhere. The words live with the portfolio that says them, in French and in English, and a portfolio picks which projects it shows.
+Each portfolio presents the same projects in its own voice. The facts (dates, links, technologies, images) live in one shared source, so correcting one corrects it everywhere. The words live with the portfolio that says them, in French and in English, and a portfolio picks which projects it shows. Since 31 December 2026, the words of the career are shared too, and a portfolio only writes those it changes (ADR 0014).
 
 ## Considered Options
 

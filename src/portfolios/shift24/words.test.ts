@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { PROJECTS } from '@/content/facts';
 import { routing } from '@/i18n/routing';
-import { PRINTED_STEPS } from './shopWords';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
 const WORDS = { fr, en };
 // Why: what fits under the product on a phone, almost without scrolling.
 const STORY_LENGTH = { shortest: 200, longest: 300 };
-const LONGEST_STEP = 165;
 // Why: under a story, the link and the button that puts the product back stay side by side on a phone.
 const LONGEST_SHORT_LINK = 12;
 
@@ -33,9 +31,8 @@ describe('the words of the shop', () => {
       expect(placeholdersOf(text), path).toEqual(placeholdersOf(french.get(path)!));
   });
 
-  it('have a product for every project and a text for every step of the ticket', () => {
+  it('have a product for every project', () => {
     expect(Object.keys(fr.products).toSorted()).toEqual(Object.keys(PROJECTS).toSorted());
-    expect(Object.keys(fr.steps)).toEqual(PRINTED_STEPS);
   });
 });
 
@@ -62,9 +59,5 @@ describe.each(routing.locales)('the words of the shop in %s', (locale) => {
       expect(shortLabel.length, shortLabel).toBeLessThanOrEqual(LONGEST_SHORT_LINK);
       expect(label).toContain(shortLabel);
     }
-  });
-
-  it('keep each step of the ticket short', () => {
-    for (const { text } of Object.values(words.steps)) expect(text.length, text).toBeLessThanOrEqual(LONGEST_STEP);
   });
 });

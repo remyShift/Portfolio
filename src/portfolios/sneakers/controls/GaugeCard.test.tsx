@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { TALK_VIDEO_URL } from '@/content/facts';
 import { routing } from '@/i18n/routing';
-import type { MeasuredStep } from '../gaugeCursor';
+import { MEASURED_STEPS, monthOf } from '../gaugeCursor';
 import { pileWordsIn } from '../pileWords';
 import { scrollTo, type Stop } from '../stops';
 import { createTour } from '../tour';
@@ -14,6 +14,8 @@ const { controls } = PILE_WORDS;
 // Why: the matcher reads the unbreakable spaces of French as plain ones.
 const plain = (text: string) => text.replaceAll('\u00a0', ' ');
 
+const LONG_AFTER_THE_LAST_STEP = 1000;
+
 function renderAt(stop: Stop, pile = PILE_WORDS) {
   const tour = createTour();
   tour.followScroll(scrollTo(stop));
@@ -21,7 +23,7 @@ function renderAt(stop: Stop, pile = PILE_WORDS) {
   return tour;
 }
 
-function wordsOf(step: MeasuredStep) {
+function wordsOf(step: string) {
   return PILE_WORDS.steps.find(({ id }) => id === step)!;
 }
 
@@ -64,12 +66,19 @@ describe('the card of the gauge', () => {
     expect(screen.getByRole('button', { name: controls.nextStep })).not.toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('has no step after the last one, the talk, which leads to its video instead of saying how to measure', () => {
+  it('has no step after the last one', () => {
     const tour = renderAt('gauge');
 
-    act(() => tour.gauge.touch(100));
+    act(() => tour.gauge.touch(LONG_AFTER_THE_LAST_STEP));
 
     expect(screen.getByRole('button', { name: controls.nextStep })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('leads to the video of the talk instead of saying how to measure', () => {
+    const tour = renderAt('gauge');
+
+    act(() => tour.gauge.touch(monthOf('talk')));
+
     expect(screen.getByRole('link', { name: controls.watchTalk })).toHaveAttribute('href', TALK_VIDEO_URL);
     expect(screen.queryByText(controls.measure)).not.toBeInTheDocument();
   });
@@ -80,15 +89,15 @@ describe('the card of the gauge', () => {
     const next = screen.getByRole('button', { name: controls.nextStep });
     next.focus();
 
-    for (let presses = 0; presses < 10; presses += 1) await user.keyboard('{Enter}');
+    for (let presses = 0; presses <= MEASURED_STEPS.length; presses += 1) await user.keyboard('{Enter}');
 
-    expect(tour.gauge.step.get()).toBe('talk');
+    expect(tour.gauge.step.get()).toBe(MEASURED_STEPS.at(-1));
     expect(next).toHaveFocus();
   });
 
   it('gives the focus to the arrow back when the link to the talk goes, as the cursor steps back from it', () => {
     const tour = renderAt('gauge');
-    act(() => tour.gauge.touch(100));
+    act(() => tour.gauge.touch(monthOf('talk')));
     screen.getByRole('link', { name: controls.watchTalk }).focus();
 
     act(() => tour.gauge.goBack());

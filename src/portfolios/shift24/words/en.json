@@ -37,40 +37,6 @@
     "drumn-learn": { "label": "See the code of Drum'n Learn", "shortLabel": "See the code" },
     "enigma": { "label": "Play Enigma", "shortLabel": "Play" }
   },
-  "steps": {
-    "talk": {
-      "title": "Speaker at Lyon Craft",
-      "text": "My first talk, in French: how I became a developer by sheer stubbornness. 45 minutes on slammed doors, and what you make of them."
-    },
-    "e-commerce": {
-      "title": "Developer at Oli's Lab",
-      "text": "An online store to rebuild as a team, without ever closing up shop. I led the way on the new CMS and worked on search, the cart and checkout."
-    },
-    "spash": {
-      "title": "Developer at Spash",
-      "text": "They film padel matches, and an AI analyzes them. I built the tool that shows what it sees, and what it misses."
-    },
-    "le-wagon": {
-      "title": "Le Wagon",
-      "text": "An intensive bootcamp, after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure and Drum'n Learn."
-    },
-    "ada": {
-      "title": "Ada Tech School",
-      "text": "The basics of the web, my first team projects and my first developer meetups. The school wasn't right for me, so I carried on alone."
-    },
-    "second-piscine": {
-      "title": "School 42, second try",
-      "text": "I go back a year later, having taught myself C in between. Faster, more organized, and it's still a no. I keep going anyway."
-    },
-    "first-piscine": {
-      "title": "School 42, first try",
-      "text": "Four intensive weeks of C to get into the school. I discover code, it clicks right away, and it's a no, with no explanation."
-    },
-    "maximo": {
-      "title": "Sales rep at Maximo",
-      "text": "I sold frozen food door to door. It taught me to ring without shaking, and to listen before I sell."
-    }
-  },
   "ticket": {
     "customer": "Rémy Cassagne, developer",
     "place": "Lyon or remote",

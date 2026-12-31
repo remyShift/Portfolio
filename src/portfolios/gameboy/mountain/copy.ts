@@ -1,5 +1,6 @@
-import { AVAILABLE_FROM, CAREER, EMAIL_ADDRESS, type Period, PROJECTS } from '@/content/facts';
+import { AVAILABLE_FROM, EMAIL_ADDRESS, type Period, PROJECTS } from '@/content/facts';
 import { sayAvailability } from '@/content/availability';
+import { periodNamed } from '@/content/experiences';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
 import { type MenuChoice, type ReadablePlace, SHOWN_PROJECTS, type ShownProject } from './mountainScreen';
@@ -47,7 +48,7 @@ export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): 
 
   return {
     entries: recordOf(READABLE_PLACES, entryOf),
-    years: { ...recordOf(CAREER_STEPS, (step) => yearOf(CAREER[step].from)), summit: yearOf(availableFrom) },
+    years: { ...recordOf(CAREER_STEPS, (step) => yearOf(periodNamed(step).from)), summit: yearOf(availableFrom) },
     menu: words.menu,
     projects: words.projects,
     cartridges: recordOf(SHOWN_PROJECTS, (project) => pagesOf(words.cartridges[project])),
@@ -62,10 +63,10 @@ function subtitleOf(place: ReadablePlace, available: string): string {
   if (place === 'summit') return available;
   if (place === 'tent') return 'Rémy Cassagne';
   if (place === 'radio') return EMAIL_ADDRESS;
-  return periodOf(CAREER[place]);
+  return writePeriod(periodNamed(place));
 }
 
-function periodOf({ from, until }: Period): string {
+function writePeriod({ from, until }: Period): string {
   return until ? `${monthOf(from)} - ${monthOf(until)}` : monthOf(from);
 }
 
