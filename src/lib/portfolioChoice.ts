@@ -2,7 +2,17 @@
  * Every portfolio that has an address. A new one is a name here, and its pages under `[locale]/<name>/`. The same name is
  * in its address.
  */
-export const PORTFOLIOS = ['gameboy', 'door-to-door', 'sneakers', 'shift24'] as const;
+export const PORTFOLIOS = [
+  'gameboy',
+  'door-to-door',
+  'sneakers',
+  'shift24',
+  'pendulum',
+  'giant',
+  'reel',
+  'hello',
+  'fitting-room',
+] as const;
 
 export type Portfolio = (typeof PORTFOLIOS)[number];
 

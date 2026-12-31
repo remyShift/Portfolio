@@ -61,6 +61,41 @@
     "unavailable": "La supérette ne peut pas s'afficher dans ce navigateur.",
     "otherLanguage": "English version"
   },
+  "pendulum": {
+    "title": "Rémy Cassagne, développeur par obstination",
+    "description": "Le portfolio de Rémy Cassagne, développeur, en questions et réponses. Lance le pendule, il va chercher ce que Rémy peut apporter à ton équipe.",
+    "sharingImage": "Rémy Cassagne. Un fond rouge et rose coupé par le fil d'un pendule, avec ces mots : « Demande à Rémy ».",
+    "unavailable": "Le pendule ne peut pas s'afficher dans ce navigateur.",
+    "otherLanguage": "English version"
+  },
+  "giant": {
+    "title": "Rémy Cassagne, développeur par obstination",
+    "description": "Le portfolio de Rémy Cassagne, développeur, en version géante. Descends le long de sa tenue, ses projets et son parcours sont dans les poches.",
+    "sharingImage": "Rémy Cassagne, dessiné en géant dans les nuages, avec un bonnet rouge, des lunettes noires et une doudoune bleue.",
+    "unavailable": "Le géant ne peut pas s'afficher dans ce navigateur.",
+    "otherLanguage": "English version"
+  },
+  "reel": {
+    "title": "Rémy Cassagne, développeur par obstination",
+    "description": "Le portfolio de Rémy Cassagne, développeur, sur une bobine de film. Rembobine, de son projet du moment à ses débuts.",
+    "sharingImage": "Rémy Cassagne. Une bande de film qui se déroule entre deux bobines, sur un fond rose.",
+    "unavailable": "La bobine ne peut pas s'afficher dans ce navigateur.",
+    "otherLanguage": "English version"
+  },
+  "hello": {
+    "title": "Rémy Cassagne, développeur par obstination",
+    "description": "Le portfolio de Rémy Cassagne, développeur, derrière un grand salut gonflé. Appuie dessus, puis défile vers ses projets et son parcours.",
+    "sharingImage": "Rémy Cassagne. Le mot « salut » en grosses lettres gonflées, sur un fond bleu.",
+    "unavailable": "Le salut ne peut pas s'afficher dans ce navigateur.",
+    "otherLanguage": "English version"
+  },
+  "fittingRoom": {
+    "title": "Rémy Cassagne, développeur par obstination",
+    "description": "Le portfolio de Rémy Cassagne, développeur, en cabine d'essayage. À chaque projet sa tenue, et un scanner pour en changer.",
+    "sharingImage": "Rémy Cassagne. Son personnage en 3D devant son prénom en très grand, avec ses projets qui flottent autour.",
+    "unavailable": "La cabine d'essayage ne peut pas s'afficher dans ce navigateur.",
+    "otherLanguage": "English version"
+  },
   "wheel": {
     "title": "Rémy Cassagne, développeur : lance la roue",
     "description": "Une roue de la fortune tire au sort un des portfolios de Rémy Cassagne, développeur. Lance-la, ou triche et choisis ta carte.",

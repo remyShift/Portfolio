@@ -119,3 +119,33 @@ content:
             fields:
               - { name: fr, label: En français, component: short_words }
               - { name: en, label: En anglais, component: short_words }
+          - name: pendulum
+            label: Pendule
+            type: object
+            fields:
+              - { name: fr, label: En français, component: short_words }
+              - { name: en, label: En anglais, component: short_words }
+          - name: giant
+            label: Géant
+            type: object
+            fields:
+              - { name: fr, label: En français, component: short_words }
+              - { name: en, label: En anglais, component: short_words }
+          - name: reel
+            label: Bobine
+            type: object
+            fields:
+              - { name: fr, label: En français, component: short_words }
+              - { name: en, label: En anglais, component: short_words }
+          - name: hello
+            label: Salut
+            type: object
+            fields:
+              - { name: fr, label: En français, component: short_words }
+              - { name: en, label: En anglais, component: short_words }
+          - name: fitting-room
+            label: Essayage
+            type: object
+            fields:
+              - { name: fr, label: En français, component: short_words }
+              - { name: en, label: En anglais, component: short_words }
