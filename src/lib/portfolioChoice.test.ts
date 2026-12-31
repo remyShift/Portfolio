@@ -4,8 +4,10 @@ import { drawPortfolio, ON_THE_WHEEL, PORTFOLIOS, portfolioNamed } from './portf
 const CHANCES = [0, 0.3, 0.5, 0.7, 0.999];
 
 describe('a draw', () => {
-  it('gives each of the five portfolios of the wheel the same chance', () => {
-    expect([0, 0.19, 0.2, 0.39, 0.4, 0.59, 0.6, 0.79, 0.8, 0.999].map((chance) => drawPortfolio(chance))).toEqual([
+  it('gives each of the six portfolios of the wheel the same chance', () => {
+    expect(
+      [0, 0.16, 0.17, 0.33, 0.34, 0.49, 0.5, 0.66, 0.67, 0.83, 0.84, 0.999].map((chance) => drawPortfolio(chance)),
+    ).toEqual([
       'gameboy',
       'gameboy',
       'door-to-door',
@@ -16,10 +18,12 @@ describe('a draw', () => {
       'shift24',
       'pendulum',
       'pendulum',
+      'reel',
+      'reel',
     ]);
   });
 
-  it.each(ON_THE_WHEEL)('never gives %s again, though four others are left', (left) => {
+  it.each(ON_THE_WHEEL)('never gives %s again, though five others are left', (left) => {
     const draws = CHANCES.map((chance) => drawPortfolio(chance, left));
 
     expect(draws).not.toContain(left);

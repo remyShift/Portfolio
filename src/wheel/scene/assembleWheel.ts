@@ -27,6 +27,8 @@ const LOOKS: Record<PortfolioOnTheWheel, Look> = {
   shift24: { miniature: 'Miniature_Shift24', entrance: 'Shift24_Door', color: '#b5dcc3', pageColor: '#07080b' },
   // Why yellow: the only one that the red of its block and the four others leave.
   pendulum: { miniature: 'Miniature_Pendulum', entrance: 'Pendulum_Rope', color: '#f2d585', pageColor: '#c4122f' },
+  // Why lilac: the film is black and pink, and has to stand out as much as the others.
+  reel: { miniature: 'Miniature_Reel', entrance: 'Reel_Film', color: '#c3b4ea', pageColor: '#ffb8d9' },
 };
 
 export interface Entrance {
@@ -72,6 +74,7 @@ export function assembleWheel(model: Object3D, seats: readonly PortfolioOnTheWhe
       sneakers: entranceOf(model, 'sneakers', seats.length),
       shift24: entranceOf(model, 'shift24', seats.length),
       pendulum: entranceOf(model, 'pendulum', seats.length),
+      reel: entranceOf(model, 'reel', seats.length),
     },
     turnIntoPage: (portfolio, part) => colourSeats(colouredSeats, seats, { portfolio, part }),
     dispose: () => copies.forEach((copy) => copy.removeFromParent().dispose()),
