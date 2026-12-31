@@ -1,0 +1,71 @@
+'use client';
+
+import { useEffect, useMemo } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { PerspectiveCamera } from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import SceneCanvas from '@/scene/SceneCanvas';
+import { useSceneArrival } from '@/scene/sceneArrival';
+import { useReflections } from '@/scene/useReflections';
+import type { WordsOnScreen } from '../controls/wordsOnScreen';
+import type { Tour } from '../tour';
+import { createRoom } from './room';
+
+const SCENE_OPTIONS = {
+  camera: { fov: 28, near: 1, far: 30, position: [0, 0, 12] as [number, number, number] },
+  scene: { environmentIntensity: 0.45 },
+  // Why: the softer ones of PCF turn everything black in the Safari of an iPhone (ADR 0011).
+  shadows: 'variance' as const,
+};
+// Why: the first image after a rest counts all the time spent without drawing.
+const LONGEST_FRAME = 1 / 20;
+
+interface RoomSceneProps {
+  tour: Tour;
+  wordsOnScreen: WordsOnScreen;
+  onFailure: (reason: unknown) => void;
+}
+
+/** The avatar, which floats in the room and changes its clothes as the page goes by. */
+export default function RoomScene({ onFailure, ...visit }: RoomSceneProps) {
+  return (
+    <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
+      <SoftLight />
+      <Avatar {...visit} />
+    </SceneCanvas>
+  );
+}
+
+/** From every side, for the folds and the shine of the fabrics. */
+function createLightRoom() {
+  const scene = new RoomEnvironment();
+  return { scene, dispose: () => scene.dispose() };
+}
+
+function SoftLight() {
+  const reflections = useReflections(createLightRoom);
+  return reflections && <primitive object={reflections} attach="environment" />;
+}
+
+function Avatar({ tour, wordsOnScreen }: Omit<RoomSceneProps, 'onFailure'>) {
+  const room = useMemo(() => createRoom(), []);
+  const invalidate = useThree((state) => state.invalidate);
+  const get = useThree((state) => state.get);
+  useEffect(() => () => room.dispose(), [room]);
+  useEffect(() => tour.onChange(invalidate), [tour, invalidate]);
+  useEffect(() => wordsOnScreen.onChange(invalidate), [wordsOnScreen, invalidate]);
+  useEffect(() => {
+    // Why: the line of the scanner cuts the clothes, each on its side.
+    Object.assign(get().gl, { localClippingEnabled: true });
+  }, [get]);
+  useSceneArrival();
+
+  useFrame(({ camera, size }, elapsed) => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    tour.advance(Math.min(elapsed, LONGEST_FRAME));
+    room.show(tour.moment(), { camera, screen: size, topOfWords: wordsOnScreen.topOf });
+    if (tour.isMoving()) invalidate();
+  });
+
+  return <primitive object={room.root} />;
+}

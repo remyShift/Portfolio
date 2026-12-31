@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { poseAt } from './poses';
+import { STOPS } from '../stops';
+
+const still = (place: number) => poseAt({ place, floating: 0 });
+
+describe('the pose of the avatar', () => {
+  it('is another one at each stop', () => {
+    const poses = STOPS.map((_, number) => JSON.stringify(still(number)));
+
+    expect(new Set(poses).size).toBe(STOPS.length);
+  });
+
+  it('goes from one to the next without a jump', () => {
+    const [before, halfway, after] = [still(1), still(1.5), still(2)];
+
+    expect(halfway.leftShoulder).toBeCloseTo((before.leftShoulder + after.leftShoulder) / 2);
+  });
+
+  it.each([
+    ['before the first stop', -0.4, 0],
+    ['after the last one', STOPS.length + 0.5, STOPS.length - 1],
+  ])('stays the closest one %s, where a page can bounce', (_, place, stop) => {
+    expect(still(place)).toEqual(still(stop));
+  });
+
+  it('sways a little while the avatar floats', () => {
+    const [atFirst, later] = [still(1), poseAt({ place: 1, floating: 2 })];
+
+    expect(later.leftShoulder).not.toBe(atFirst.leftShoulder);
+    expect(Math.abs(later.leftShoulder - atFirst.leftShoulder)).toBeLessThan(0.2);
+  });
+});

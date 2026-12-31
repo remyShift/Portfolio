@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { type Stop, STOPS } from '../stops';
+import { frameAt, type RoomOnScreen } from './framing';
+
+const PHONE = { width: 390, height: 844 };
+const LAPTOP = { width: 1440, height: 900 };
+
+const room = (screen: RoomOnScreen['screen'], topOfWords = 0): RoomOnScreen => ({
+  screen,
+  topOfWords: () => topOfWords,
+});
+const at = (stop: Stop) => STOPS.indexOf(stop);
+
+describe('the place of the avatar on the screen', () => {
+  it('is over the words on a phone', () => {
+    const topOfWords = 464;
+
+    const { y, height } = frameAt(at('kasten'), room(PHONE, topOfWords));
+
+    expect(y + height / 2).toBeLessThanOrEqual(topOfWords);
+    expect(y - height / 2).toBeGreaterThan(0);
+  });
+
+  it('takes the room that shorter words leave', () => {
+    const [short, long] = [frameAt(at('kasten'), room(PHONE, 640)), frameAt(at('kasten'), room(PHONE, 420))];
+
+    expect(short.height).toBeGreaterThan(long.height);
+  });
+
+  it('is in the middle of a wide screen, whatever the words beside it', () => {
+    expect(frameAt(at('kasten'), room(LAPTOP, 500)).x).toBe(LAPTOP.width / 2);
+  });
+
+  it('leaves the left of a wide screen to the career', () => {
+    expect(frameAt(at('career'), room(LAPTOP)).x).toBeGreaterThan(LAPTOP.width * 0.7);
+  });
+
+  it('goes from one to the other without a jump', () => {
+    const [before, halfway, after] = [5, 5.5, 6].map((place) => frameAt(place, room(LAPTOP)).x);
+
+    expect(halfway).toBeCloseTo(((before ?? 0) + (after ?? 0)) / 2);
+  });
+});

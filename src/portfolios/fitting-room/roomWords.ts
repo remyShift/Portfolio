@@ -49,6 +49,8 @@ export interface RoomWords {
   outfitLabel: string;
   /** Of the button that starts the music, and stops it. */
   music: { play: string; stop: string };
+  /** Invites to scroll, until the visitor has. */
+  scroll: string;
 }
 
 interface Words {
@@ -61,6 +63,7 @@ interface Words {
   career: { title: string; watchTalk: string };
   contact: { title: string; text: string; write: string };
   music: RoomWords['music'];
+  scroll: string;
 }
 
 /** Where a step leads, when it can be seen somewhere. */
@@ -85,6 +88,7 @@ export function roomWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Roo
     firstOutfit: outfits.name,
     outfitLabel: keepMarksWithTheirWord(words.outfit),
     music: words.music,
+    scroll: words.scroll,
   };
 }
 
