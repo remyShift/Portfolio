@@ -100,5 +100,5 @@ Strict TypeScript is there to be used. If you are tempted to reach for any of th
 - [ ] Nothing added to `eslint-suppressions.json`
 - [ ] No hard-coded string that should live in `src/content/facts.ts`, in `messages/`, in the words of a portfolio or in a type
 - [ ] No obvious duplication (same Tailwind classes, same logic)
-- [ ] Domain code built with TDD (see `tdd.md`), and no decision left inside a component or a scene
+- [ ] Domain and scenes built with TDD (see the `test-driven-development` skill), and no decision left inside a component or a scene
 - [ ] Every check listed in `CLAUDE.md` green locally
