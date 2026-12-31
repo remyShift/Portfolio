@@ -144,7 +144,6 @@ describe('the rope under a page that scrolls', () => {
   });
 
   it.each([
-    { stop: 0, sides: { left: 0, right: 1 } },
     { stop: 1, sides: { left: 2, right: 1 } },
     { stop: 2, sides: { left: 2, right: 3 } },
     { stop: LAST_STOP, sides: { left: LAST_STOP, right: LAST_STOP - 1 } },
@@ -216,6 +215,58 @@ describe('the rope under a page that scrolls', () => {
     swing.goTo(4);
 
     expect(asked).toEqual([scrollToStop(4)]);
+  });
+});
+
+describe('going far along the page without scrolling it', () => {
+  /** On a page that scrolls where it is asked to, at once. */
+  function onAPageAt(stop: number): Swing {
+    const swing = createSwing(LAST_STOP);
+    swing.onScrollRequest(swing.followScroll);
+    swing.goTo(stop);
+    anglesDuring(4, swing);
+    return swing;
+  }
+
+  it('swings by itself again when the visitor goes back to the home page', () => {
+    const swing = onAPageAt(4);
+    swing.goTo(0);
+    anglesDuring(4, swing);
+
+    expect(swing.sides()).toEqual({ left: 0, right: 'needs' });
+  });
+
+  it.each([
+    { from: 2, to: 10, seen: ['2 9', '10 9'] },
+    { from: 10, to: 2, seen: ['10 1', '2 1'] },
+    { from: 3, to: 10, seen: ['10 3'] },
+    { from: 9, to: 1, seen: ['2 9', '2 1'] },
+    { from: 4, to: 6, seen: ['4 5', '6 5'] },
+  ])('goes from stop $from to $to past none of the others', ({ from, to, seen }) => {
+    const swing = onAPageAt(from);
+    const startedAt = swing.angle();
+    swing.goTo(to);
+    const sides = new Set<string>();
+    const angles = Array.from({ length: 180 }, () => {
+      swing.advance(IMAGE);
+      sides.add(Object.values(swing.sides()).join(' '));
+      return swing.angle();
+    });
+
+    expect([...sides].filter((pair) => pair !== `${to} ${to + 1}`)).toEqual(seen);
+    expect(Math.abs((angles[0] ?? 0) - startedAt)).toBeLessThan(0.4);
+    expect(swing.isAtRest()).toBe(true);
+  });
+
+  it('goes to the next stop, or back to the one before, and no further than the last', () => {
+    const swing = onAPageAt(LAST_STOP - 1);
+    const asked: number[] = [];
+    swing.onScrollRequest((scroll) => asked.push(scroll));
+    swing.goForward();
+    swing.goForward();
+    swing.goBack();
+
+    expect(asked).toEqual([LAST_STOP, LAST_STOP, LAST_STOP - 1].map(scrollToStop));
   });
 });
 

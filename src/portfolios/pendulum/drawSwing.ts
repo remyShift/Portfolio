@@ -1,5 +1,6 @@
 import { cutAt, type Point } from './cut';
-import type { Sides, Swing } from './swing';
+import type { Swing } from './swing';
+import type { Sides } from './walk';
 
 /** A side of the rope: a stop of the page, or the needs of the home page. */
 export type Side = Sides[keyof Sides];

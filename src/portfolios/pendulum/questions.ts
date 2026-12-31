@@ -12,6 +12,10 @@ export function stopOfQuestion(question: Question): number {
   return QUESTION_AND_ANSWER * QUESTIONS.indexOf(question) + 1;
 }
 
+export function stopOfAnswer(question: Question): number {
+  return stopOfQuestion(question) + 1;
+}
+
 export function isQuestion(stop: number): boolean {
   return stop % QUESTION_AND_ANSWER === 1;
 }

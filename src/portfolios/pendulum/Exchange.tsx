@@ -2,7 +2,7 @@ import Image from 'next/image';
 import type { Side } from './drawSwing';
 import { ANSWER_LOOKS, QUESTION_LOOK } from './looks';
 import type { Exchange as ExchangeWords } from './pendulumWords';
-import { stopOfQuestion } from './questions';
+import { stopOfAnswer, stopOfQuestion } from './questions';
 import SideOfTheRope from './SideOfTheRope';
 import { BIG, LINK } from './styles';
 
@@ -17,7 +17,7 @@ export default function Exchange({ exchange, outlines, onReached }: ExchangeProp
   const { id, question } = exchange;
   const { paint, ink } = ANSWER_LOOKS[id];
   const asked = stopOfQuestion(id);
-  const answered = asked + 1;
+  const answered = stopOfAnswer(id);
   return (
     <section>
       <SideOfTheRope side={asked} outline={outlines.get(asked)} look={QUESTION_LOOK}>
