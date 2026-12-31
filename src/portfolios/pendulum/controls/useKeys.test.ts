@@ -60,7 +60,7 @@ describe('the keys of the pendulum', () => {
 function focusTallAnswer({ scrollTop }: { scrollTop: number }): void {
   document.body.innerHTML = `
     <div data-side="2">
-      <div style="overflow-y: auto"><h3 tabindex="-1">Yes.</h3></div>
+      <div data-upright><div style="overflow-y: auto"><h3 tabindex="-1">Yes.</h3></div></div>
     </div>`;
   const heading = document.querySelector('h3');
   Object.defineProperties(heading?.parentElement, {

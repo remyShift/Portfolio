@@ -17,19 +17,26 @@ function openStage() {
   return { swing, container };
 }
 
-/** The outline of the side that holds these words, or an empty text when the rope hides it. */
-function outlineAround(words: string): string {
+/** How the side that holds these words is cut: turned with the rope, its words turned back. Null when the rope hides it. */
+function cutAround(words: string) {
   const side = screen.getByText(words).closest<HTMLElement>('[data-side]');
-  return side?.style.getPropertyValue('--outline') ?? 'no side';
+  if (side?.dataset.isCut !== 'true') return null;
+  return { side: angleOf(side), words: angleOf(side.querySelector<HTMLElement>('[data-upright]')) };
 }
+
+function angleOf(element: HTMLElement | null): number {
+  return Number(/^rotate\((.+)rad\)$/.exec(element?.style.transform ?? '')?.[1]);
+}
+
+const cutAt = (angle: number) => ({ side: expect.closeTo(angle) as number, words: expect.closeTo(-angle) as number });
 
 describe('the stage of the pendulum', () => {
   it('opens on the call and the needs of a client, before any image is drawn', () => {
-    openStage();
+    const { swing } = openStage();
 
-    expect(outlineAround(WORDS.home.call)).toMatch(/^polygon/);
-    expect(outlineAround(WORDS.home.hooks[0] ?? '')).toMatch(/^polygon/);
-    expect(outlineAround(FIRST?.question ?? '')).toBe('');
+    expect(cutAround(WORDS.home.call)).toEqual(cutAt(swing.angle()));
+    expect(cutAround(WORDS.home.hooks[0] ?? '')).toEqual(cutAt(swing.angle()));
+    expect(cutAround(FIRST?.question ?? '')).toBeNull();
   });
 
   it('uncovers a question, then its answer, as the page takes the rope there', () => {
@@ -37,12 +44,12 @@ describe('the stage of the pendulum', () => {
 
     swing.startAt(scrollToStop(1));
     drawSwing(container, swing);
-    expect(outlineAround(FIRST?.question ?? '')).toMatch(/^polygon/);
-    expect(outlineAround(WORDS.home.call)).toBe('');
+    expect(cutAround(FIRST?.question ?? '')).toEqual(cutAt(swing.angle()));
+    expect(cutAround(WORDS.home.call)).toBeNull();
 
     swing.startAt(scrollToStop(3));
     drawSwing(container, swing);
-    expect(outlineAround(FIRST?.question ?? '')).toBe('');
+    expect(cutAround(FIRST?.question ?? '')).toBeNull();
   });
 
   it('shows the rope as it sweeps the screen, not once it is flat along the top', () => {
