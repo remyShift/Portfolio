@@ -66,7 +66,7 @@ export default function HelloPage({ words }: { words: Translated<PageWords> }) {
 
 // Why the finger goes through: between the buttons, the page is still there to be scrolled.
 const CONTROLS =
-  'z-10 mx-auto flex items-start justify-between gap-3 p-3 drawn:pointer-events-none drawn:fixed drawn:inset-x-0 drawn:top-0 drawn:*:pointer-events-auto noscript:static';
+  'z-10 mx-auto flex items-start justify-between gap-3 p-3 drawn:pointer-events-none drawn:fixed drawn:inset-x-0 drawn:top-0 drawn:*:pointer-events-auto unscripted:static';
 
 function useColour() {
   const [choice] = useState(createColourChoice);
@@ -94,7 +94,7 @@ function Sections({ title, hello, colour, isDrawn, onFailure }: SectionsProps) {
   return (
     <>
       {isDrawn && (
-        <div aria-hidden="true" className="fixed inset-x-0 top-0 -z-10 h-lvh noscript:hidden">
+        <div aria-hidden="true" className="unscripted:hidden fixed inset-x-0 top-0 -z-10 h-lvh">
           <SceneBoundary onFailure={onFailure}>
             <HelloScene visit={visit} look={LOOKS[colour]} onFailure={onFailure} />
           </SceneBoundary>
@@ -121,7 +121,7 @@ const LINK = `${BUTTON} bg-ink text-card justify-self-start`;
 const CARD = `${PUFF} grid w-full gap-4 rounded-[1.75rem] p-5 sm:p-7`;
 // Each one fills the screen, with room for what the line draws: above on a phone, on the left of a wide screen.
 const SECTION =
-  'mx-auto grid max-w-3xl content-end px-3 py-3 drawn:min-h-svh drawn:max-w-none drawn:lying:px-[3vw] noscript:min-h-0 noscript:max-w-3xl noscript:pt-3';
+  'mx-auto grid max-w-3xl content-end px-3 py-3 drawn:min-h-svh drawn:max-w-none drawn:lying:px-[3vw] unscripted:min-h-0 unscripted:max-w-3xl unscripted:p-3';
 const UNDER_THE_WORD = 'drawn:pt-[58svh] drawn:lying:pt-[50svh] drawn:lying:pb-[4vh] *:max-w-3xl';
 const BESIDE_THE_DRAWING =
   'drawn:pt-[46svh] drawn:lying:content-center drawn:lying:py-20 drawn:lying:pl-[48vw] *:max-w-3xl';
