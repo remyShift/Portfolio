@@ -2,9 +2,46 @@
 
 @source '.';
 @source '../../app/(reel)';
-@source '../../app/provisional';
 
+@theme inline {
+  --font-text: var(--font-schibsted-grotesk), sans-serif;
+  --font-display: var(--font-bowlby-one), sans-serif;
+}
+
+/* The stage gives them those of the frame in view. */
 @theme {
   --color-ground: #ffb8d9;
   --color-ink: #16110d;
+  --animate-focus: focus 0.45s ease-out;
+  --animate-appear: appear 0.3s ease-out;
+
+  @keyframes focus {
+    from {
+      opacity: 0;
+      filter: blur(14px);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* The date says where the visit is. Only with JavaScript: without it, the page is the text version, which needs its scrollbar. */
+@media (scripting: enabled) {
+  html:has([data-reel]) {
+    scrollbar-width: none;
+    overscroll-behavior: none;
+  }
+
+  html:has([data-reel])::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The film does not run while a story is told. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }

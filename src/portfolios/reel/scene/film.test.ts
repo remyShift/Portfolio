@@ -1,5 +1,5 @@
-import { type Mesh, Texture, Vector3 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { type Mesh, Raycaster, Texture, Vector3 } from 'three';
+import { describe, expect, it, vi } from 'vitest';
 import { FLAT_REACH, FRAME_HEIGHT, windStrip } from '../winding';
 import { createFilm } from './film';
 
@@ -60,5 +60,31 @@ describe('the film', () => {
 
     expect(Math.min(...atRest)).toBeGreaterThan(0.2);
     expect(Math.max(...running) - Math.min(...running)).toBeGreaterThan(Math.max(...atRest) - Math.min(...atRest));
+  });
+
+  it('can be pressed where a frame has gone, not where it was made', () => {
+    const { frames, wind } = film();
+    // On the edge of the film, where it is about to touch the lower reel.
+    const onTheEdge = new Raycaster(new Vector3(2.3, -2.2, 10), new Vector3(0, 0, -1));
+
+    // The frame 9 is wound on the upper reel, then comes back under the pointer.
+    wind(windStrip(FRAMES, 13));
+    onTheEdge.intersectObjects(frames);
+    wind(windStrip(FRAMES, 8));
+
+    expect(onTheEdge.intersectObjects(frames)[0]?.object).toBe(frames[9]);
+  });
+
+  it('shows a picture once it has come, in the place of what was there', () => {
+    const { frames, print } = film();
+    const before = frames[2]!.material.map!;
+    const onFreed = vi.fn();
+    before.addEventListener('dispose', onFreed);
+    const picture = new Texture();
+
+    print(2, picture);
+
+    expect(frames[2]!.material.map).toBe(picture);
+    expect(onFreed).toHaveBeenCalledOnce();
   });
 });

@@ -112,3 +112,29 @@ describe('drawing the film', () => {
     expect(images).toBe(2);
   });
 });
+
+describe('opening a frame', () => {
+  it('opens the one in view and stops the film', () => {
+    const tour = visit();
+    tour.followScroll(1);
+    tour.toggleRewind();
+
+    tour.open();
+    expect(tour.opened.get()).toBe('second-job');
+    expect(tour.isRewinding.get()).toBe(false);
+
+    tour.close();
+    expect(tour.opened.get()).toBeNull();
+  });
+
+  it('has nothing more to tell of the two ends of the film', () => {
+    const tour = visit();
+
+    tour.open();
+    expect(tour.opened.get()).toBeNull();
+
+    tour.followScroll(LAST);
+    tour.open();
+    expect(tour.opened.get()).toBeNull();
+  });
+});

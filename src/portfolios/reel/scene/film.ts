@@ -1,4 +1,4 @@
-import { DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, type Texture } from 'three';
+import { DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Sphere, type Texture, Vector3 } from 'three';
 import { FLAT_REACH, FRAME_HEIGHT, type Winding } from '../winding';
 
 export const FILM_WIDTH = 4.9;
@@ -20,6 +20,11 @@ export function createFilm(pictures: readonly Texture[]) {
     /** Puts every piece of the film where the two reels leave it. The speed goes from -1 to 1, the way the film runs. */
     wind: ({ pointAt }: Winding, speed = 0) =>
       frames.forEach((frame, index) => windFrame(frame, index, { pointAt, speed })),
+    print: (index: number, picture: Texture) => {
+      const material = frames[index]?.material;
+      material?.map?.dispose();
+      if (material) material.map = picture;
+    },
   };
 }
 
@@ -63,6 +68,8 @@ type Frame = ReturnType<typeof createFrame>;
 function createFrame(picture: Texture) {
   const geometry = new PlaneGeometry(FILM_WIDTH, FRAME_HEIGHT, COLUMNS, ROWS);
   const material = new MeshStandardMaterial({ map: picture, side: DoubleSide, alphaTest: PERFORATED, roughness: 0.38 });
+  // Why endless: the frame moves point by point, and a press looks for it in its sphere first.
+  geometry.boundingSphere = new Sphere(new Vector3(), Infinity);
   const frame = new Mesh(geometry, material);
   // Why: it moves point by point, and three.js would look for it where it was made.
   frame.frustumCulled = false;
