@@ -6,6 +6,7 @@ import type { Translated } from '@/language/inEveryLanguage';
 import { useWords } from '@/language/useLanguage';
 import { useTitle } from '@/language/useTitle';
 import SceneBoundary from '@/scene/SceneBoundary';
+import { modelAddress } from '@/lib/modelAddress';
 import { useMotionPreference } from '@/scene/useMotionPreference';
 import { useObservable } from '@/scene/useObservable';
 import { useScrolledTour } from '@/scene/useScrolledTour';
@@ -140,7 +141,13 @@ function Stage({ tour, spots, descent, giant, onFailure, children }: StageProps)
   return (
     <div data-stage="">
       {/* Why here: the scene would only ask for it once its own code has come, and it is the longest to come. */}
-      <link rel="preload" as="fetch" href={GIANT_AT_THE_COLLAR} crossOrigin="anonymous" media="(scripting: enabled)" />
+      <link
+        rel="preload"
+        as="fetch"
+        href={modelAddress(GIANT_AT_THE_COLLAR)}
+        crossOrigin="anonymous"
+        media="(scripting: enabled)"
+      />
       <div
         ref={pageRef}
         style={{ '--page-length': length } as CSSProperties}

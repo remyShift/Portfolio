@@ -3,7 +3,7 @@ import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import type { Moment } from '../tour';
 import { FLOOR } from './body';
 import { frameAt, isUpright, type Screen } from './framing';
-import { policeOnAPhone, volvicOnAPhone } from './flightsOnAPhone';
+import { policeOnAPhone, volvicOnAPhone, wayLeft } from './flightsOnAPhone';
 import { NAME } from './outfit';
 
 /** Where something flies, and how large it is. */
@@ -17,9 +17,6 @@ export interface Flight {
 type When = Pick<Moment, 'place' | 'time' | 'arrived'>;
 
 const LAST_PROJECT = PROJECTS_FROM_THE_LATEST.length;
-
-/** What is left of the way in: fast from out of the screen, then slower and slower. */
-const wayLeft = (arrived: number) => (1 - arrived) ** 3;
 
 /** In front of everything that hangs from him. */
 const BEFORE_HIM = 1.6;
@@ -76,20 +73,19 @@ const A_SECOND = 0.35;
 /** On his left, a little in front of him. */
 const FIRST_SEEN = -0.95;
 
-/** The police, its nose towards him. */
+/** The police comes from the left. */
 export function helicopterAt(when: When, screen: Screen): Flight & { turn: number } {
-  const flight = (isUpright(screen.aspect) ? policeOnAPhone : policeAroundHim)(when, screen);
-  const edge = (frameAt(when.place, screen).tall * screen.aspect) / 2;
-  return { ...flight, x: flight.x - wayLeft(when.arrived) * (edge + flight.size) * 2 };
+  return (isUpright(screen.aspect) ? policeOnAPhone : policeAroundHim)(when, screen);
 }
 
-/** Lower than his collar, it only comes back from behind. */
-function policeAroundHim({ place, time }: When, screen: Screen) {
+/** Its nose towards him. Lower than his collar, it only comes back from behind. */
+function policeAroundHim({ place, time, arrived }: When, screen: Screen) {
   const { height, tall } = frameAt(place, screen);
   const edge = (tall * screen.aspect) / 2;
   const size = Math.min(tall * 0.3, edge * 0.85);
   const angle = FIRST_SEEN + time * A_SECOND;
-  const x = Math.sin(angle) * Math.max(HIS_SHOULDERS + size / 2, edge * 0.8);
+  const round = Math.sin(angle) * Math.max(HIS_SHOULDERS + size / 2, edge * 0.8);
+  const x = round - wayLeft(arrived) * (edge + size * 2);
   const z = Math.cos(angle) * ROUND;
   // Why over the screen in front of him: it would fly over what there is to read.
   const over = Math.max(0, Math.cos(angle)) * MathUtils.smoothstep(place, 0, 0.6) * tall;

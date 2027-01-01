@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { EMAIL_ADDRESS } from '@/content/facts';
+import { modelAddress } from '@/lib/modelAddress';
 import LanguageProvider from '@/language/LanguageProvider';
 /* eslint-disable no-restricted-imports -- messages/ sits at the root, outside src/ and its @/ alias */
 import en from '../../../messages/en.json';
@@ -49,7 +50,7 @@ describe('the page of the giant', () => {
     render(page);
 
     const model = document.head.querySelector('link[rel="preload"][as="fetch"]');
-    expect(model).toHaveAttribute('href', GIANT_AT_THE_COLLAR);
+    expect(model).toHaveAttribute('href', modelAddress(GIANT_AT_THE_COLLAR));
     // A browser that only shows his words must not load him.
     expect(model).toHaveAttribute('media', '(scripting: enabled)');
   });
