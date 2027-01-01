@@ -37,9 +37,7 @@ export interface StageWords {
 export default function GiantStage({ words }: { words: Translated<StageWords> }) {
   const { title, otherLanguage, wheel, unavailable, giant } = useWords(words);
   useTitle(title);
-  const [descent] = useState(() => createDescent(giant.jeans.patches.map(({ id }) => id)));
-  const [tour] = useState(() => createTour(descent));
-  const [spots] = useState(createSpots);
+  const [{ descent, tour, spots }] = useState(() => createVisit(giant));
   const [opened, setOpened] = useState<Story | null>(null);
   const { isUnavailable, giveUp } = useAvailability();
 
@@ -60,7 +58,6 @@ export default function GiantStage({ words }: { words: Translated<StageWords> })
         stopOf={descent.stopOf}
         onOpen={isUnavailable ? undefined : setOpened}
       />
-      <StorySheet story={opened} closeLabel={giant.controls.close} onClose={() => setOpened(null)} />
     </>
   );
   return (
@@ -72,8 +69,16 @@ export default function GiantStage({ words }: { words: Translated<StageWords> })
           {told}
         </Stage>
       )}
+      {/* Why not with the words over the scene: they let the presses through, and it would too. */}
+      <StorySheet story={opened} closeLabel={giant.controls.close} onClose={() => setOpened(null)} />
     </main>
   );
+}
+
+/** One way down the giant, where the visitor is on it, and what they can press there. */
+function createVisit({ jeans }: GiantWords) {
+  const descent = createDescent(jeans.patches.map(({ id }) => id));
+  return { descent, tour: createTour(descent), spots: createSpots() };
 }
 
 /** His name, on the jacket until its zip opens. */

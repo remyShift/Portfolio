@@ -69,6 +69,21 @@ describe('the page of the giant', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('closes the story with a finger, over words that let the presses through', async () => {
+    const user = userEvent.setup();
+    const { container } = render(page);
+    // Why: jsdom has no Tailwind, and the browser gives a dialog the pointer events of what it is in.
+    const styles = document.createElement('style');
+    styles.textContent =
+      '[class*="pointer-events-none"] { pointer-events: none } [class*="pointer-events-auto"] { pointer-events: auto }';
+    container.append(styles);
+
+    await user.click(screen.getByRole('button', { name: new RegExp(escape(jeans.patches[0]!.title)) }));
+    await user.click(screen.getByRole('button', { name: WORDS.fr.giant.controls.close }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('brings the page to the patch that takes the focus', async () => {
     const user = userEvent.setup();
     const scrollTo = vi.fn();
