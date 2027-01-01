@@ -1,5 +1,5 @@
 import { Bone, Group, MathUtils, Quaternion, Skeleton as Bones, Vector3 } from 'three';
-import type { Pose } from './poses';
+import { LEVEL, type Pose } from './poses';
 
 export type JointName =
   | 'hips'
@@ -55,8 +55,6 @@ const DOWN = new Vector3(0, -1, 0);
 // In radians: what no pose changes. Arms come a little forward, and feet hang as they do in the air.
 const ARM_FORWARD = -0.22;
 const FOREARM_FORWARD = -0.35;
-/** The shoulder of an arm held out. */
-const LEVEL = 1.6;
 const LEGS_APART = 0.12;
 const FOOT_HANGING = 0.15;
 const FOOT_OUT = 0.15;
