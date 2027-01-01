@@ -1,8 +1,7 @@
-import { DoubleSide, type Material, MeshStandardMaterial, type Object3D, Plane, Vector3 } from 'three';
+import { DoubleSide, type Material, type Object3D, Plane, Vector3 } from 'three';
 import { type Scan, scanWith } from '../scanner';
 import type { Stop } from '../stops';
-import { COMES_WITH_THE_AVATAR, outfitAt, type StopWithOutfit } from '../wardrobe';
-import { createFabrics, type Fabrics } from './fabrics';
+import { COMES_WITH_THE_AVATAR, type StopWithOutfit } from '../wardrobe';
 import { createHanger } from './hangModel';
 import { createLooseCloth, type LooseCloth } from './looseCloth';
 import type { Skeleton } from './skeleton';
@@ -11,11 +10,7 @@ import type { Skeleton } from './skeleton';
 const STIFF_PARTS = ['Cap', 'Sneakers'];
 /** A top is drawn a little closer than it is: when a leg or an elbow bends, what is under it would come through. */
 const OVER_THE_REST = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -12000 };
-/** Those made of cloth, and what their pictures cover of them, in the units of the avatar. */
-const PARTS_OF_CLOTH = [
-  { part: 'Top', garment: 'top', width: 2.6, height: 1.74 },
-  { part: 'Trousers', garment: 'trousers', width: 3.29, height: 3.3 },
-] as const;
+const PARTS_OF_CLOTH = ['Top', 'Trousers'] as const;
 
 const UP = new Vector3(0, 1, 0);
 const DOWN = new Vector3(0, -1, 0);
@@ -24,16 +19,15 @@ const FAR_AWAY = 100;
 
 /** The outfits that are there, on the joints of the avatar, which comes dressed in its first one. */
 export function createWardrobeOnBody(skeleton: Skeleton, avatar: Object3D) {
-  const fabrics = createFabrics();
   const cloth = createLooseCloth(skeleton);
-  const dress = (stop: Stop, model: Object3D) => createOutfitOnBody({ skeleton, fabrics, cloth, stop }, model);
-  const outfits = new Map<Stop, OutfitOnBody>([[COMES_WITH_THE_AVATAR, dress(COMES_WITH_THE_AVATAR, avatar)]]);
+  const dress = (model: Object3D) => createOutfitOnBody({ skeleton, cloth }, model);
+  const outfits = new Map<Stop, OutfitOnBody>([[COMES_WITH_THE_AVATAR, dress(avatar)]]);
   let dressedFor: Stop = COMES_WITH_THE_AVATAR;
 
   return {
     /** Makes an outfit ready to be worn. Returns what takes it back. */
     hangUp: (stop: StopWithOutfit, model: Object3D) => {
-      const outfit = dress(stop, model);
+      const outfit = dress(model);
       outfits.set(stop, outfit);
       return () => {
         outfits.delete(stop);
@@ -55,10 +49,7 @@ export function createWardrobeOnBody(skeleton: Skeleton, avatar: Object3D) {
     isWorn: (stop: Stop) => stop === dressedFor,
     /** Lets the cloth follow the avatar. */
     flutter: cloth.follow,
-    dispose: () => {
-      outfits.forEach((outfit) => outfit.dispose());
-      fabrics.dispose();
-    },
+    dispose: () => outfits.forEach((outfit) => outfit.dispose()),
   };
 }
 
@@ -71,12 +62,10 @@ type OutfitOnBody = ReturnType<typeof createOutfitOnBody>;
 
 interface Tailor {
   skeleton: Skeleton;
-  fabrics: Fabrics;
   cloth: LooseCloth;
-  stop: Stop;
 }
 
-function createOutfitOnBody({ skeleton, fabrics, cloth, stop }: Tailor, model: Object3D) {
+function createOutfitOnBody({ skeleton, cloth }: Tailor, model: Object3D) {
   const hanger = createHanger(skeleton, model);
   // Why always one: a material that gains or loses a plane is compiled again, and the scroll would stop there.
   const plane = new Plane(UP.clone(), FAR_AWAY);
@@ -84,12 +73,8 @@ function createOutfitOnBody({ skeleton, fabrics, cloth, stop }: Tailor, model: O
     Object.assign(stuff, { side: DoubleSide, clippingPlanes: [plane], clipShadows: true });
   const meshes = [
     ...STIFF_PARTS.flatMap((part) => hanger.hang(part, cutByLine)),
-    ...PARTS_OF_CLOTH.flatMap(({ part, garment, ...picture }) => {
-      const { matter } = outfitAt(stop)[garment];
-      const sewn = hanger.hang(part, (stuff) => {
-        if (stuff instanceof MeshStandardMaterial) fabrics.weave(stuff, { matter, ...picture });
-        return Object.assign(cutByLine(stuff), garment === 'top' && OVER_THE_REST);
-      });
+    ...PARTS_OF_CLOTH.flatMap((part) => {
+      const sewn = hanger.hang(part, (stuff) => Object.assign(cutByLine(stuff), part === 'Top' && OVER_THE_REST));
       for (const mesh of sewn) cloth.loosen(mesh, part);
       return sewn;
     }),

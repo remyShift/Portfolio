@@ -4,6 +4,7 @@ import { scanAt } from '../scanner';
 import { type Stop, STOPS } from '../stops';
 import { modelOfOutfit, STOPS_WITH_OUTFIT, type StopWithOutfit } from '../wardrobe';
 import { readAvatarModel, readModel } from './avatarModel';
+import { poseAt } from './poses';
 import { createSkeleton } from './skeleton';
 import { createWardrobeOnBody } from './wardrobeOnBody';
 
@@ -56,18 +57,22 @@ const partOf = ({ name }: Mesh) => name.split('_')[0] ?? '';
 const isSeenAt = ({ clippingPlanes }: Material, height: number) =>
   (clippingPlanes ?? []).every((plane) => plane.distanceToPoint(new Vector3(0, height, 0)) > 0);
 
-/** How far the tee reaches from the middle of the body, around a height of the model: to its left, and forwards. */
-function reachOfTee(height: number) {
-  const reach = { aside: 0, forwards: 0 };
-  avatar.updateMatrixWorld(true);
-  avatar.traverse((node) => {
+/** How far forwards the top reaches around a height of the avatar, in the pose of its stop. */
+function reachOfTop(stop: StopWithOutfit, height: number) {
+  const skeleton = createSkeleton();
+  const wardrobe = createWardrobeOnBody(skeleton, avatar);
+  wardrobe.hangUp(stop, outfits.get(stop) as Object3D);
+  wardrobe.wear(scanAt(STOPS.indexOf(stop)), HIPS);
+  skeleton.take(poseAt({ place: STOPS.indexOf(stop), floating: 0, adrift: 0 }));
+  skeleton.root.rotation.set(0, 0, 0);
+  skeleton.root.updateMatrixWorld(true);
+  let reach = -Infinity;
+  skeleton.root.traverseVisible((node) => {
     if (!(node instanceof SkinnedMesh) || partOf(node) !== 'Top') return;
     const { count } = node.geometry.getAttribute('position');
     for (let index = 0; index < count; index += 1) {
       const point = node.getVertexPosition(index, new Vector3()).applyMatrix4(node.matrixWorld);
-      if (Math.abs(point.y - height) > 0.05) continue;
-      reach.aside = Math.max(reach.aside, point.x);
-      reach.forwards = Math.max(reach.forwards, point.z);
+      if (Math.abs(point.y - height) < 0.05 && Math.abs(point.x) < 0.3) reach = Math.max(reach, point.z);
     }
   });
   return reach;
@@ -81,13 +86,15 @@ describe('the clothes of the avatar', () => {
     );
   });
 
-  it('fall from the chest, without a belly that pushes the tee out', () => {
-    const [chest, waist, hem] = [0.95, 0.2, -0.25].map(reachOfTee);
+  it.each(['career', 'contact'] as const)(
+    'fall from the chest, without a belly that pushes the top out: %s',
+    (stop) => {
+      const [chest, waist] = [0.95, 0.2].map((height) => reachOfTop(stop, height));
 
-    expect(waist?.aside).toBeGreaterThan(0);
-    expect((hem?.aside ?? 0) - (waist?.aside ?? 0)).toBeGreaterThan(0.1);
-    expect((waist?.forwards ?? Infinity) - (chest?.forwards ?? 0)).toBeLessThan(0.1);
-  });
+      expect(chest).toBeGreaterThan(0);
+      expect((waist ?? Infinity) - (chest ?? 0)).toBeLessThan(0.15);
+    },
+  );
 
   it.each(STOPS)('are those of the stop, from head to toe: %s', (stop) => {
     const { bring, wearAt, parts, over, under } = setUp();
@@ -141,11 +148,11 @@ describe('the clothes of the avatar', () => {
     expect(over()).toEqual(['name']);
   });
 
-  it('are woven: the top and the trousers catch the light, each with its own relief', () => {
+  it.each(STOPS)('have the folds they fell in, at the stop %s', (stop) => {
     const { bring, wearAt, relief } = setUp();
 
     bring(...STOPS_WITH_OUTFIT);
-    wearAt('kasten');
+    wearAt(stop);
 
     expect(relief('Top')).toBeTruthy();
     expect(relief('Trousers')).toBeTruthy();

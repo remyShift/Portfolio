@@ -1,21 +1,14 @@
 import { type Stop, STOPS } from './stops';
 
-/** What a garment is made of, which says how its surface catches the light. */
-export type Matter = 'jersey' | 'fleece' | 'nylon' | 'denim';
-
 interface Garment {
   color: string;
-}
-
-interface Cloth extends Garment {
-  matter: Matter;
 }
 
 /** What the avatar wears, from head to toe. The pictures of the model say the rest. */
 export interface Outfit {
   headwear: Garment;
-  top: Cloth;
-  trousers: Cloth;
+  top: Garment;
+  trousers: Garment;
   shoes: Garment;
 }
 
@@ -28,50 +21,50 @@ export const STOPS_WITH_OUTFIT = STOPS.filter((stop): stop is StopWithOutfit => 
 const WARDROBE: Record<Stop, Outfit> = {
   name: {
     headwear: { color: '#141416' },
-    top: { color: '#1d1d21', matter: 'jersey' },
-    trousers: { color: '#26262b', matter: 'denim' },
+    top: { color: '#1d1d21' },
+    trousers: { color: '#26262b' },
     shoes: { color: '#e0522c' },
   },
   kasten: {
     headwear: { color: '#17171a' },
-    top: { color: '#e8e2d0', matter: 'fleece' },
-    trousers: { color: '#2b2b30', matter: 'denim' },
+    top: { color: '#e8e2d0' },
+    trousers: { color: '#2b2b30' },
     shoes: { color: '#c6a068' },
   },
   'e-commerce': {
     headwear: { color: '#2450c8' },
-    top: { color: '#eceef0', matter: 'jersey' },
-    trousers: { color: '#31578f', matter: 'denim' },
+    top: { color: '#eceef0' },
+    trousers: { color: '#31578f' },
     shoes: { color: '#a9d2ec' },
   },
   kicksfolio: {
     headwear: { color: '#17171a' },
-    top: { color: '#c53a7a', matter: 'jersey' },
-    trousers: { color: '#8a7f78', matter: 'denim' },
+    top: { color: '#c53a7a' },
+    trousers: { color: '#8a7f78' },
     shoes: { color: '#f08ab8' },
   },
   'drumn-learn': {
     headwear: { color: '#17171a' },
-    top: { color: '#969696', matter: 'jersey' },
-    trousers: { color: '#29292e', matter: 'denim' },
+    top: { color: '#969696' },
+    trousers: { color: '#29292e' },
     shoes: { color: '#f0f1f6' },
   },
   enigma: {
     headwear: { color: '#17171a' },
-    top: { color: '#4f554e', matter: 'nylon' },
-    trousers: { color: '#77777c', matter: 'denim' },
+    top: { color: '#4f554e' },
+    trousers: { color: '#77777c' },
     shoes: { color: '#f08c9c' },
   },
   career: {
     headwear: { color: '#17171a' },
-    top: { color: '#c42c34', matter: 'jersey' },
-    trousers: { color: '#232327', matter: 'denim' },
+    top: { color: '#c42c34' },
+    trousers: { color: '#232327' },
     shoes: { color: '#ececea' },
   },
   contact: {
     headwear: { color: '#17171a' },
-    top: { color: '#18181b', matter: 'jersey' },
-    trousers: { color: '#26324c', matter: 'denim' },
+    top: { color: '#18181b' },
+    trousers: { color: '#26324c' },
     shoes: { color: '#682692' },
   },
 };
