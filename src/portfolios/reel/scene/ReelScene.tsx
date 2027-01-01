@@ -14,7 +14,7 @@ import { runningAfter } from '../running';
 import type { Tour } from '../tour';
 import { windStrip } from '../winding';
 import { createFilm } from './film';
-import { loadPicture, printAtOnce } from './pictures';
+import { printAtOnce, printOnceLoaded } from './pictures';
 import { printFrame } from './print';
 import { createReel } from './reel';
 import { usePress } from './usePress';
@@ -109,17 +109,17 @@ function useReelObjects({ reel, families }: { reel: ReelWords; families: string 
   useEffect(() => {
     let isDiscarded = false;
     reel.frames.forEach(async (frame, index) => {
-      // Why no picture is fine: the frame keeps its bare film, and its words are beside it.
-      const picture = await loadPicture(frame).catch(() => null);
-      if (!picture || isDiscarded) return;
-      objects.film.print(index, printFrame(picture));
+      // Why no picture is fine: the frame keeps what was printed at once, and its words are beside it.
+      const print = await printOnceLoaded(frame, families).catch(() => null);
+      if (!print || isDiscarded) return;
+      objects.film.print(index, printFrame(print));
       invalidate();
     });
     return () => {
       isDiscarded = true;
       freeObject(objects.root);
     };
-  }, [objects, reel, invalidate]);
+  }, [objects, reel, families, invalidate]);
 
   return objects;
 }
