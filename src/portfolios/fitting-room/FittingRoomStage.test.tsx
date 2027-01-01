@@ -41,13 +41,13 @@ describe('the page of the fitting room', () => {
 
     expect(container.querySelector('[data-stage]')).toBeNull();
     expect(screen.getByRole('status')).toBeVisible();
-    expect(screen.queryByRole('button', { name: WORDS.fr.room.weightless })).toBeNull();
+    expect(screen.queryByRole('switch', { name: WORDS.fr.room.weightless })).toBeNull();
   });
 
-  it('has a button that switches the gravity of the room off', () => {
+  it('has a switch that takes the gravity of the room away', () => {
     render(page);
 
-    expect(screen.getByRole('button', { name: WORDS.fr.room.weightless })).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: WORDS.fr.room.weightless })).toBeInTheDocument();
   });
 
   it('leads to every stop, from its marks and from the keyboard', async () => {

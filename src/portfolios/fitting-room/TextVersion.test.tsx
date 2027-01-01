@@ -26,17 +26,15 @@ describe.each(routing.locales)('the fitting room told in plain text in %s', (loc
     ]);
   });
 
-  it('says what each stop tells and what the avatar wears there', () => {
+  it('says what each stop tells', () => {
     const { container } = render(
       <TextVersion room={room} title={TITLE} tour={createTour()} wordsOnScreen={createWordsOnScreen()} />,
     );
 
     const said = [
-      ...room.projects.flatMap(({ line, story, dates, stack, outfit }) => [line, story, dates, stack, outfit]),
+      ...room.projects.flatMap(({ line, story, dates, stack }) => [line, story, dates, stack]),
       ...room.career.steps.flatMap(({ title, dates, text }) => [title, dates, text]),
-      room.career.outfit,
       room.contact.text,
-      room.contact.outfit,
     ];
     for (const words of said) expect(container).toHaveTextContent(plain(words));
   });

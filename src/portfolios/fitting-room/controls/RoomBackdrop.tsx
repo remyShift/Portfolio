@@ -35,7 +35,7 @@ export default function RoomBackdrop({ tour }: { tour: Tour }) {
         <path d={linesOfTheRoom()} fill="none" className="stroke-ink/12" vectorEffect="non-scaling-stroke" />
       </svg>
       <p
-        className={`font-display upright:h-[62svh] upright:flex-col upright:text-[min(41vw,28svh)] lying:h-[88svh] lying:text-[min(24vw,40svh)] absolute inset-0 flex items-center justify-center leading-[0.95] tracking-[-0.06em] uppercase motion-safe:transition-opacity motion-safe:duration-700 ${isAtTheStart ? '' : 'opacity-6'}`}
+        className={`font-display upright:top-10 upright:h-[62svh] upright:flex-col upright:text-[min(41vw,28svh)] lying:h-[88svh] lying:text-[min(24vw,40svh)] absolute inset-0 flex items-center justify-center leading-[0.95] tracking-[-0.06em] uppercase motion-safe:transition-opacity motion-safe:duration-700 ${isAtTheStart ? '' : 'opacity-6'}`}
       >
         {NAME.map(({ syllable, letters }) => (
           <span key={syllable}>

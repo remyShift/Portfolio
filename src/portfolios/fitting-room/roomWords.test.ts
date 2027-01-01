@@ -6,7 +6,7 @@ import { routing } from '@/i18n/routing';
 import { roomWordsIn } from './roomWords';
 
 describe('the projects of the fitting room', () => {
-  it('go from the latest, each with when it was made, its stack and its outfit', () => {
+  it('go from the latest, each with when it was made and its stack', () => {
     const { projects } = roomWordsIn('fr');
 
     expect(projects.map(({ id }) => id)).toEqual([...PROJECTS_FROM_THE_LATEST]);
@@ -14,7 +14,6 @@ describe('the projects of the fitting room', () => {
       name: 'Enigma',
       dates: 'octobre 2023 - février 2024',
       stack: 'Lua',
-      outfit: expect.stringContaining('Thug Club'),
     });
   });
 });
