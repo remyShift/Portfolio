@@ -11,15 +11,17 @@ import type { OnTheGiant } from '../controls/Spot';
 import type { GiantWords } from '../giantWords';
 import { GIANT_AT_THE_COLLAR, REST_OF_THE_GIANT } from '../model';
 import type { Tour } from '../tour';
+import { FIELD_OF_VIEW } from './framing';
 import { createGiant } from './giant';
 import { createSunsetRoom } from './lights';
 import type { Lettering } from './prints';
 import { createRest } from './rest';
+import { sendTextures } from './sendTextures';
 import { useLettering } from './useLettering';
 import { usePrints } from './usePrints';
 
 const SCENE_OPTIONS = {
-  camera: { fov: 26, near: 0.5, far: 80, position: [0, 0, 12] as [number, number, number] },
+  camera: { fov: FIELD_OF_VIEW, near: 0.5, far: 80, position: [0, 0, 12] as [number, number, number] },
   scene: { environmentIntensity: 0.75 },
   // Why: the softer ones of PCF turn everything black in the Safari of an iPhone (ADR 0011).
   shadows: 'variance' as const,
@@ -101,17 +103,18 @@ function Rest({ giant, model, words, lettering, tour }: RestProps) {
   const [rest] = useState(() => createRest({ model, words }));
   usePrints(rest, { words, lettering });
   useEffect(() => {
-    let isDiscarded = false;
+    const visit = new AbortController();
+    const { signal } = visit;
     const { gl, camera, scene } = get();
     const join = () => {
-      if (isDiscarded) return;
+      if (signal.aborted) return;
       giant.complete(rest);
       tour.holdAtCollar(false);
     };
     // Why after a failure too: see `startDrawing`.
-    gl.compileAsync(rest.root, camera, scene).then(join, join);
+    Promise.all([gl.compileAsync(rest.root, camera, scene), sendTextures(rest.root, { gl, signal })]).then(join, join);
     return () => {
-      isDiscarded = true;
+      visit.abort();
       rest.dispose();
     };
   }, [get, giant, rest, tour]);

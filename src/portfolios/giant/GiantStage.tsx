@@ -88,8 +88,9 @@ function Collar({ tour, title, giant }: { tour: Tour; title: string; giant: Gian
   const isShut = useObservable(tour.stop) === 'collar';
   return (
     <header
+      // Its shade goes on under it: the bar of a phone browser hides the bottom of the screen, then shrinks.
       data-shut={isShut || undefined}
-      className="stage:absolute stage:inset-x-0 stage:bottom-0 stage:max-w-none stage:justify-items-center stage:gap-3 stage:px-5 stage:pb-8 stage:text-center stage:text-cream stage:motion-safe:transition-opacity stage:motion-safe:duration-300 stage:not-data-shut:opacity-0 stage:bg-linear-to-t stage:from-ink/75 stage:to-transparent stage:pt-24 mx-auto grid w-full max-w-5xl gap-10 px-5 pt-8 pb-10"
+      className="stage:absolute stage:inset-x-0 stage:bottom-0 stage:max-w-none stage:justify-items-center stage:gap-3 stage:px-5 stage:pb-8 stage:text-center stage:text-cream stage:motion-safe:transition-opacity stage:motion-safe:duration-300 stage:not-data-shut:opacity-0 stage:bg-linear-to-t stage:from-ink/75 stage:to-transparent stage:after:absolute stage:after:inset-x-0 stage:after:top-full stage:after:h-[calc(100lvh-100svh)] stage:after:bg-ink/75 stage:pt-24 mx-auto grid w-full max-w-5xl gap-10 px-5 pt-8 pb-10"
     >
       <h1 className="font-display stage:max-w-[18ch] stage:text-[clamp(2rem,5.2vw,4rem)] text-[clamp(2.5rem,8.5vw,6rem)] leading-[1.05] text-balance">
         {title}
