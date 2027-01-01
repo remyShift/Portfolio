@@ -43,10 +43,12 @@ describe('the home page in a language', () => {
   });
 
   it('draws among the others for who comes from a portfolio', () => {
-    const draws = Array.from({ length: 80 }, () => visit('/fr', { ...PERSON, referer: `${SITE}/fr/gameboy` }));
+    const draws = Array.from({ length: 100 }, () => visit('/fr', { ...PERSON, referer: `${SITE}/fr/gameboy` }));
 
     expect(new Set(draws.map(getRewrittenUrl))).toEqual(
-      new Set(['door-to-door', 'sneakers', 'shift24', 'pendulum', 'reel'].map((name) => `${SITE}/fr/${name}/wheel`)),
+      new Set(
+        ['door-to-door', 'sneakers', 'shift24', 'pendulum', 'reel', 'hello'].map((name) => `${SITE}/fr/${name}/wheel`),
+      ),
     );
   });
 

@@ -24,6 +24,7 @@ export const ON_THE_WHEEL = [
   'shift24',
   'pendulum',
   'reel',
+  'hello',
 ] as const satisfies readonly Portfolio[];
 
 export type PortfolioOnTheWheel = (typeof ON_THE_WHEEL)[number];

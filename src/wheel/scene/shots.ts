@@ -34,6 +34,8 @@ const LAST_VIEWS: Record<PortfolioOnTheWheel, LastView> = {
   pendulum: { width: 0.6, height: 1.24, at: [0.5, 0.5] },
   // The two reels where they are on a phone, over the title.
   reel: { width: 1.3, height: 2.5, at: [0.53, 0.42] },
+  // The word where the line writes it on a phone.
+  hello: { width: 1.1, height: 1.9, at: [0.5, 0.35] },
 };
 
 // The buttons, in pixels. On a phone that lies down they are beside the wheel: the style sheet puts them there.

@@ -12,6 +12,7 @@ const FETCHES: Record<PortfolioOnTheWheel, () => void> = {
   // No scene: the page draws itself, on a relief of paint.
   pendulum: () => preload('/assets/img/paint.webp', { as: 'image' }),
   reel: () => void import('@/portfolios/reel/scene/ReelScene'),
+  hello: () => void import('@/portfolios/hello/scene/HelloScene'),
 };
 
 /** Fetches what a portfolio needs to be drawn, without starting it: the one of this page or of another. */

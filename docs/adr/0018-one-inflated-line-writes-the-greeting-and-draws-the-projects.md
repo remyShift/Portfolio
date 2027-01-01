@@ -6,9 +6,11 @@ The line is a domain, in plain TypeScript. A word or a drawing is a list of stro
 
 Behind it, the wall is made of inflated waves, welded along their edges. Their seams, their creases and their grain are worked out by the shader at each point of the wall, without any image, so nothing repeats however long the page is.
 
-There are three colours, and the visitor changes them on the page: liquid glass on navy, which the page opens with, silver on orange, and a clear bubble on metal. The glass works out the waves behind it again, bent, in its own shader: a second image of the whole scene, as three.js does it, would be paid twice by a phone. Rémy chose the waves on 31 December 2026. The last two replace red on lavender blue and cobalt on chalk, which he liked less once on the site.
+There are three colours, and the visitor changes them on the page: liquid glass on navy, which the page opens with, silver on orange, and a clear bubble on metal. The glass works out the waves behind it again, bent, in its own shader: a second image of the whole scene, as three.js does it, would be paid twice by a phone. Rémy chose the waves on 31 December 2026. Glass and the bubble replace red on lavender blue and cobalt on chalk, which he liked less once on the site.
 
 The page is its own text version. Each section fills the screen and leaves room for its drawing, and the scene stays behind them, so what is read is the same with or without it.
+
+On the wheel it has a periwinkle seat, and with seven portfolios the wheel has seven seats, one for each. Its miniature is the word "salut", in blue glass over the navy waves, where the page writes its first word. It is the same for everyone: an English visitor goes in through "salut" and reads "hello", and a visitor who picked another colour before goes in through the blue one.
 
 ## Considered Options
 
@@ -22,6 +24,5 @@ The page is its own text version. Each section fills the screen and leaves room 
 ## Consequences
 
 - A new project needs its drawing in `drawings.ts`: TypeScript refuses a project without one.
-- The Korean and the Japanese were drawn by hand by someone who does not write them. They have to be read by someone who does before the portfolio joins the wheel.
+- The Korean and the Japanese were drawn by hand by someone who does not write them. Rémy kept them on 1 January 2027 without anyone who does having read them, so a badly drawn letter may still be there.
 - The tube is built again at each image while the line moves. How smooth it is has yet to be measured on a real iPhone.
-- The greeting joins the wheel once it is finished (ADR 0011).
