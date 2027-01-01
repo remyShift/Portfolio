@@ -4,6 +4,8 @@ Rémy and the clothes of the fitting room (ADR 0019). `avatar.blend` holds his b
 
 ![The avatar from the front and from the side, in his black outfit](preview.jpg)
 
+![Six of the other outfits, as the page shows them](outfits/preview.jpg)
+
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender -b models/avatar/avatar.blend -P models/avatar/export.py
 /Applications/Blender.app/Contents/MacOS/Blender -b models/avatar/outfits/fleece.blend -P models/avatar/export.py

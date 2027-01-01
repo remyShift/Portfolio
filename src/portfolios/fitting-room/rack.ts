@@ -9,6 +9,8 @@ interface RackOptions<Outfit> {
   /** Makes an outfit ready to be worn. Returns what takes it back. */
   hangUp: (stop: StopWithOutfit, outfit: Outfit) => () => void;
   free: (outfit: Outfit) => void;
+  /** Whether the avatar has it on: it is not undressed while the next outfit is on its way. */
+  isWorn: (stop: StopWithOutfit) => boolean;
 }
 
 /** The outfits around the visitor. Each weighs as much as a large picture, so only those at hand are there. */
@@ -26,7 +28,7 @@ export function createRack<Outfit>(options: RackOptions<Outfit>) {
     /** Brings the outfits around a place of the visit, counted in stops, and puts the others away. */
     prepare: (place: number) => {
       const around = stopsAround(place);
-      keepOnly(around);
+      keepOnly([...around, ...[...atHand.keys()].filter(options.isWorn)]);
       for (const stop of around) if (!atHand.has(stop)) atHand.set(stop, bring(stop, options));
     },
     dispose: () => keepOnly([]),

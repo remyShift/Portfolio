@@ -22,6 +22,7 @@ export function useOutfits(room: Room) {
         return putAway;
       },
       free: freeObject,
+      isWorn: room.isWorn,
     });
   }, [room, gl, invalidate]);
   useEffect(() => () => rack.dispose(), [rack]);

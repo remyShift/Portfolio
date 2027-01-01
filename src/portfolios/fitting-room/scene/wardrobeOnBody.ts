@@ -52,6 +52,7 @@ export function createWardrobeOnBody(skeleton: Skeleton, avatar: Object3D) {
       }
       return scan;
     },
+    isWorn: (stop: Stop) => stop === dressedFor,
     /** Lets the cloth follow the avatar. */
     flutter: cloth.follow,
     dispose: () => {

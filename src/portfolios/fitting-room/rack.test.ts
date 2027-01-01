@@ -9,6 +9,7 @@ function setUp() {
   const asked: StopWithOutfit[] = [];
   const hung: StopWithOutfit[] = [];
   const freed: string[] = [];
+  let worn: Stop = 'name';
   const rack = createRack<string>({
     fetchOutfit: (stop) => {
       asked.push(stop);
@@ -24,13 +25,17 @@ function setUp() {
       return () => hung.splice(hung.indexOf(stop), 1);
     },
     free: (outfit) => freed.push(outfit),
+    isWorn: (stop) => stop === worn,
   });
   const at = (stop: Stop) => rack.prepare(STOPS.indexOf(stop));
   const settle = async (stop: StopWithOutfit, how: 'arrive' | 'getLost' = 'arrive') => {
     await onTheWay.get(stop)?.[how]();
     await vi.waitFor(() => undefined);
   };
-  return { rack, at, settle, asked, hung, freed };
+  const wear = (stop: Stop) => {
+    worn = stop;
+  };
+  return { wear, rack, at, settle, asked, hung, freed };
 }
 
 describe('the rack of outfits', () => {
@@ -72,6 +77,21 @@ describe('the rack of outfits', () => {
     expect(freed).toEqual(['outfit of kasten']);
   });
 
+  it('keeps what the avatar wears until it wears something else, however far the visitor goes', async () => {
+    const { at, settle, wear, hung, freed } = setUp();
+
+    at('name');
+    await settle('kasten');
+    wear('kasten');
+    at('contact');
+    expect(hung).toEqual(['kasten']);
+    wear('contact');
+    at('contact');
+
+    expect(hung).toEqual([]);
+    expect(freed).toEqual(['outfit of kasten']);
+  });
+
   it('does not hang up an outfit that comes after the visitor has gone', async () => {
     const { at, settle, hung, freed } = setUp();
 
@@ -99,10 +119,11 @@ describe('the rack of outfits', () => {
   });
 
   it('keeps nothing once the scene goes away', async () => {
-    const { rack, at, settle, hung, freed } = setUp();
+    const { rack, at, settle, wear, hung, freed } = setUp();
 
     at('kasten');
     await settle('kasten');
+    wear('kasten');
     rack.dispose();
     await settle('e-commerce');
 

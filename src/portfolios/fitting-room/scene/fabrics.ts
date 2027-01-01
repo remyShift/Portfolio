@@ -72,7 +72,7 @@ interface Cut {
 /** What the clothes are woven in: a small relief that repeats, drawn once for each fabric. */
 export function createFabrics() {
   const drawn = new Map<Matter, DataTexture>();
-  const copies: DataTexture[] = [];
+  const copies = new Set<DataTexture>();
   const reliefOf = (matter: Matter) => {
     const relief = drawn.get(matter) ?? draw(FABRICS[matter].relief);
     drawn.set(matter, relief);
@@ -84,7 +84,8 @@ export function createFabrics() {
       if (stuff.normalMap) return;
       const relief = reliefOf(matter).clone();
       relief.repeat.set(width / TILE.width, height / TILE.width);
-      copies.push(relief);
+      copies.add(relief);
+      relief.addEventListener('dispose', () => copies.delete(relief));
       Object.assign(stuff, { normalMap: relief, normalScale: new Vector2().setScalar(FABRICS[matter].depth) });
     },
     dispose: () => [...drawn.values(), ...copies].forEach((relief) => relief.dispose()),

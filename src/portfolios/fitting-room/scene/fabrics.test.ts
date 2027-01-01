@@ -52,6 +52,19 @@ describe('the fabrics', () => {
     expect(large.normalMap?.repeat.y).toBe(small.normalMap?.repeat.y);
   });
 
+  it('forget a garment that is freed: outfits come and go all along a visit', () => {
+    const fabrics = createFabrics();
+    const stuff = new MeshStandardMaterial();
+    fabrics.weave(stuff, { matter: 'denim', width: 1, height: 1 });
+    let freed = 0;
+    stuff.normalMap?.addEventListener('dispose', () => (freed += 1));
+
+    stuff.normalMap?.dispose();
+    fabrics.dispose();
+
+    expect(freed).toBe(1);
+  });
+
   it('leave an embroidery its own relief', () => {
     const embroidery = new Texture();
 

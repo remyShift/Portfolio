@@ -46,6 +46,7 @@ export function createRoom({ model, onPicture }: Furniture) {
     avatar: skeleton.root,
     line,
     hangUp: wardrobe.hangUp,
+    isWorn: wardrobe.isWorn,
     /** The pictures of the projects, in the order of the visit. */
     pictures: pictures.hits,
     show: (moment: Moment, view: View) => {
