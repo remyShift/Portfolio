@@ -1,22 +1,27 @@
 # Avatar
 
-The skin of the avatar of the fitting room (ADR 0019): his head, his arms and his hands. The clothes hide the rest.
+Rémy and the clothes of the fitting room (ADR 0019), in `avatar.blend`. `export.py` writes `public/models/avatar.glb` from it.
 
-![The head without a face and the two arms, palms to the front](preview.jpg)
-
-- `shapes.py` holds the rough shapes of each part, in the axes and the sizes of the scene. `clay.py` melts them into one another and finds the surface around them. `build.py` runs both in Blender, cuts each part down to about 7,000 faces and writes `public/models/avatar.glb`. There is no `.blend` to edit: change the scripts, run them, and commit the `.glb` with them.
-- `preview.jpg` was drawn by Blender from the exported file.
+![The avatar from the front and from the side, in his black outfit](preview.jpg)
 
 ```bash
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P models/avatar/build.py
+/Applications/Blender.app/Contents/MacOS/Blender -b models/avatar/avatar.blend -P models/avatar/export.py
 ```
 
-The `.glb` weighs 341 KB, 238 KB gzipped, and the tattoos 55 KB. Its numbers are on fewer bits through `models/lighter.py`, which three.js reads without a decoder. The whole avatar has to stay under 1 MB.
+The `.glb` weighs 1.2 MB, 720 KB gzipped. Its numbers are on fewer bits through `models/lighter.py`, which three.js reads without a decoder. The whole avatar has to stay under 1 MB gzipped.
+
+## Where it comes from
+
+- **The body** is that of MakeHuman, as `ara3d-data` 1.4.0 gives it on npm, with its skin, its eyes, its brows and its hair. All of it is under CC0 1.0, free of any condition. Its sliders were set after photos of Rémy.
+- **The face is close to his, no more.** A scan of his head takes its place later.
+- **The clothes** were cut as patterns around that body, then left to fall on it with the cloth simulation of Blender. The sneakers were modelled after his Air Max Plus.
+- **The tattoos and the prints** were traced from what Rémy wears. His photos and his scan never enter this repository, which is public.
 
 ## What the scene relies on
 
-- **Three parts**, `Head`, `LeftArm` and `RightArm`. The left is that of the avatar, which faces the visitor.
-- **They stand as the skeleton does before any pose**, the hips at the origin and the arms along the body: `scene/skin.ts` finds which joints hold a point from its height. Move a joint in `scene/skeleton.ts`, and the shapes have to follow.
-- **The palms are to the front, and the thumbs away from the body.** So a raised hand waves with its palm to the visitor, its thumb towards the head.
-- **The tattoos are a picture of their own**, `public/models/tattoos.webp`: the left arm, then the right one, both unrolled as seen from outside, from the shoulder at the top to a little under the wrist. The cut is along the body. It is white where the skin is bare, and the scene multiplies the colour of the skin by it. They were traced from the tattoos of Rémy: only the ink is there, nothing of the photos.
-- **The head has no face.** A scan of Rémy takes its place later. His photos and his scan never enter this repository, which is public.
+- **The parts, by their names**: `Skin`, `Features` (the eyes, the brows and the hair), `Tee`, `Trousers`, `Cap` and `Sneakers`. `scene/skin.ts` and `scene/wardrobeOnBody.ts` ask for them. One more garment is one more object here, and one more name there.
+- **The joints, by their names and their places**: those of the `Joints` armature are those of `scene/skeleton.ts`, and a test holds them together. Each point says how much it follows each of them, four at most.
+- **They stand with the arms away from the body**, as the cloth fell. The scene turns them from there.
+- **No skin under the clothes**: it would come through as they bend. What a garment leaves bare has to be there, so a tank top would need the shoulders back.
+- **A picture is the whole colour of its garment.** An outfit that wears the same cut in a plain colour leaves it out.
+- **The arms have their own picture**: both unrolled, the left one then the right one, with the tattoos in the colour of the skin.
