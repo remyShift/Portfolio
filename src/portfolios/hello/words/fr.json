@@ -66,7 +66,8 @@
   },
   "stairs": {
     "title": "Mon parcours, marche par marche",
-    "talk": "Voir le talk en vidéo"
+    "talk": "Voir le talk en vidéo",
+    "volvic": "Volvic, mon chat, dort sous l'escalier. Il se réveille à la dernière marche."
   },
   "goodbye": {
     "title": "Salut, ça marche aussi pour se quitter",

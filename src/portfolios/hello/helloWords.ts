@@ -55,7 +55,12 @@ export interface HelloWords {
   menu: MenuWords;
   colours: ColourWords;
   projects: Project[];
-  stairs: { title: string; steps: Step[] };
+  stairs: {
+    title: string;
+    steps: Step[];
+    /** Of the cat of Rémy, drawn under them. */
+    volvic: string;
+  };
   /** Beside the last word. */
   goodbye: { title: string; text: string; write: string };
 }
@@ -68,7 +73,7 @@ interface Words {
   colours: ColourWords;
   projects: Record<ProjectId, { name: string; line: string; story: string }>;
   links: Partial<Record<ProjectId, string>>;
-  stairs: { title: string; talk: string };
+  stairs: { title: string; talk: string; volvic: string };
   goodbye: HelloWords['goodbye'];
 }
 
@@ -116,6 +121,7 @@ function projectsIn({ projects, links }: Words): Project[] {
 function stairsIn({ stairs }: Words, locale: Locale): HelloWords['stairs'] {
   return {
     title: keepMarksWithTheirWord(stairs.title),
+    volvic: keepMarksWithTheirWord(stairs.volvic),
     steps: careerIn(EXPERIENCES)
       .toReversed()
       .map((experience) => {

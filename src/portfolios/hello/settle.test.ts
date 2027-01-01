@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { draw } from './drawings';
+import { draw, trace } from './drawings';
 import { greetingsFrom } from './greetings';
 import { type Line, traceLine } from './line';
 import { settle } from './settle';
@@ -7,7 +7,7 @@ import { settle } from './settle';
 const PHONE = { width: 3, height: 6.4 };
 const DESKTOP = { width: 11.4, height: 6.4 };
 const WORDS = greetingsFrom('fr').map(({ strokes }) => traceLine(strokes));
-const BOOK = traceLine(draw('kasten'));
+const BOOK = trace(draw('kasten'));
 
 function edgesOf(line: Line) {
   const [xs, ys] = [line.map(({ x }) => x), line.map(({ y }) => y)];

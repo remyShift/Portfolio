@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BEADS, type Line, traceLine } from './line';
+import { BEADS, FINE, type Line, traceLine } from './line';
 import { readStrokes } from './strokes';
 
 const GENTLE = Math.PI / 8;
@@ -45,6 +45,16 @@ describe('the line of a drawing', () => {
     const line = traceLine(readStrokes('0,0 40,0 / 20,3 20,3.05'));
 
     expect(line.filter((bead) => bead.ink === 1 && bead.y > 0).length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('draws the details with a finer line, after the rest', () => {
+    const line = traceLine(readStrokes('0,0 4,0'), readStrokes('0,3 4,3'));
+
+    expect(line).toHaveLength(BEADS);
+    const [rest, details] = [line.filter(({ y }) => y === -1.5), line.filter(({ y }) => y === 1.5)];
+    expect(line.indexOf(details.at(-1)!)).toBeGreaterThan(line.indexOf(rest.at(-1)!));
+    expect(Math.max(...rest.map(({ ink }) => ink))).toBe(1);
+    expect(Math.max(...details.map(({ ink }) => ink))).toBe(FINE);
   });
 
   it('bends where the drawing has a corner, as an inflated tube does', () => {

@@ -18,6 +18,16 @@ describe('a line that crosses itself', () => {
     expect(pile.at(-1)).toBeGreaterThan(pile[0]!);
   });
 
+  it('rests closer on what it crosses when it is a fine detail', () => {
+    const [thick, fine] = [
+      traceLine(readStrokes('-2,0 2,0 / 0,-2 0,2')),
+      traceLine(readStrokes('-2,0 2,0'), readStrokes('0,-2 0,2')),
+    ].map((line) => pileAt(line, 0, 0));
+
+    expect(fine!.at(-1)! - fine![0]!).toBeGreaterThan(THICKNESS * 0.5);
+    expect(fine!.at(-1)! - fine![0]!).toBeLessThan((thick!.at(-1)! - thick![0]!) * 0.85);
+  });
+
   it('stays flat where it only follows its own way, even in a bend', () => {
     const line = traceLine(readStrokes('0,0 1,0 1.2,.2 1.2,1.2'));
 

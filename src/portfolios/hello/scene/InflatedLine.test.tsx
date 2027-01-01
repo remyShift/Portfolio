@@ -118,4 +118,18 @@ describe('the inflated line', () => {
     expect(ball.scale.x).toBeGreaterThan(0);
     expect(ball.material).toBe(meshOf(drawn, 'skin').material);
   });
+
+  it('leaves drops of its matter on the waves, which go up with the page', async () => {
+    const drawn = await create(<InflatedLine visit={createVisit('fr')} look={LOOKS.silver} />);
+    const drops = meshOf(drawn, 'drops') as InstancedMesh;
+    await drawn.advanceFrames(1, 1 / IMAGES_IN_A_SECOND);
+    const before = [...drops.instanceMatrix.array];
+
+    vi.stubGlobal('scrollY', window.innerHeight / 20);
+    await drawn.advanceFrames(1, 1 / IMAGES_IN_A_SECOND);
+
+    expect(drops.count).toBeGreaterThan(5);
+    expect(drops.material).toBe(meshOf(drawn, 'skin').material);
+    expect([...drops.instanceMatrix.array]).not.toEqual(before);
+  });
 });

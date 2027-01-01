@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { draw } from './drawings';
-import { traceLine } from './line';
+import { draw, trace } from './drawings';
 import { lineBetween } from './morph';
 
-const BOOK = traceLine(draw('kasten'));
-const GOBLIN = traceLine(draw('enigma'));
+const BOOK = trace(draw('kasten'));
+const GOBLIN = trace(draw('enigma'));
 
 describe('the line that goes from a drawing to another', () => {
   it('leaves as the first and arrives as the second', () => {
