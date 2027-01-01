@@ -134,6 +134,14 @@ describe('who flies around him on a phone', () => {
     }
   });
 
+  it('keeps Volvic over the letters of the city at the last row, before he lands on them', () => {
+    const place = PATCHES.at(-1)!;
+    const { up } = onScreen(place, parachuteAt({ place, time: 0, arrived: 1 }, screen));
+
+    // The letters stand before him there, and would hide him.
+    expect(up).toBeGreaterThan(0.18);
+  });
+
   const MOMENTS = [0, ...TAGS, ...PATCHES, 10].flatMap((place) => [0, 2, 5].map((time) => [place, time] as const));
 
   it.each(MOMENTS)('keeps the helicopter in view, at stop %d after %d seconds', (place, time) => {

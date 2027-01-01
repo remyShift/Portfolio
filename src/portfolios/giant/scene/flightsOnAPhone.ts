@@ -45,9 +45,11 @@ const POLICE = {
 export function volvicOnAPhone({ place, time }: When, screen: Screen) {
   const { seen, height } = viewAt(place, { screen, depth: VOLVIC_BEFORE_HIM });
   const size = Math.min(seen, seen * screen.aspect * 2) * VOLVIC.tall;
+  // Higher at the last row: the letters of the city stand before him there.
+  const feet: Keys = [...VOLVIC.feet, [LAST_PROJECT + screen.rows - 1, -0.42], [LAST_PROJECT + screen.rows, -0.3]];
   return {
     x: Math.cos(Math.PI * place) * between(place, VOLVIC.aside) * seen * screen.aspect,
-    y: height + between(place, VOLVIC.feet) * seen + Math.sin(time * 0.9) * size * 0.04,
+    y: height + between(place, feet) * seen + Math.sin(time * 0.9) * size * 0.04,
     z: VOLVIC_BEFORE_HIM,
     size,
   };
