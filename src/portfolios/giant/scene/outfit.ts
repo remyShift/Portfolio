@@ -43,7 +43,8 @@ export function createOutfit(root: Object3D) {
       const screen = onAPhone ? 'upright' : 'wide';
       for (const part of root.children) {
         if (part.name === 'Hill') stand(part, HILL[screen]);
-        if (part.name === 'Name') stand(part, NAME[screen]);
+        // The cat sleeps on the letters.
+        if (part.name === 'Name' || part.name === 'Volvic') stand(part, NAME[screen]);
         if (part.name.startsWith('Tower')) stand(part, TOWERS[screen]);
         if (part.name.startsWith('Wide')) part.visible = screen === 'wide';
         if (part.name.startsWith('Upright')) part.visible = screen === 'upright';

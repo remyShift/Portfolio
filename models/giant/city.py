@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image
 
 from body import FLOOR, along
+from lighter import read_glb, read_values
 from paint import Print, noise, rng
 from shapes import BOX_FACES, Piece, as_parts, boxes, joined, turned
 
@@ -19,6 +20,10 @@ HILL = {"wide": (-2.72, -1.7, 1.35), "upright": (-0.95, 3.0, 0.74)}
 TOWERS = {"wide": (2.8, -1.7, 1.3), "upright": (1.32, 2.7, 0.8)}
 NAME = {"wide": (-1.68, 2.0, 0.66), "upright": (0.1, 3.72, 0.92)}
 
+# How dark it gets: the shade is as large as his clothes, and would put all of its streets in the dark.
+IN_THE_STREETS = 0.55
+# The cat on the name of the city, before it is put in its place.
+HIS_LENGTH, ON_THE_LETTERS = 1.3, np.array([0, 0.58, 0])
 WALLS = ("#f0d9b0", "#e8b98d", "#f1c9b2", "#e3a07c", "#f5e6cc", "#dcb27c", "#efd0c2")
 TILES = ("#b4583c", "#a94f38", "#c0694a", "#9e4a37")
 STONE, WHITE, LEAD, GOLD, IRON = "#e9dcc6", "#f6eedf", "#8fa79d", "#e8bb48", "#7d5b4e"
@@ -27,7 +32,7 @@ GRASS, LEAVES, SLATE, BRICK = "#8a9a55", "#6f8748", "#4b4a5e", "#b9694a"
 
 
 def city():
-    return [ground(), *rivers(), hill(), *towers(), name_of_the_city(), *houses()]
+    return [ground(), *rivers(), hill(), *towers(), name_of_the_city(), volvic(), *houses()]
 
 
 def _colour(value):
@@ -39,7 +44,7 @@ def _colour(value):
 def _coloured(name, parts, fabric="plain", **details):
     """Many small parts of one colour each, in one mesh: the site draws them at once."""
     colours = np.concatenate([np.broadcast_to(_colour(colour), (len(part[0]), 3)) for part, colour in parts])
-    return joined(name, fabric, [part for part, _ in parts], colours=colours, smooth=False, **details)
+    return joined(name, fabric, [part for part, _ in parts], colours=colours, smooth=False, darkest=IN_THE_STREETS, **details)
 
 
 def ground():
@@ -226,6 +231,22 @@ def name_of_the_city():
     return _coloured("Name", [(letters, RED), (boxes([(0, 0.035, 0)], (wide, 0.07, 0.3)), STONE)])
 
 
+def volvic():
+    """The cat of Rémy, asleep on the letters. He comes from `models/volvic`, as he is on the rest of the site."""
+    document, binary = read_glb(Path(__file__).parents[2] / "public/models/volvic.glb")
+    parts = [mesh["primitives"][0] for mesh in document["meshes"]]
+
+    def read(index):
+        return read_values(document, binary, document["accessors"][index])
+
+    points, colours = (np.concatenate([read(part["attributes"][name]) for part in parts])[:, :3] for name in ("POSITION", "COLOR_0"))
+    starts = np.cumsum([0, *(document["accessors"][part["attributes"]["POSITION"]]["count"] for part in parts)])
+    faces = np.concatenate([read(part["indices"]).reshape(-1, 3) + start for part, start in zip(parts, starts)])
+    low, high = points.min(0), points.max(0)
+    points = (points - [(low[0] + high[0]) / 2, low[1], (low[2] + high[2]) / 2]) * HIS_LENGTH / (high[0] - low[0])
+    return Piece("Volvic", "plain", points + ON_THE_LETTERS, faces.astype(int).tolist(), points[:, :2] * 0, colours=colours, darkest=IN_THE_STREETS)
+
+
 def houses():
     """Those that stand whatever the screen, then those that take the room left by what stands out of the roofs."""
     lots = {"Houses": [], "WideHouses": [], "UprightHouses": []}
@@ -291,6 +312,7 @@ def _street(name, lots):
             np.arange(len(corners)).reshape(-1, 4).tolist(),
             fronts[corners] * repeats,
             colours=painted.repeat(12, 0),
+            darkest=IN_THE_STREETS,
             smooth=False,
         ),
         _roofs(f"{name}Roofs", centres, sizes),

@@ -14,7 +14,8 @@ import { frontOf } from './fabric';
 
 export const PATCH = { width: 0.86, height: 0.57 };
 const [COLUMNS, ROWS] = [14, 8];
-const THICK = 0.025;
+// Over the flowers of the denim, which would hide its words.
+const THICK = 0.065;
 
 /** The steps of the career, sewn on the jeans, two on each row. */
 export function createPatches(steps: readonly string[], jeans: Mesh<BufferGeometry>) {

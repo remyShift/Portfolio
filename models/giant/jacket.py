@@ -12,6 +12,8 @@ METRE = 6.5
 RIBS = -1.84
 # The thickness of the leather, off the chest.
 LEATHER = 0.05
+# The thickness of the hood, which shows on its edge.
+HOOD = 0.026
 # How far down a sleeve its cuff starts.
 CUFF = 0.91
 # How far from the zip the leather goes on the inside.
@@ -227,25 +229,26 @@ def _on_the_jacket(grid, places, s, y):
 
 
 def hood():
-    """Lying behind the neck: it opens around it, higher than the shoulders, and its lining shows inside."""
+    """Lying behind the neck: it opens around it, a little higher than the collar, and its lining shows inside."""
     up, across = np.meshgrid(np.linspace(0, 1, 26), np.linspace(-1, 1, 76), indexing="ij")
-    turn = across * np.pi * 0.84
+    turn = across * np.pi * 0.7
     # 1 at the back, 0 where it starts beside the collar.
-    behind = smooth(0.02, 0.34, 1 - np.abs(across))
+    behind = smooth(0.02, 0.5, 1 - np.abs(across))
     slouch = through([(0, 0), (0.35, 1), (0.7, 0.55), (1, 0)], up) * behind
-    wide = mix(mix(0.46, 0.86, behind), mix(0.5, 1.06, behind), up) + 0.34 * slouch
-    deep = mix(mix(0.44, 0.82, behind), mix(0.46, 1.24, behind), up) + 0.26 * slouch
-    height = 1.58 + mix(0.6, 0.84, behind) * up - 0.2 * slouch + 0.34 * up * smooth(0.3, 0.9, 1 - np.abs(across))
+    # Close to the collar on the sides, where the visitor sees how thick it is: all of its fabric falls in his back.
+    wide = mix(0.7 + 0.08 * behind, mix(0.7, 1.05, behind), up) + 0.12 * slouch
+    deep = mix(mix(0.7, 0.8, behind), mix(0.66, 1.2, behind), up) + 0.34 * slouch
+    height = 1.56 + (0.62 + 0.3 * np.sin(np.pi / 2 * np.minimum(1, (1 - np.abs(across)) * 2.2))) * up - 0.16 * slouch
     worn = np.stack([-wide * np.sin(turn), height, -deep * np.cos(turn)], -1)
-    worn = lifted(worn, (noise(across * 6 + 2, up * 2.2 + across * 4) * 0.09 + noise(across * 14, up * 3 - across * 9) * 0.04) * behind * np.sin(np.pi * up))
+    worn = lifted(worn, (noise(across * 6 + 2, up * 2.2 + across * 4) * 0.05 + noise(across * 14, up * 3 - across * 9) * 0.03) * behind * np.sin(np.pi * up))
     middle = np.array([0, 1.6, 0])
-    cut = (worn - middle) * [1.07, 1.14, 1.07] + middle
+    cut = (worn - middle) * [1.04, 1.1, 1.04] + middle
     held = np.maximum(up < 0.05, np.maximum((up > 0.97) * 0.85, smooth(0.55, 0.75, np.abs(across))))
     neck = np.linspace(0, 2 * np.pi, 41)[:-1]
     collar = np.stack([[0.68 * np.sin(neck), np.full(40, y), 0.62 * np.cos(neck)] for y in (2.4, 2, 1.6, 1.2)]).transpose(0, 2, 1)
     fallen = drop(worn, cut, held, collar, closed=False, bending=60, meets_itself=False)
-    inside = lifted(fallen, np.full(up.shape, 0.045))
-    rim = np.stack([fallen[-1] * 0.5 + inside[-1] * 0.5 + [0, 0.03, 0], inside[-2], inside[-3]])
+    inside = lifted(fallen, np.full(up.shape, HOOD))
+    rim = np.stack([fallen[-1] * 0.5 + inside[-1] * 0.5 + [0, HOOD / 2, 0], inside[-2], inside[-3]])
     outside = np.concatenate([fallen, rim])[::-1]
     return [
         grid_piece("Hood", "hood", outside, rounded=1, kept=0.3),

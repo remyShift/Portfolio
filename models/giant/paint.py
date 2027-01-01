@@ -52,14 +52,6 @@ class Print:
         """Darkens and lightens what is already painted, as a worn material."""
         self.multiply(self._bumps(size) * (high - low) / 2 + (high + low) / 2 + self._grain(grain))
 
-    def fade(self, centre, radii, colour, strength):
-        """A soft stain, strong in its middle."""
-        y, x = np.mgrid[: self.image.height, : self.image.width] / FINER
-        far = np.hypot((x - centre[0]) / radii[0], (y - centre[1]) / radii[1])
-        cover = (np.clip(1 - far, 0, 1) * strength)[..., None]
-        painted = np.asarray(self.image, float)
-        self._replace(painted + (np.array(colour) - painted) * cover)
-
     def _bumps(self, size):
         y, x = np.mgrid[: self.image.height, : self.image.width] / (size * FINER)
         return noise(x, y) * 0.5 + noise(x * 2.3 + 9, y * 2.3) * 0.3 + noise(x * 5 + 3, y * 5) * 0.2

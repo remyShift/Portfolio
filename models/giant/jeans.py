@@ -3,15 +3,19 @@
 import numpy as np
 
 from body import FLOOR, WAIST, ease, mix, through
+from denim import worn
 from drape import Fabric, drape, uneven
+from leg import Leg
 from shapes import Piece
 
 # In metres, z up, the visitor towards -y. The site shows them a little shorter than wide.
 TOP, CROTCH, LONGER = 1.03, 0.785, 1.04
 ACROSS, UP = 6.5, (WAIST - FLOOR) / TOP
 # Half a waist, the bridge between the legs, then the rows of the hips and those of a leg.
-HALF, BRIDGE, HIPS, LEG = 52, 16, 18, 84
+HALF, BRIDGE, HIPS, LEG = 52, 15, 18, 84
 AROUND = HALF + BRIDGE + 1
+# Where the fabric of a leg starts, from the front of the hips: on its inner side, in the middle of the bridge.
+INNER_SIDE = (BRIDGE + 1) // 2
 # How much of the fabric the hips take, from the top.
 FABRIC_OF_HIPS = 0.245
 STANCE = [(0, 0.142), (0.45, 0.118), (0.86, 0.088)]
@@ -20,6 +24,7 @@ UNEVEN = 0.0035
 
 
 def jeans():
+    """The jeans, and each of their legs, for what is sewn on it."""
     points, faces, places = _pattern()
     points += uneven(points, 9) * UNEVEN
     cut = points.copy()
@@ -28,17 +33,34 @@ def jeans():
     held = np.arange(len(points)) < 2 * 2 * HALF
     # Why it may cross itself: both legs start wider than the space between them, and would push each other away.
     fallen = drape(Fabric(points, faces, held, cut, meets_itself=False), _legs())
+    fallen = np.stack([fallen[:, 0] * ACROSS, FLOOR + fallen[:, 2] * UP, -fallen[:, 1] * ACROSS], 1)
     corners = np.array(faces)
     # Each corner has its own place on the fabric: both sides of a seam are far from each other on it.
-    return Piece(
+    place_of = np.empty((len(points), 2))
+    place_of[corners.ravel()] = places.reshape(-1, 2)
+    whole = Piece(
         "Jeans",
         "denim",
-        np.stack([fallen[:, 0] * ACROSS, FLOOR + fallen[:, 2] * UP, -fallen[:, 1] * ACROSS], 1),
+        fallen,
         corners.tolist(),
         places.reshape(-1, 2),
         rounded=1,
-        kept=0.2,
+        # Enough of them to carry where the denim is worn, which is in their colours.
+        kept=0.25,
+        colours=worn(place_of),
     )
+    return whole, {side: _leg_once_fallen(side, fallen) for side in (1, -1)}
+
+
+def _leg_once_fallen(side, fallen):
+    hips = fallen[: (HIPS + 1) * 2 * HALF].reshape(HIPS + 1, -1, 3)[:, (side * np.arange(HALF + 1)) % (2 * HALF)]
+    # The bridge only starts with the leg: above it, the fabric of the front meets that of the back.
+    bridge = np.repeat(mix(hips[:, :1], hips[:, -1:], 0.5), BRIDGE, 1)
+    start = (HIPS + 1) * 2 * HALF + BRIDGE + (0 if side > 0 else LEG * AROUND)
+    leg = fallen[start : start + LEG * AROUND].reshape(LEG, AROUND, 3)
+    grid = np.roll(np.concatenate([np.concatenate([hips, bridge], 1), leg]), INNER_SIDE, 1)
+    down = np.array([1 - _height_on_fabric(row) for row in range(len(grid))])
+    return Leg(np.concatenate([grid, grid[:, :1]], 1), down)
 
 
 def _pattern():
@@ -79,8 +101,8 @@ def _pattern():
 
 def _leg(side, first):
     """The rings of a leg, under its first one: the hip, then the bridge."""
-    column = np.arange(AROUND)
-    turn = np.where(column <= HALF, np.pi * column / HALF, np.pi + np.pi * (column - HALF) / (BRIDGE + 1))
+    # Why its front is not under that of the hips: the fabric goes straight down from the belt, without turning around the leg.
+    turn = 2 * np.pi * (np.arange(AROUND) + INNER_SIDE) / AROUND - np.pi / 2
     rings = []
     for row in range(1, LEG + 1):
         down = row / LEG
@@ -100,7 +122,8 @@ def _faces_of_leg(side, rings):
         high, low = _height_on_fabric(HIPS + row), _height_on_fabric(HIPS + row + 1)
         for column in range(AROUND):
             after = (column + 1) % AROUND
-            left, right = half + column / AROUND / 2, half + (column + 1) / AROUND / 2
+            left = half + (column + INNER_SIDE) % AROUND / AROUND / 2
+            right = left + 1 / AROUND / 2
             face = [rings[row, column], rings[row + 1, column], rings[row + 1, after], rings[row, after]]
             place = [(left, high), (left, low), (right, low), (right, high)]
             faces.append(face[::side])
@@ -109,11 +132,12 @@ def _faces_of_leg(side, rings):
 
 
 def _place_on_hips(row, column):
-    """Half of the fabric is for each leg, from the middle of the front, outwards."""
+    """Half of the fabric is for each leg, from its inner side, then around by the front."""
     if column < HALF:
-        left, right = column / AROUND / 2, (column + 1) / AROUND / 2
+        left, right = column + INNER_SIDE, column + 1 + INNER_SIDE
     else:
-        left, right = 0.5 + (2 * HALF - column) / AROUND / 2, 0.5 + (2 * HALF - column - 1) / AROUND / 2
+        left, right = AROUND + 2 * HALF - column + INNER_SIDE, AROUND + 2 * HALF - column - 1 + INNER_SIDE
+    left, right = left / AROUND / 2, right / AROUND / 2
     high, low = _height_on_fabric(row), _height_on_fabric(row + 1)
     return [(left, high), (left, low), (right, low), (right, high)]
 

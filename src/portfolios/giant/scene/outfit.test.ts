@@ -1,4 +1,4 @@
-import type { Mesh, Object3D } from 'three';
+import { Box3, type Mesh, type Object3D } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readGiantModel } from './giantModel';
 import { createOutfit } from './outfit';
@@ -36,6 +36,23 @@ describe('the city at his feet', () => {
     expect(Math.abs(phone.x)).toBeLessThan(0.3);
     expect(Math.abs(wide.x)).toBeGreaterThan(1.5);
     expect(phone.z).toBeGreaterThan(wide.z);
+  });
+});
+
+describe('Volvic, the cat of Rémy', () => {
+  it('sleeps on the letters of the city, wherever the screen puts them', () => {
+    for (const onAPhone of [true, false]) {
+      const outfit = createOutfit(model);
+      outfit.fit(onAPhone);
+      outfit.root.updateMatrixWorld(true);
+      const [cat, letters] = ['Volvic', 'Name'].map((name) =>
+        new Box3().setFromObject(outfit.root.getObjectByName(name)!),
+      );
+
+      expect(cat!.min.x).toBeGreaterThan(letters!.min.x);
+      expect(cat!.max.x).toBeLessThan(letters!.max.x);
+      expect(Math.abs(cat!.min.y - letters!.max.y)).toBeLessThan(0.2);
+    }
   });
 });
 

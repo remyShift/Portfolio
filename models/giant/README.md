@@ -23,8 +23,9 @@ The page shows a picture of him until the model is there: `public/assets/img/gia
 | `body.py`                           | The body under the clothes, which nobody sees: the fabrics fall on it               |
 | `drape.py`                          | The fall of a fabric, with the cloth simulation                                     |
 | `jacket.py`, `hoodie.py`, `jeans.py` | The clothes, cut larger than the body, which makes their folds                      |
-| `shoes.py`, `city.py`               | The shoes, and Lyon: the two rivers, Fourvière, the Part-Dieu, its name in red letters |
-| `paint.py`, `prints.py`, `flowers.py` | The images of the fabrics: leather, lining, plaid, denim and its flowers            |
+| `shoes.py`, `city.py`               | The shoes, and Lyon: the two rivers, Fourvière, the Part-Dieu, its name in red letters, and Volvic asleep on them |
+| `paint.py`, `prints.py`             | The images of the fabrics: leather, lining, plaid                                   |
+| `denim.py`, `flowers.py`, `leg.py`  | The threads of the denim, where it is worn, its seams, and the flowers sewn on it   |
 | `shapes.py`                         | The grids, tubes and blocks that the rest is made of                                |
 
 `models/lighter.py` then writes the numbers on fewer bits, which three.js reads without a decoder.
@@ -34,6 +35,9 @@ The page shows a picture of him until the model is there: `public/assets/img/gia
 - **The hands are in pockets that do not open.** They are low enough for the zip to leave them alone: a pocket lies on its side of the jacket, and a hand does not follow it.
 - **The sides of the jacket are flat.** Their points say how far from the zip, how high and how thick, and `scene/panels.ts` lays them on the chest. They keep every point: a side with fewer of them showed its edges as it rolled.
 - **The names of the pieces.** `scene/outfit.ts` finds the sides of the jacket and what is sewn to them, the city and the clothes by name, and `scene/patches.ts` sews the patches on `Jeans`.
+- **The fabric of a leg starts on its inner side.** Its images do not meet again there: a seam covers the place, and nothing shows on the front.
+- **The denim is a small image that repeats.** Where it is worn is in the colours of its points, so the threads stay sharp on a large screen.
+- **The flowers are pieces of fabric laid on the denim**, not a print: they have their own relief and throw a shade. The patches lie over them.
 - **The flowers leave room for the patches.** `flowers.py` and `scene/patches.ts` agree on where the patches are.
 
 The clothes are those of Rémy, modelled from his photographs, which are not in the repository.
