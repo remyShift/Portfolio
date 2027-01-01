@@ -72,19 +72,19 @@ interface Sway {
   reach: number;
   /** In radians by second. None is a multiple of another, so that the avatar never repeats itself. */
   pace: number;
-  /** How much further it goes without gravity, in radians. */
+  /** How much further it goes without gravity, in radians. Little for a limb: clothes tear far from the pose they fell in. */
   astray: number;
 }
 
 const SWAYS: Record<Joint, Sway> = {
-  leftShoulder: { reach: 0.08, pace: 0.9, astray: 0.45 },
-  leftElbow: { reach: 0.09, pace: 1.13, astray: 0.4 },
-  rightShoulder: { reach: 0.08, pace: 0.79, astray: 0.45 },
-  rightElbow: { reach: 0.09, pace: 1.03, astray: 0.4 },
-  leftHip: { reach: 0.07, pace: 0.71, astray: 0.35 },
-  leftKnee: { reach: 0.08, pace: 0.83, astray: 0.4 },
-  rightHip: { reach: 0.07, pace: 0.76, astray: 0.35 },
-  rightKnee: { reach: 0.08, pace: 0.94, astray: 0.4 },
+  leftShoulder: { reach: 0.08, pace: 0.9, astray: 0.2 },
+  leftElbow: { reach: 0.09, pace: 1.13, astray: 0.3 },
+  rightShoulder: { reach: 0.08, pace: 0.79, astray: 0.2 },
+  rightElbow: { reach: 0.09, pace: 1.03, astray: 0.3 },
+  leftHip: { reach: 0.07, pace: 0.71, astray: 0.1 },
+  leftKnee: { reach: 0.08, pace: 0.83, astray: 0.15 },
+  rightHip: { reach: 0.07, pace: 0.76, astray: 0.1 },
+  rightKnee: { reach: 0.08, pace: 0.94, astray: 0.15 },
   lean: { reach: 0.03, pace: 0.41, astray: 0.85 },
   turn: { reach: 0.18, pace: 0.35, astray: 0.6 },
   tip: { reach: 0, pace: 0.37, astray: 0.7 },

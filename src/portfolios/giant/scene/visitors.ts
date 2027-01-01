@@ -29,10 +29,12 @@ export function createVisitors(model: Object3D) {
   const root = new Group();
   root.add(volvic, police.group);
   model.add(root);
+  // Why: they come from out of the screen, and sending them to the graphics card only then would stop the image.
+  root.traverse((part) => Object.assign(part, { frustumCulled: false }));
 
   return {
     root,
-    show: (moment: Pick<Moment, 'place' | 'time'>, screen: Screen) => {
+    show: (moment: Pick<Moment, 'place' | 'time' | 'arrived'>, screen: Screen) => {
       const falling = parachuteAt(moment, screen);
       place(volvic, falling);
       volvic.rotation.set(0, falling.face, falling.tilt);
@@ -61,7 +63,7 @@ function createPolice(model: Object3D) {
 
   return {
     group,
-    show: (moment: Pick<Moment, 'place' | 'time'>, screen: Screen) => {
+    show: (moment: Pick<Moment, 'place' | 'time' | 'arrived'>, screen: Screen) => {
       const { turn, ...flight } = helicopterAt(moment, screen);
       const { time } = moment;
       place(group, flight);

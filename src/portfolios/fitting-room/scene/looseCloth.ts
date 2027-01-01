@@ -1,4 +1,5 @@
 import {
+  Box3,
   type BufferGeometry,
   Float32BufferAttribute,
   type Material,
@@ -9,23 +10,29 @@ import {
   Vector3,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
+import { type Stop, STOPS } from '../stops';
 import { createHem } from './hems';
-import type { JointName, Skeleton } from './skeleton';
+import { poseAt } from './poses';
+import { createSkeleton, type JointName, type Skeleton } from './skeleton';
 
 interface HemPlace {
   joint: JointName;
   /** How far under its joint the hem is, and how far it can go from there. */
   under: number;
   slack: number;
+  /** How far up it goes without gravity. */
+  lift: number;
+  /** How much it swells. A leg of trousers that swells as much as a top hides the shoe. */
+  swell: number;
 }
 
 /** In the order that the graphics card knows them. A tee that goes further would let the trousers through. */
 const HEMS = {
-  shirt: { joint: 'hips', under: 0.3, slack: 0.05 },
-  leftSleeve: { joint: 'leftUpperArm', under: 0.5, slack: 0.06 },
-  rightSleeve: { joint: 'rightUpperArm', under: 0.5, slack: 0.06 },
-  leftLeg: { joint: 'leftShin', under: 1.1, slack: 0.12 },
-  rightLeg: { joint: 'rightShin', under: 1.1, slack: 0.12 },
+  shirt: { joint: 'hips', under: 0.3, slack: 0.05, lift: 0.09, swell: 1 },
+  leftSleeve: { joint: 'leftUpperArm', under: 0.5, slack: 0.06, lift: 0.05, swell: 0.5 },
+  rightSleeve: { joint: 'rightUpperArm', under: 0.5, slack: 0.06, lift: 0.05, swell: 0.5 },
+  leftLeg: { joint: 'leftShin', under: 1.1, slack: 0.05, lift: 0.02, swell: 0.8 },
+  rightLeg: { joint: 'rightShin', under: 1.1, slack: 0.05, lift: 0.02, swell: 0.8 },
 } satisfies Record<string, HemPlace>;
 type HemName = keyof typeof HEMS;
 const HEM_NAMES = Object.keys(HEMS) as HemName[];
@@ -38,35 +45,40 @@ const ARM = { x: 0.652, y: -0.758, length: 0.716 };
 /** The part of a long sleeve that its cuff does not hold. */
 const UP_TO_CUFF = 0.88;
 /** How far cloth goes from the body without gravity. */
-const SWELLING = 0.055;
+const SWELLING = 0.07;
+/** How much of its slack the weight of the cloth takes on a limb turned by a quarter. */
+const WEIGHT = 0.4;
+const DOWN = new Vector3(0, -1, 0);
 
 const BENT = `#include <skinning_vertex>
-  transformed += looseness * (hems[int(hem + 0.5)] + objectNormal * swelling * (0.7 + 0.5 * sin(5.0 * position.y + 4.0 * position.x + 1.4 * time)));`;
+  mat4 limb = skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW;
+  vec3 away = (bindMatrixInverse * limb * bindMatrix * vec4(outwards, 0.0)).xyz;
+  float wave = 0.75 + 0.45 * sin(4.0 * position.y + 3.5 * position.x + 3.5 * position.z + 1.4 * time);
+  transformed += looseness * (hems[int(hem + 0.5)] + away * swelling * wave);`;
 const DECLARED = `#include <common>
   attribute float looseness;
   attribute float hem;
+  attribute vec3 outwards;
   uniform vec3 hems[${HEM_NAMES.length}];
   uniform float swelling;
   uniform float time;`;
 
-/** A shadow is drawn without the normals, which the swelling needs. */
-const WITH_NORMALS = `#include <beginnormal_vertex>
-  #include <skinnormal_vertex>
-  #include <begin_vertex>`;
-
-interface Air {
+export interface Air {
   /** From 1, on earth, to 0. */
   gravity: number;
   /** In seconds. */
   time: number;
 }
 
-/** What is not held in the clothes: it trails behind the body, falls to the ground, and swells without gravity. */
-export function createLooseCloth({ root, joints }: Skeleton) {
-  const hems = HEM_NAMES.map((name) => ({ ...HEMS[name], hem: createHem(HEMS[name]) }));
+/** What is not held in the clothes: it trails behind the body, falls to the ground, and swells without gravity. Its folds are those of a stop. */
+export function createLooseCloth({ root, joints }: Skeleton, fellAt: Stop) {
+  const wayDown = downIn(fellAt);
+  const hems = HEM_NAMES.map((name) => ({ ...HEMS[name], hem: createHem(), fell: wayDown(HEMS[name].joint) }));
   const uniforms = { hems: { value: hems.map(() => new Vector3()) }, swelling: { value: 0 }, time: { value: 0 } };
   const at = new Vector3();
   const limb = new Vector3();
+  const fallen = new Vector3();
+  const pull = new Vector3();
   const turned = new Quaternion();
   const backToAvatar = new Quaternion();
 
@@ -86,11 +98,16 @@ export function createLooseCloth({ root, joints }: Skeleton) {
       root.updateMatrixWorld(true);
       root.getWorldQuaternion(backToAvatar).invert();
       const size = root.scale.x;
-      hems.forEach(({ joint, under, hem }, index) => {
+      hems.forEach(({ joint, under, slack, lift, hem, fell }, index) => {
         const held = joints[joint];
-        limb.set(0, -1, 0).applyQuaternion(held.getWorldQuaternion(turned));
+        limb.copy(DOWN).applyQuaternion(held.getWorldQuaternion(turned));
+        fallen.copy(fell).applyQuaternion(turned);
+        pull.subVectors(DOWN, fallen).multiplyScalar(gravity * slack * WEIGHT);
+        pull.addScaledVector(fallen, (gravity - 1) * lift);
         at.setFromMatrixPosition(held.matrixWorld).divideScalar(size).addScaledVector(limb, under);
-        uniforms.hems.value[index]?.copy(hem.follow({ at, limb, gravity }, elapsed)).applyQuaternion(backToAvatar);
+        uniforms.hems.value[index]
+          ?.copy(hem.follow({ at, pull, slack: slack + (1 - gravity) * lift }, elapsed))
+          .applyQuaternion(backToAvatar);
       });
       uniforms.swelling.value = SWELLING * (1 - gravity);
       uniforms.time.value = time;
@@ -99,6 +116,15 @@ export function createLooseCloth({ root, joints }: Skeleton) {
 }
 
 export type LooseCloth = ReturnType<typeof createLooseCloth>;
+
+/** Where the ground was for each joint when the clothes of a stop fell, in the axes of the joint. */
+function downIn(stop: Stop) {
+  const { root, joints, take } = createSkeleton();
+  take(poseAt({ place: STOPS.indexOf(stop), floating: 0, adrift: 0 }));
+  root.updateMatrixWorld(true);
+  return (joint: JointName) =>
+    DOWN.clone().applyQuaternion(joints[joint].getWorldQuaternion(new Quaternion()).invert());
+}
 
 type Uniforms = LooseCloth['uniforms'];
 
@@ -112,10 +138,7 @@ function bend(stuff: Material, uniforms: Uniforms) {
 /** Draws the shadow of one garment. Why not one for all: three.js would cut them all where the first one is cut. */
 function createShadow(uniforms: Uniforms) {
   return Object.assign(new MeshDepthMaterial(), {
-    onBeforeCompile: (shader: WebGLProgramParametersWithUniforms) => {
-      bendShader(shader, uniforms);
-      Object.assign(shader, { vertexShader: shader.vertexShader.replace('#include <begin_vertex>', WITH_NORMALS) });
-    },
+    onBeforeCompile: (shader: WebGLProgramParametersWithUniforms) => bendShader(shader, uniforms),
     customProgramCacheKey: () => 'shadow of loose cloth',
   });
 }
@@ -145,6 +168,26 @@ function measure({ geometry, skeleton }: SkinnedMesh, part: 'Top' | 'Trousers') 
       1,
     ),
   );
+  geometry.setAttribute('outwards', new Float32BufferAttribute(outwardsOf(geometry, points), 3));
+}
+
+/** How high a piece of garment is whose middle is measured at once. */
+const SLICE = 0.1;
+
+/** The way from the middle of the limb to each point. Why not the normals: in the folds, they go everywhere. */
+function outwardsOf({ attributes: { position } }: BufferGeometry, points: Point[]): number[] {
+  const slices = new Map<string, Box3>();
+  const at = points.map((_, index) => new Vector3().fromBufferAttribute(position!, index));
+  const sliceOf = ({ hem, along }: Point) => `${hem} ${Math.floor(along / SLICE)}`;
+  points.forEach((point, index) => {
+    const slice = slices.get(sliceOf(point)) ?? new Box3();
+    slices.set(sliceOf(point), slice.expandByPoint(at[index]!));
+  });
+  const middle = new Vector3();
+  return points.flatMap((point, index) => {
+    slices.get(sliceOf(point))?.getCenter(middle);
+    return at[index]!.sub(middle).setLength(HEMS[point.hem].swell).toArray();
+  });
 }
 
 interface Point {

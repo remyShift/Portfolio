@@ -1,6 +1,6 @@
 import { fadedAt, leavingAt } from './leaving';
 import type { Swing } from './swing';
-import { volvicBefore } from './volvic';
+import { volvicBefore } from './volvicPose';
 import type { Sides } from './walk';
 
 /** A side of the rope: a stop of the page, or the needs of the home page. */

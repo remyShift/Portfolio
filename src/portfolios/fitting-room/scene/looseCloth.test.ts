@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { modelOfOutfit } from '../wardrobe';
 import { readAvatarModel, readModel } from './avatarModel';
 import { createLooseCloth } from './looseCloth';
+import { poseAt } from './poses';
 import { createSkeleton } from './skeleton';
 
 const FRAME = 1 / 60;
@@ -19,7 +20,7 @@ const partIn = (model: Object3D, part: string) => {
 /** How loose a garment is around a place of the avatar, before any pose: the loosest point of it. */
 function loosenessOf(model: Object3D, part: 'Top' | 'Trousers') {
   const mesh = partIn(model, part);
-  createLooseCloth(createSkeleton()).loosen(mesh, part);
+  createLooseCloth(createSkeleton(), 'name').loosen(mesh, part);
   const { position, looseness } = mesh.geometry.attributes;
   return (isThere: (x: number, y: number) => boolean) => {
     const found: number[] = [];
@@ -63,31 +64,31 @@ describe('the loose cloth', () => {
 
   it('bends what the graphics card draws of it, after the joints', () => {
     const mesh = partIn(avatar, 'Top');
-    createLooseCloth(createSkeleton()).loosen(mesh, 'Top');
+    createLooseCloth(createSkeleton(), 'name').loosen(mesh, 'Top');
     const shader = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: '' };
 
     (mesh.material as Material).onBeforeCompile(shader as never, {} as WebGLRenderer);
 
-    expect(shader.vertexShader).toMatch(/#include <skinning_vertex>\s+transformed \+= looseness/);
+    expect(shader.vertexShader).toMatch(/#include <skinning_vertex>[^]+transformed \+= looseness/);
     expect(shader.uniforms).toHaveProperty('hems');
   });
 
-  it('bends its shadow as well, with the normals that a shadow does not have by itself', () => {
+  it('bends its shadow as well', () => {
     const mesh = partIn(avatar, 'Top').clone();
-    const cloth = createLooseCloth(createSkeleton());
+    const cloth = createLooseCloth(createSkeleton(), 'name');
     cloth.loosen(mesh, 'Top');
     const shader = { uniforms: {}, vertexShader: ShaderLib.depth.vertexShader, fragmentShader: '' };
 
     mesh.customDepthMaterial?.onBeforeCompile(shader as never, {} as WebGLRenderer);
 
-    expect(shader.vertexShader).toMatch(/skinnormal_vertex>\s+#include <begin_vertex>[^]+transformed \+= looseness/);
+    expect(shader.vertexShader).toMatch(/#include <skinning_vertex>[^]+transformed \+= looseness/);
     expect(shader.uniforms).toMatchObject(cloth.uniforms);
   });
 
   it('frees what draws its shadow with the garment', () => {
     const mesh = partIn(avatar, 'Top').clone();
     mesh.material = new MeshStandardMaterial();
-    createLooseCloth(createSkeleton()).loosen(mesh, 'Top');
+    createLooseCloth(createSkeleton(), 'name').loosen(mesh, 'Top');
     let isFreed = false;
     mesh.customDepthMaterial?.addEventListener('dispose', () => (isFreed = true));
 
@@ -98,7 +99,7 @@ describe('the loose cloth', () => {
 
   it('trails behind the avatar, in the axes of the avatar', () => {
     const skeleton = createSkeleton();
-    const cloth = createLooseCloth(skeleton);
+    const cloth = createLooseCloth(skeleton, 'name');
     skeleton.root.rotation.y = Math.PI / 2;
     cloth.follow({ gravity: 1, time: 0 }, FRAME);
 
@@ -113,8 +114,58 @@ describe('the loose cloth', () => {
     expect(shirt?.x).toBeCloseTo(0);
   });
 
+  describe('in the pose where it fell', () => {
+    const cloth = () => {
+      const skeleton = createSkeleton();
+      skeleton.take(poseAt({ place: 1, floating: 0, adrift: 0 }));
+      return { skeleton, ...createLooseCloth(skeleton, 'kasten') };
+    };
+    const [SHIRT, , , LEFT_LEG] = [0, 1, 2, 3];
+
+    it('stays as it is, for its folds already hold its weight', () => {
+      const { follow, uniforms } = cloth();
+
+      follow({ gravity: 1, time: 0 }, 0);
+
+      for (const hem of uniforms.hems.value) expect(hem.length()).toBeCloseTo(0);
+    });
+
+    it('falls to the ground again when the limb turns from there', () => {
+      const { skeleton, follow, uniforms } = cloth();
+
+      skeleton.root.rotation.set(0, 0, 1);
+      follow({ gravity: 1, time: 0 }, 0);
+
+      const onScreen = uniforms.hems.value[LEFT_LEG]?.clone().applyQuaternion(skeleton.root.quaternion);
+      expect(onScreen?.y).toBeLessThan(-0.01);
+    });
+
+    it('goes up without gravity, as nothing pulls it any more', () => {
+      const { follow, uniforms } = cloth();
+
+      follow({ gravity: 0, time: 0 }, 0);
+
+      expect(uniforms.hems.value[SHIRT]?.y).toBeGreaterThan(0.05);
+    });
+  });
+
+  it('swells away from the limb that it is around, whatever its folds', () => {
+    const mesh = partIn(avatar, 'Trousers');
+    createLooseCloth(createSkeleton(), 'name').loosen(mesh, 'Trousers');
+    const { position, outwards } = mesh.geometry.attributes;
+    const atHem = Array.from({ length: position?.count ?? 0 }, (_, index) => index).filter(
+      (index) => (position?.getY(index) ?? 0) < -2.2 && (position?.getX(index) ?? 0) > 0,
+    );
+    const middle = atHem.reduce((sum, index) => sum + (position?.getX(index) ?? 0), 0) / atHem.length;
+
+    const outside = atHem.filter((index) => (position?.getX(index) ?? 0) > middle + 0.12);
+
+    expect(outside.length).toBeGreaterThan(0);
+    for (const index of outside) expect(outwards?.getX(index)).toBeGreaterThan(0);
+  });
+
   it('swells without gravity only', () => {
-    const cloth = createLooseCloth(createSkeleton());
+    const cloth = createLooseCloth(createSkeleton(), 'name');
 
     cloth.follow({ gravity: 1, time: 3 }, FRAME);
     expect(cloth.uniforms.swelling.value).toBe(0);
@@ -128,7 +179,7 @@ describe('the loose cloth', () => {
     for (const stuff of [one, other]) {
       const mesh = partIn(avatar, 'Top').clone();
       mesh.material = stuff;
-      createLooseCloth(createSkeleton()).loosen(mesh, 'Top');
+      createLooseCloth(createSkeleton(), 'name').loosen(mesh, 'Top');
     }
 
     expect(one.customProgramCacheKey()).toBe(other.customProgramCacheKey());

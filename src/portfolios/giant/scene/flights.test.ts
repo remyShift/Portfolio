@@ -17,7 +17,7 @@ const TAG = 0.6;
 const ROW_OF_PATCHES = 1.1;
 
 describe.each(SCREENS)('Volvic under his parachute, on %s', (_, aspect) => {
-  const at = (place: number, time = 0) => parachuteAt({ place, time }, { aspect, rows: ROWS });
+  const at = (place: number, arrived = 1) => parachuteAt({ place, time: 0, arrived }, { aspect, rows: ROWS });
 
   it('hangs beside what there is to read at each stop', () => {
     for (const [stops, half] of [
@@ -44,6 +44,15 @@ describe.each(SCREENS)('Volvic under his parachute, on %s', (_, aspect) => {
     }
   });
 
+  it('comes from over the screen, without a jump', () => {
+    for (const stop of [0, ...TAGS, ...PATCHES]) {
+      const { height, tall } = frameAt(stop, { aspect, rows: ROWS });
+
+      expect(at(stop, 0).y).toBeGreaterThan(height + tall / 2);
+      expect(at(stop, 0.99).y - at(stop, 1).y).toBeLessThan(0.01);
+    }
+  });
+
   it('comes across the screen each time the page goes to the next stop', () => {
     for (const stop of [...TAGS, ...PATCHES].slice(0, -1)) {
       expect(Math.sign(at(stop + 1).x)).toBe(-Math.sign(at(stop).x));
@@ -60,13 +69,22 @@ describe.each(SCREENS)('Volvic under his parachute, on %s', (_, aspect) => {
 
 describe.each(SCREENS)('the helicopter of the police, on %s', (_, aspect) => {
   const TIMES = Array.from({ length: 60 }, (_, step) => step * 0.5);
-  const flightsAt = (place: number) => TIMES.map((time) => helicopterAt({ place, time }, { aspect, rows: ROWS }));
+  const flightsAt = (place: number) =>
+    TIMES.map((time) => helicopterAt({ place, time, arrived: 1 }, { aspect, rows: ROWS }));
 
   it('goes all around his neck, where his head should be', () => {
     const flights = flightsAt(0);
 
     expect(Math.max(...flights.map(({ z }) => z))).toBeGreaterThan(1.5);
     expect(Math.min(...flights.map(({ z }) => z))).toBeLessThan(-1.5);
+  });
+
+  it('comes from the left of the screen, without a jump', () => {
+    const at = (arrived: number) => helicopterAt({ place: 0, time: 0, arrived }, { aspect, rows: ROWS });
+    const edge = (frameAt(0, { aspect, rows: ROWS }).tall * aspect) / 2;
+
+    expect(at(0).x + at(0).size / 2).toBeLessThan(-edge);
+    expect(at(1).x - at(0.99).x).toBeLessThan(0.01);
   });
 
   it('never flies through him', () => {
@@ -84,7 +102,7 @@ describe.each(SCREENS)('the helicopter of the police, on %s', (_, aspect) => {
 });
 
 it('the helicopter is already there when a phone opens the page', () => {
-  const { x, size } = helicopterAt({ place: 0, time: 0 }, { aspect: 390 / 844, rows: ROWS });
+  const { x, size } = helicopterAt({ place: 0, time: 0, arrived: 1 }, { aspect: 390 / 844, rows: ROWS });
 
   expect(Math.abs(x) + size / 4).toBeLessThan(1);
 });
