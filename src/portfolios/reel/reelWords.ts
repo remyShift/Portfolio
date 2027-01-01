@@ -38,7 +38,7 @@ export type FrameWords = Frame &
 
 export interface ReelWords {
   frames: [FrameWords, ...FrameWords[]];
-  /** Who sleeps on the reel. */
+  /** Who wanders along the film. */
   volvic: string;
   controls: Words['controls'];
 }

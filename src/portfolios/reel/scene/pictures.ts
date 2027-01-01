@@ -1,12 +1,14 @@
 import { getImageProps } from 'next/image';
 import { lookOf } from '../looks';
 import type { FrameWords } from '../reelWords';
+import { poseOn } from '../volvic';
 import { type Print, WINDOW } from './print';
 
 /** What can be printed at once: the letters of a step, or the bare film until its picture comes. */
 export function printAtOnce({ id, picture, letters }: FrameWords, families: string): Print {
   const { film, letters: ink } = lookOf(id);
-  return { kind: 'letters', text: picture ? '' : letters, background: film, ink, families };
+  if (picture) return { kind: 'bare', background: film };
+  return { kind: 'letters', text: letters, pose: poseOn(id), background: film, ink, families };
 }
 
 /** The picture of a frame, no larger than the film shows it. */

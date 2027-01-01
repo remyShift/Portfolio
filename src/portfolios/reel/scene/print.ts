@@ -1,12 +1,16 @@
 import type { CanvasTexture } from 'three';
 import { contextOf, paint, printTexture } from '@/scene/canvases';
+import { layLetters } from '../letterLayout';
+import type { Pose } from '../volvic';
 import { FRAME_HEIGHT } from '../winding';
 import { FILM_WIDTH } from './film';
+import { paintVolvic } from './paintVolvic';
 
-/** What a frame of the film shows: a picture, or a few letters as large as the frame. */
+/** What a frame of the film shows: a picture, or a few letters as large as the frame, with Volvic on them. */
 export type Print =
   | { kind: 'picture'; image: CanvasImageSource & { width: number; height: number } }
-  | { kind: 'letters'; text: string; background: string; ink: string; families: string };
+  | { kind: 'letters'; text: string; pose: Pose; background: string; ink: string; families: string }
+  | { kind: 'bare'; background: string };
 
 const WIDTH = 1024;
 const HEIGHT = Math.round((WIDTH * FRAME_HEIGHT) / FILM_WIDTH);
@@ -28,7 +32,8 @@ export function printFrame(print: Print): CanvasTexture {
     context.roundRect(WINDOW.x, WINDOW.y, WINDOW.width, WINDOW.height, 14);
     context.clip();
     if (print.kind === 'picture') fillWithPicture(context, print.image);
-    else fillWithLetters(canvas, print);
+    else paint(canvas, print.background);
+    if (print.kind === 'letters') fillWithLetters(canvas, print);
     context.restore();
     punchHoles(canvas);
   });
@@ -44,15 +49,22 @@ function fillWithPicture(context: CanvasRenderingContext2D, image: Extract<Print
 
 function fillWithLetters(canvas: HTMLCanvasElement, print: Extract<Print, { kind: 'letters' }>) {
   const context = contextOf(canvas);
-  paint(canvas, print.background);
-  context.fillStyle = print.ink;
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.font = `100px ${print.families}`;
-  const { width } = context.measureText(print.text);
-  const size = Math.min(100 * ((WINDOW.width * 0.86) / width), WINDOW.height * 0.62);
-  context.font = `${size}px ${print.families}`;
-  context.fillText(print.text, WIDTH / 2, HEIGHT / 2 + size * 0.04);
+  const { text, pose, ink, families } = print;
+  const measure = (written: string) => {
+    context.font = `100px ${families}`;
+    return { width: context.measureText(written).width, height: context.measureText('N').actualBoundingBoxAscent };
+  };
+  const { letters, left, baseline, size, fullStop, volvic } = layLetters({ text, pose, window: WINDOW, measure });
+  context.translate(WINDOW.x, WINDOW.y);
+  context.fillStyle = ink;
+  context.font = `${size}px ${families}`;
+  context.fillText(letters, left, baseline);
+  if (fullStop) {
+    context.beginPath();
+    context.arc(fullStop.x, fullStop.y, fullStop.radius, 0, Math.PI * 2);
+    context.fill();
+  }
+  paintVolvic(canvas, pose, volvic);
 }
 
 function punchHoles(canvas: HTMLCanvasElement) {
