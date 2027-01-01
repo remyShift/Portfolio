@@ -2,12 +2,11 @@ import { Group, MathUtils, type Object3D, type PerspectiveCamera } from 'three';
 import { scanAt } from '../scanner';
 import type { Moment } from '../tour';
 import { type Frame, frameAt, type RoomOnScreen } from './framing';
-import { createHanger } from './hangModel';
+import { driftAt } from './drift';
+import { hangFrom } from './hangModel';
 import { createLights } from './lights';
 import { createPictures } from './pictures';
-import { poseAt } from './poses';
 import { createScanLine, heightOfLine } from './scanLine';
-import { createSkeleton } from './skeleton';
 import { createSkin } from './skin';
 import { createVolvic } from './volvic';
 import { createWardrobeOnBody } from './wardrobeOnBody';
@@ -30,21 +29,19 @@ interface Furniture {
 
 /** The avatar in the room, its clothes, and the line that changes them. */
 export function createRoom({ model, onPicture }: Furniture) {
-  const skeleton = createSkeleton();
-  const hanger = createHanger(skeleton, model);
-  createSkin(hanger);
+  const avatar = new Group();
+  createSkin(hangFrom(model, avatar));
   const { around, pictures, volvic } = createSurroundings(onPicture);
-  const wardrobe = createWardrobeOnBody(skeleton, model, volvic.hat);
+  const wardrobe = createWardrobeOnBody(avatar, model);
   const scanLine = createScanLine();
   const lighting = createLights();
   const { line } = scanLine;
   const root = new Group();
-  let shownAt = 0;
-  root.add(skeleton.root, around.group, line, lighting.lights);
+  root.add(avatar, around.group, line, lighting.lights);
 
   return {
     root,
-    avatar: skeleton.root,
+    avatar,
     line,
     hangUp: wardrobe.hangUp,
     isWorn: wardrobe.isWorn,
@@ -54,13 +51,10 @@ export function createRoom({ model, onPicture }: Furniture) {
     show: (moment: Moment, view: View) => {
       const { place, floating } = moment;
       const { x, y, scale, halfWidth } = standIn(frameAt(place, view), view);
-      skeleton.take(poseAt(moment));
-      skeleton.root.position.set(x, y + scale * BOBBING.reach * Math.sin(BOBBING.pace * floating), 0);
-      skeleton.root.scale.setScalar(scale);
-
-      // Why not the time of the image: for those who want less motion, the avatar does not float, nor its clothes.
-      wardrobe.flutter({ gravity: 1 - moment.adrift, time: floating }, floating - shownAt);
-      shownAt = floating;
+      const { tip, turn, lean } = driftAt(moment);
+      avatar.rotation.set(tip, turn, lean, 'YXZ');
+      avatar.position.set(x, y + scale * BOBBING.reach * Math.sin(BOBBING.pace * floating), 0);
+      avatar.scale.setScalar(scale);
 
       around.group.position.set(x, y, 0);
       around.group.scale.setScalar(scale);
@@ -72,7 +66,7 @@ export function createRoom({ model, onPicture }: Furniture) {
       line.position.set(x, height, 0);
       line.scale.setScalar(scale);
     },
-    dispose: () => [hanger, wardrobe, scanLine, pictures, lighting].forEach((part) => part.dispose()),
+    dispose: () => [scanLine, pictures, lighting].forEach((part) => part.dispose()),
   };
 }
 

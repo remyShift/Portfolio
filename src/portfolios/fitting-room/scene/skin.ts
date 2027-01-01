@@ -1,5 +1,5 @@
 import { DoubleSide, type Material, MeshStandardMaterial } from 'three';
-import type { Hanger } from './hangModel';
+import type { Hang } from './hangModel';
 
 /** What the avatar is under its clothes: its skin, then its eyes, its brows and its hair. */
 const PARTS = ['Skin', 'Features'];
@@ -8,8 +8,8 @@ const HOLE = 0.45;
 /** The stuff of the brows and the lashes: thin enough to be blended over the skin. */
 const BROWS = 'brows';
 
-/** The skin of the avatar, which bends with its joints. */
-export function createSkin({ hang }: Hanger) {
+/** Puts the skin of the avatar on its body. */
+export function createSkin(hang: Hang) {
   PARTS.forEach((part) => hang(part, cutOut));
 }
 

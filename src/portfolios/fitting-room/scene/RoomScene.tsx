@@ -73,7 +73,7 @@ function Avatar({ model, tour, wordsOnScreen }: AvatarProps) {
   useVolvicAfloat(room);
   useSceneArrival();
 
-  const [sharpness] = useState(() => createSharpness(window.devicePixelRatio));
+  const [sharpness] = useState(() => createSharpness(window.devicePixelRatio, tour.isMoving));
 
   useFrame(({ camera, size, viewport, setDpr }, elapsed) => {
     if (!(camera instanceof PerspectiveCamera)) return;

@@ -1,12 +1,12 @@
 import { Box3, type Object3D, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { type Stop, STOPS } from '../stops';
+import { STOPS } from '../stops';
 import { readModel } from './avatarModel';
 import { createVolvic } from './volvic';
 
 const WIDE = 5;
 const PHONE = 2.4;
-const AFLOAT = { place: 1, floating: 0, adrift: 0 };
+const AFLOAT = { place: 0, floating: 0, adrift: 0 };
 
 let model: Object3D;
 
@@ -43,14 +43,16 @@ describe('Volvic, the cat', () => {
     expect(new Box3().setFromObject(cat).min.x).toBeGreaterThan(-PHONE);
   });
 
-  it('comes closer at the career, whose words are beside him', () => {
+  it('is only there at the start: he has gone before the first project', () => {
     const { cat, float } = setUp();
-    const at = (stop: Stop) => {
-      float({ ...AFLOAT, place: STOPS.indexOf(stop) }, WIDE);
-      return cat.position.x;
+    const at = (place: number) => {
+      float({ ...AFLOAT, place }, WIDE);
+      return { isThere: cat.visible, right: new Box3().setFromObject(cat).max.x };
     };
 
-    expect(at('career')).toBeGreaterThan(at('kasten') + 0.3);
+    expect(at(0).isThere).toBe(true);
+    expect(at(0.3).right).toBeLessThan(at(0).right);
+    expect(at(STOPS.indexOf('kasten'))).toMatchObject({ isThere: false });
   });
 
   it('moves his tail and his paws as he floats', () => {
@@ -73,11 +75,5 @@ describe('Volvic, the cat', () => {
     float({ ...AFLOAT, adrift: 1 }, WIDE);
 
     expect(up()).toBeLessThan(0.7);
-  });
-
-  it('carries his hat on his head', () => {
-    const { hat } = setUp();
-
-    expect(hat.parent?.parent?.name).toBe('head');
   });
 });
