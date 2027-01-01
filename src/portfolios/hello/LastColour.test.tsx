@@ -25,16 +25,16 @@ describe('the colour of the last visit', () => {
   afterEach(() => localStorage.clear());
 
   it('is the one that is checked, before React too', () => {
-    createColourChoice().pick('sky');
+    createColourChoice().pick('glass');
 
-    expect(openPage().querySelector('input:checked')).toHaveAttribute('value', 'sky');
+    expect(openPage().querySelector('input:checked')).toHaveAttribute('value', 'glass');
   });
 
   it('is there before React, and only when the site knows it', () => {
     expect(openPage()).toHaveAttribute('data-colour', 'silver');
 
-    createColourChoice().pick('sky');
-    expect(openPage()).toHaveAttribute('data-colour', 'sky');
+    createColourChoice().pick('glass');
+    expect(openPage()).toHaveAttribute('data-colour', 'glass');
 
     localStorage.setItem('hello-colour', 'pink');
     expect(openPage()).toHaveAttribute('data-colour', 'silver');
