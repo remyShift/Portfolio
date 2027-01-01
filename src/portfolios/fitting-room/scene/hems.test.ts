@@ -2,17 +2,16 @@ import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createHem } from './hems';
 
-const DOWNWARDS = new Vector3(0, -1, 0);
-const FORWARDS = new Vector3(0, 0, 1);
+const NOWHERE = new Vector3();
 const FRAME = 1 / 60;
-const HELD = { gravity: 1, limb: DOWNWARDS };
 
 /** A hem after some images, and how far it is from where the limb holds it. */
 function setUp() {
-  const hem = createHem({ slack: 0.1 });
-  const follow = (seconds: number, placeAt: (time: number) => Vector3, { gravity, limb } = HELD) => {
+  const hem = createHem();
+  const follow = (seconds: number, placeAt: (time: number) => Vector3, pull = NOWHERE) => {
     let offset = new Vector3();
-    for (let time = 0; time <= seconds; time += FRAME) offset = hem.follow({ at: placeAt(time), limb, gravity }, FRAME);
+    for (let time = 0; time <= seconds; time += FRAME)
+      offset = hem.follow({ at: placeAt(time), pull, slack: 0.1 }, FRAME);
     return offset.clone();
   };
   return { hem, follow };
@@ -41,15 +40,8 @@ describe('a hem', () => {
     expect(follow(2, () => toTheRight(0.3)).length()).toBeCloseTo(0, 2);
   });
 
-  it('falls towards the ground from a limb that is raised', () => {
-    const { y, z } = setUp().follow(2, still, { limb: FORWARDS, gravity: 1 });
-
-    expect(y).toBeLessThan(-0.03);
-    expect(Math.abs(z)).toBeLessThan(0.1);
-  });
-
-  it('weighs nothing any more without gravity', () => {
-    expect(setUp().follow(2, still, { limb: FORWARDS, gravity: 0 }).length()).toBeCloseTo(0, 2);
+  it('ends where it is pulled', () => {
+    expect(setUp().follow(2, still, new Vector3(0, 0.06, 0)).y).toBeCloseTo(0.06, 2);
   });
 
   it('never goes further than its slack, however fast the limb goes', () => {
@@ -63,8 +55,8 @@ describe('a hem', () => {
   it('is at once where it ends when time stands still, for those who want less motion', () => {
     const { hem } = setUp();
 
-    hem.follow({ at: new Vector3(), limb: DOWNWARDS, gravity: 1 }, 0);
+    hem.follow({ at: NOWHERE, pull: NOWHERE, slack: 0.1 }, 0);
 
-    expect(hem.follow({ at: new Vector3(3, 0, 0), limb: DOWNWARDS, gravity: 1 }, 0).length()).toBeCloseTo(0);
+    expect(hem.follow({ at: new Vector3(3, 0, 0), pull: NOWHERE, slack: 0.1 }, 0).length()).toBeCloseTo(0);
   });
 });

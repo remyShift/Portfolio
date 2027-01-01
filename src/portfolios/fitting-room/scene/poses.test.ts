@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LEVEL, poseAt } from './poses';
 import { STOPS } from '../stops';
@@ -5,6 +6,13 @@ import { STOPS } from '../stops';
 const still = (place: number) => poseAt({ place, floating: 0, adrift: 0 });
 
 describe('the pose of the avatar', () => {
+  it.each(STOPS)('is the one that the clothes fell in, at the stop %s', (stop) => {
+    const fellIn = JSON.parse(readFileSync('models/avatar/poses.json', 'utf8')) as Record<string, unknown>;
+
+    // When it is not: make the clothes of this stop fall again, as `models/avatar/README.md` says, then write its pose there.
+    expect(still(STOPS.indexOf(stop))).toEqual(fellIn[stop]);
+  });
+
   it('is another one at each stop', () => {
     const poses = STOPS.map((_, number) => JSON.stringify(still(number)));
 

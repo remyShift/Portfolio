@@ -3,13 +3,13 @@ import { type Scan, scanWith } from '../scanner';
 import type { Stop } from '../stops';
 import { COMES_WITH_THE_AVATAR, type StopWithOutfit } from '../wardrobe';
 import { createHanger } from './hangModel';
-import { createLooseCloth, type LooseCloth } from './looseCloth';
+import { type Air, createLooseCloth } from './looseCloth';
 import type { Skeleton } from './skeleton';
 
 /** The parts of an outfit that keep their shape, by their names in `models/avatar`. */
 const STIFF_PARTS = ['Cap', 'Sneakers'];
-/** A top is drawn a little closer than it is: when a leg or an elbow bends, what is under it would come through. */
-const OVER_THE_REST = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -12000 };
+/** What covers the rest is drawn a little closer than it is: an elbow, a leg or a heel that moves would come through. */
+const CLOSER = { Top: -12000, Trousers: -6000 };
 const PARTS_OF_CLOTH = ['Top', 'Trousers'] as const;
 
 const UP = new Vector3(0, 1, 0);
@@ -19,15 +19,14 @@ const FAR_AWAY = 100;
 
 /** The outfits that are there, on the joints of the avatar, which comes dressed in its first one. */
 export function createWardrobeOnBody(skeleton: Skeleton, avatar: Object3D) {
-  const cloth = createLooseCloth(skeleton);
-  const dress = (model: Object3D) => createOutfitOnBody({ skeleton, cloth }, model);
-  const outfits = new Map<Stop, OutfitOnBody>([[COMES_WITH_THE_AVATAR, dress(avatar)]]);
+  const dress = (stop: Stop, model: Object3D) => createOutfitOnBody({ skeleton, stop }, model);
+  const outfits = new Map<Stop, OutfitOnBody>([[COMES_WITH_THE_AVATAR, dress(COMES_WITH_THE_AVATAR, avatar)]]);
   let dressedFor: Stop = COMES_WITH_THE_AVATAR;
 
   return {
     /** Makes an outfit ready to be worn. Returns what takes it back. */
     hangUp: (stop: StopWithOutfit, model: Object3D) => {
-      const outfit = dress(model);
+      const outfit = dress(stop, model);
       outfits.set(stop, outfit);
       return () => {
         outfits.delete(stop);
@@ -48,7 +47,7 @@ export function createWardrobeOnBody(skeleton: Skeleton, avatar: Object3D) {
     },
     isWorn: (stop: Stop) => stop === dressedFor,
     /** Lets the cloth follow the avatar. */
-    flutter: cloth.follow,
+    flutter: (air: Air, elapsed: number) => outfits.forEach((outfit) => outfit.flutter(air, elapsed)),
     dispose: () => outfits.forEach((outfit) => outfit.dispose()),
   };
 }
@@ -62,10 +61,12 @@ type OutfitOnBody = ReturnType<typeof createOutfitOnBody>;
 
 interface Tailor {
   skeleton: Skeleton;
-  cloth: LooseCloth;
+  /** Where the outfit is worn. */
+  stop: Stop;
 }
 
-function createOutfitOnBody({ skeleton, cloth }: Tailor, model: Object3D) {
+function createOutfitOnBody({ skeleton, stop }: Tailor, model: Object3D) {
+  const cloth = createLooseCloth(skeleton, stop);
   const hanger = createHanger(skeleton, model);
   // Why always one: a material that gains or loses a plane is compiled again, and the scroll would stop there.
   const plane = new Plane(UP.clone(), FAR_AWAY);
@@ -74,7 +75,9 @@ function createOutfitOnBody({ skeleton, cloth }: Tailor, model: Object3D) {
   const meshes = [
     ...STIFF_PARTS.flatMap((part) => hanger.hang(part, cutByLine)),
     ...PARTS_OF_CLOTH.flatMap((part) => {
-      const sewn = hanger.hang(part, (stuff) => Object.assign(cutByLine(stuff), part === 'Top' && OVER_THE_REST));
+      const sewn = hanger.hang(part, (stuff) =>
+        Object.assign(cutByLine(stuff), { polygonOffset: true, polygonOffsetUnits: CLOSER[part] }),
+      );
       for (const mesh of sewn) cloth.loosen(mesh, part);
       return sewn;
     }),
@@ -90,6 +93,7 @@ function createOutfitOnBody({ skeleton, cloth }: Tailor, model: Object3D) {
       for (const mesh of meshes) mesh.visible = true;
     },
     hide,
+    flutter: cloth.follow,
     dispose: () => {
       for (const mesh of meshes) mesh.removeFromParent();
       hanger.dispose();
