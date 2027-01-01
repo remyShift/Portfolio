@@ -19,7 +19,7 @@ export default function TopBar({ tour, wheel, otherLanguage, room }: TopBarProps
   return (
     <header className={`${OVER_THE_ROOM} stage:top-0 flex flex-wrap items-center gap-x-5 py-1`}>
       <WheelLink label={wheel} />
-      <div className="upright:order-2 upright:ml-auto text-xs leading-none font-bold tracking-wide uppercase">
+      <div className="upright:order-2 upright:ml-auto text-xs leading-none font-bold tracking-wide uppercase noscript:hidden">
         <WorldClock cities={room.cities} />
       </div>
       <div className="upright:ml-auto">

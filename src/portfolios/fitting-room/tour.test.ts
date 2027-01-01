@@ -69,6 +69,17 @@ describe('the tour of the fitting room', () => {
     expect(tour.moment().turned).toBeGreaterThan(turned);
   });
 
+  it('puts the project in view back beside the avatar for who asks for less motion on the way', () => {
+    const tour = createTour();
+    tour.startAt(scrollOf('kasten'));
+    tour.advance(LONG_ENOUGH);
+
+    tour.preferLessMotion(true);
+    tour.advance(ONE_IMAGE);
+
+    expect(tour.moment().turned % 1).toBe(0);
+  });
+
   it('goes from stop to stop at once, without floating, for who prefers less motion', () => {
     const tour = createTour();
     tour.preferLessMotion(true);

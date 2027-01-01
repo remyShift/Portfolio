@@ -85,7 +85,10 @@ export function createTour(): Tour {
       place = approach(place, itinerary.place(), spent);
       gravity.advance(spent);
       entered = Math.min(1, entered + spent / ENTRANCE);
-      if (prefersLessMotion()) return;
+      if (prefersLessMotion()) {
+        turned = Math.round(turned);
+        return;
+      }
       floating += elapsed;
       turned = turnedAfter(turned, place, elapsed);
       gaze = { x: approach(gaze.x, pointedAt.x, elapsed), y: approach(gaze.y, pointedAt.y, elapsed) };
