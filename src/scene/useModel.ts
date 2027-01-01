@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { Object3D } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { modelAddress } from '@/lib/modelAddress';
 import { freeObject } from './freeObject';
 
 /** Loads a model, and frees it when the scene goes away: React Three Fiber does not free what it did not create. */
@@ -13,7 +14,7 @@ export function useModel(url: string, onFailure: (reason: unknown) => void): Obj
     let isDiscarded = false;
     let loadedModel: Object3D | null = null;
 
-    new GLTFLoader().loadAsync(url).then(({ scene }) => {
+    new GLTFLoader().loadAsync(modelAddress(url)).then(({ scene }) => {
       if (isDiscarded) {
         freeObject(scene);
         return;

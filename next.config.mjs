@@ -1,4 +1,5 @@
 import createNextIntlPlugin from 'next-intl/plugin';
+import { modelVersionsIn } from './scripts/model-versions.mjs';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -50,6 +51,8 @@ const nextConfig = {
   // Why: a page is made again every hour, but the first visitor after that still gets the former one. Past a day they
   // wait for the new one instead: nobody reads that Rémy will be available on a day long gone. In seconds.
   expireTime: 86_400,
+  // Read by `src/lib/modelAddress.ts` (ADR 0020).
+  env: { MODEL_VERSIONS: JSON.stringify(modelVersionsIn('public')) },
   redirects: () => redirectsToTheHomePage,
   async headers() {
     return [
