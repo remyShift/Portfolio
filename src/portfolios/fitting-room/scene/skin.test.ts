@@ -49,4 +49,12 @@ describe('the skin of the avatar', () => {
     expect(hairs).toHaveLength(1);
     expect(hairs[0]?.transparent).toBe(false);
   });
+
+  it('has brows that melt into the skin: cut out, they would be hard black lines', () => {
+    const { meshes } = pose('name');
+
+    const brows = meshes.map(({ material }) => material as MeshStandardMaterial).find(({ name }) => name === 'brows');
+
+    expect(brows).toMatchObject({ transparent: true, alphaTest: 0 });
+  });
 });

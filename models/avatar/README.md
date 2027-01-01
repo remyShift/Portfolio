@@ -8,7 +8,7 @@ Rémy and the clothes of the fitting room (ADR 0019), in `avatar.blend`. `export
 /Applications/Blender.app/Contents/MacOS/Blender -b models/avatar/avatar.blend -P models/avatar/export.py
 ```
 
-The `.glb` weighs 1.2 MB, 720 KB gzipped. Its numbers are on fewer bits through `models/lighter.py`, which three.js reads without a decoder. The whole avatar has to stay under 1 MB gzipped.
+The `.glb` weighs 1.25 MB, 760 KB gzipped. Its numbers are on fewer bits through `models/lighter.py`, which three.js reads without a decoder. The whole avatar has to stay under 1 MB gzipped.
 
 ## Where it comes from
 
