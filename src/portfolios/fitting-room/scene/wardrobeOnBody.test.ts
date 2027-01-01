@@ -1,4 +1,4 @@
-import { type Material, Mesh, type MeshStandardMaterial, type Object3D, SkinnedMesh, Vector3 } from 'three';
+import { Group, type Material, Mesh, type MeshStandardMaterial, type Object3D, SkinnedMesh, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { scanAt } from '../scanner';
 import { type Stop, STOPS } from '../stops';
@@ -17,7 +17,8 @@ let outfits: Map<StopWithOutfit, Object3D>;
 /** An avatar, what it can be dressed in, and which parts of whose outfit are seen over and under its hips. */
 function setUp() {
   const skeleton = createSkeleton();
-  const wardrobe = createWardrobeOnBody(skeleton, avatar);
+  const hatOfVolvic = new Group();
+  const wardrobe = createWardrobeOnBody(skeleton, avatar, hatOfVolvic);
   const putAway = new Map<StopWithOutfit, () => void>();
   const ownerOf = new Map<unknown, Stop>();
   [['name', avatar] as const, ...outfits].forEach(([stop, model]) =>
@@ -46,6 +47,11 @@ function setUp() {
     wearAt: (stop: Stop, way = 0) => wardrobe.wear(scanAt(STOPS.indexOf(stop) + way), HIPS),
     parts: () => [...new Set(seenAt(HIPS + 1).map(({ part }) => part))].toSorted(),
     stuffOf,
+    /** Whose caps Volvic has on his head, at a height of the scene. */
+    hatsAt: (height: number) =>
+      hatOfVolvic.children
+        .filter((cap) => cap instanceof Mesh && cap.visible && isSeenAt(cap.material as Material, height))
+        .map((cap) => ownerOf.get((cap as Mesh).geometry)),
     relief: (part: string) => stuffOf(part)?.normalMap?.source,
     over: () => wornAt(HIPS + 1),
     under: () => wornAt(HIPS - 1),
@@ -60,7 +66,8 @@ const isSeenAt = ({ clippingPlanes }: Material, height: number) =>
 /** How far forwards the top reaches around a height of the avatar, in the pose of its stop. */
 function reachOfTop(stop: StopWithOutfit, height: number) {
   const skeleton = createSkeleton();
-  const wardrobe = createWardrobeOnBody(skeleton, avatar);
+  const hatOfVolvic = new Group();
+  const wardrobe = createWardrobeOnBody(skeleton, avatar, hatOfVolvic);
   wardrobe.hangUp(stop, outfits.get(stop) as Object3D);
   wardrobe.wear(scanAt(STOPS.indexOf(stop)), HIPS);
   skeleton.take(poseAt({ place: STOPS.indexOf(stop), floating: 0, adrift: 0 }));
@@ -115,6 +122,18 @@ describe('the clothes of the avatar', () => {
 
     expect(over()).toEqual(['e-commerce']);
     expect(under()).toEqual(['kasten']);
+  });
+
+  it('put the same cap on Volvic, which the line of the scanner changes as it goes over him', () => {
+    const { bring, wearAt, hatsAt } = setUp();
+    bring('kasten', 'e-commerce');
+
+    wearAt('kasten');
+    expect(hatsAt(HIPS)).toEqual(['kasten']);
+    wearAt('kasten', 0.5);
+
+    expect(hatsAt(HIPS + 1)).toEqual(['e-commerce']);
+    expect(hatsAt(HIPS - 1)).toEqual(['kasten']);
   });
 
   it('leave nothing of the outfit before once the line has gone', () => {

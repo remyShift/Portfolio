@@ -13,6 +13,8 @@ Rémy and the clothes of the fitting room (ADR 0019). `avatar.blend` holds his b
 
 `avatar.glb` weighs 1.27 MB, 790 KB gzipped, and an outfit from 460 to 850 KB gzipped. Their numbers are on fewer bits through `models/lighter.py`, which three.js reads without a decoder. Each file has to stay under 1 MB gzipped.
 
+Volvic has his own folder, `volvic/`, where a script makes him.
+
 ## Where it comes from
 
 - **The body** is that of MakeHuman, as `ara3d-data` 1.4.0 gives it on npm, with its skin, its eyes, its brows and its hair. All of it is under CC0 1.0, free of any condition. Its sliders were set after photos of Rémy.
