@@ -1,5 +1,6 @@
 import { type BufferGeometry, Mesh, type Object3D, Raycaster, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { frontOf } from './fabric';
 import { readGiantModel } from './giantModel';
 import { createPatches } from './patches';
 
@@ -24,6 +25,21 @@ describe('the patches of the jeans', () => {
 
       expect(middle.z).toBeGreaterThan(fabric!.point.z);
       expect(middle.z - fabric!.point.z).toBeLessThan(0.1);
+    }
+  });
+
+  it('cover the flowers of the denim, which would hide their words', () => {
+    const { geometry } = model.getObjectByName('Flowers') as Mesh<BufferGeometry>;
+    const places = geometry.getAttribute('position');
+    const flowers = Array.from({ length: places.count }, (_, point) =>
+      new Vector3().fromBufferAttribute(places, point),
+    ).filter(({ z }) => z > 0);
+
+    for (const { mesh, flat } of createPatches(STEPS, jeans).all) {
+      const patch = frontOf(mesh.geometry, { x: flat.left + flat.width / 2, y: flat.top - flat.height / 2, reach: 1 });
+      const over = flowers.filter(({ x, y, z }) => z > (patch(x, y) ?? Infinity));
+
+      expect(over).toEqual([]);
     }
   });
 });

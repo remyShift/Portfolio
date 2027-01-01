@@ -1,154 +1,95 @@
-"""The denim of the jeans and the flowers sewn on it, where the patches of the site leave room."""
+"""The flowers embroidered on the jeans, where the patches of the site leave room.
+
+They are not painted on the denim: each one is a small fabric of its own, a little thicker in its middle, whose threads have
+their relief. That is what tells them from a print.
+"""
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from paint import FINER, Print, curve, noise, rng
+from denim import FRONT
+from paint import curve, relief, rng
+from shapes import grid_faces, joined
 
-# On half of the fabric, the front of a leg, how far the patches of the site go down, and the lines of flowers between them.
-FRONT = 0.145
+# How far down a leg the patches of the site are, and the lines of flowers between them.
 PATCHES = (0.19, 0.355, 0.52, 0.685)
 LINES = (0.275, 0.44, 0.605, 0.785, 0.9)
-COLUMNS = (-0.22, -0.09, 0.03, 0.15, 0.27, 0.4, 0.54, 0.66)
-# Of the leg, from the middle of its front: the seam on its outer side and the one on its inner side.
-OUTER_SEAM, INNER_SEAM = 0.375, 0.875
-DENIM, THREAD = "#49494d", "#a8a7a8"
-GREENS = ("#55642a", "#6c7c35", "#8a9a4c")
-# Where the light comes from on a stitch, as it shines more along one way.
+COLUMNS = (-0.17, -0.085, 0.0, 0.085, 0.17)
+GREENS = ("#3f5220", "#647a30", "#8fa452")
+# Where the light comes from on a stitch, as silk shines more along one way.
 LIGHT = np.array([-0.6, -0.8])
-
-
-def denim():
-    width, height = 3072, 2048
-    print_ = Print(width, height, DENIM)
-    _wear(print_)
-    for leg in (0, 0.5):
-        _seam(print_, (leg + OUTER_SEAM / 2) * width, 0)
-        _seam(print_, (leg + INNER_SEAM / 2) * width, 0.25)
-        _front_pocket(print_, leg * width)
-    _hem(print_)
-    for leg in (0, 0.5):
-        for kind, aside, down, size in _garden():
-            _sew(print_, kind, leg, (FRONT + aside) % 1, down, size)
-    return print_.kept()
-
-
-def _wear(print_):
-    """What years of washing do to black denim: uneven threads from top to bottom, pale thighs and knees, creases."""
-    width, height = print_.width, print_.height
-    for leg in (0, 0.5):
-        for aside, down, wide, high, strength in ((0, 0.3, 0.1, 0.2, 0.42), (0.01, 0.56, 0.1, 0.13, 0.4), (0, 0.82, 0.08, 0.14, 0.22)):
-            place = ((leg + (FRONT + aside) / 2) * width, down * height)
-            print_.fade(place, (wide * width, high * height), (146, 147, 151), strength)
-    y, x = np.mgrid[: print_.image.height, : print_.image.width] / FINER
-    threads = noise(x / 3.1, y / 90) * 0.5 + noise(x / 9 + 40, y / 210) * 0.5
-    clouds = noise(x / 70, y / 90) * 0.5 + noise(x / 26 + 7, y / 30) * 0.3 + noise(x / 9, y / 11) * 0.2
-    creases = np.clip(noise(x / 130 + y / 60, y / 34 - x / 500) - 0.35, 0, 1)
-    print_.multiply(1 + threads * 0.075 + clouds * 0.16 + creases * 0.35)
-
-
-def _seam(print_, x, start):
-    """Two layers that were sewn together: a dark line, a row of stitches, and the cloth that wears on its bumps."""
-    top, bottom = start * print_.height, print_.height
-    for y in np.arange(top, bottom, 9):
-        wear = 60 + 50 * noise(y / 13.0, x)
-        print_.line([(x + 4, y), (x + 20, y + 5)], 5, (172, 175, 182, int(max(0, wear))))
-    print_.line([(x, top), (x, bottom)], 5, "#17181c")
-    print_.line([(x + 26, top), (x + 26, bottom)], 3, (20, 21, 25, 130))
-    for aside in (8, 18):
-        print_.line([(x + aside, top), (x + aside, bottom)], 3, THREAD, dash=(10, 5))
-
-
-def _front_pocket(print_, left):
-    """Its curved opening, from the belt to the outer seam."""
-    width, height = print_.width, print_.height
-    opening = curve((left + 0.255 * width / 2, 0), [(left + 0.262 * width / 2, 0.085 * height), (left + OUTER_SEAM * width / 2, 0.1 * height)])
-    print_.line(opening, 6, "#17181c")
-    for inwards in (12, 24):
-        print_.line(opening + [-inwards * 0.8, inwards * 0.6], 3, THREAD, dash=(10, 5))
-
-
-def _hem(print_):
-    """Turned up twice and sewn: it twists, and its ridges go pale."""
-    width, height = print_.width, print_.height
-    for x in np.arange(0, width, 13):
-        high = 0.968 + 0.004 * noise(x / 40.0, 3)
-        print_.line([(x, height * 0.995), (x + 13, high * height)], 6, (176, 178, 184, 110))
-    print_.line([(0, 0.962 * height), (width, 0.962 * height)], 4, "#17181c")
-    print_.line([(0, 0.967 * height), (width, 0.967 * height)], 3, THREAD, dash=(10, 5))
-
-
-def _garden():
-    """What is sewn on a leg: the kind of flower, how far from its front, how far down, how large."""
-    sewn = []
-    for line, down in enumerate(LINES):
-        for column, aside in enumerate(COLUMNS):
-            kind = KINDS[(column * 3 + line * 5) % len(KINDS)]
-            place = (aside + rng.normal(0, 0.014), down + rng.normal(0, 0.012))
-            sewn.append((kind, *place, rng.uniform(0.85, 1.15) * 1.25))
-            small = _butterfly if (column + line) % 3 else _bud
-            sewn.append((small, place[0] + 0.062, place[1] + rng.choice([-0.045, 0.045]), 1.1))
-    for row, down in enumerate(PATCHES):
-        sewn.append((KINDS[(row * 3 + 1) % len(KINDS)], 0.235, down + 0.01, 1.05))
-        sewn.append((KINDS[(row * 2 + 4) % len(KINDS)], -0.27, down - 0.01, 0.9))
-    return sewn
+# A drawing is sewn in a square of this many pixels, twice as large before it is kept, and reaches this far from its middle.
+SQUARE, FINER, REACH = 320, 3, 76
+# A leg, around and down, in the units of the scene.
+LEG = np.array([4.5, 5.6])
+# What the threads add to the denim: on the edge of a flower, then in its middle.
+THIN, THICK = 0.012, 0.03
 
 
 class _Thread:
-    """Sews around a place, turned a little. Its sizes are those of a flower 25 wide."""
+    """Sews in a square, from its middle. It keeps the colour of each stitch, and how high it lies."""
 
-    REACH = 130
-
-    def __init__(self, size, turn):
-        self.image = Image.new("RGBA", (self.REACH * 2 * FINER,) * 2)
-        self.pen = ImageDraw.Draw(self.image)
-        cos, sin = np.cos(turn), np.sin(turn)
-        self.axes = np.array([(cos, sin), (-sin, cos)]) * size * FINER
-        self.size = size * FINER
+    def __init__(self):
+        size = SQUARE * FINER
+        self.image, self.height = Image.new("RGBA", (size, size)), Image.new("L", (size, size))
+        self.pen, self.carver = ImageDraw.Draw(self.image), ImageDraw.Draw(self.height)
+        self.size = size / 2 / REACH
 
     def _place(self, points):
-        return np.asarray(points, float) @ self.axes + self.REACH * FINER
+        return np.asarray(points, float) * self.size + SQUARE * FINER / 2
 
-    def stitch(self, start, end, width, colour):
-        """A thread of silk: it shines more or less with the way it goes."""
+    def stitch(self, start, end, width, colour, high=0.5):
+        """A thread of silk, round: darker on its sides, and it shines more or less with the way it goes."""
         ends = self._place([start, end])
         way = ends[1] - ends[0]
         shine = abs(way @ LIGHT) / (np.linalg.norm(way) + 1e-6)
-        light = np.array([int(colour[i : i + 2], 16) for i in (1, 3, 5)]) * (0.72 + 0.4 * shine + rng.normal(0, 0.05))
-        self.pen.line([tuple(end) for end in ends], tuple(np.clip(light, 0, 255).astype(int)), max(1, round(width * self.size)))
+        light = np.array([int(colour[i : i + 2], 16) for i in (1, 3, 5)]) * (0.72 + 0.36 * shine + rng.normal(0, 0.06))
+        line = [tuple(end) for end in ends]
+        for part, shade, carved in ((1, 0.66, 0.72), (0.55, 1, 1)):
+            wide = max(1, round(width * self.size * part))
+            self.pen.line(line, tuple(np.clip(light * shade, 0, 255).astype(int)), wide)
+            self.carver.line(line, int(np.clip(high + rng.normal(0, 0.05), 0.1, 1) * carved * 255), wide)
 
+    def pad(self, outline, colour):
+        """What is sewn first, and shows between the threads that come over it."""
+        outline = [tuple(point) for point in self._place(outline)]
+        self.pen.polygon(outline, colour)
+        self.carver.polygon(outline, 90)
 
-def _sew(print_, kind, leg, across, down, size):
-    """Sews a flower over the fabric, with the shade that its thickness throws."""
-    thread = _Thread(size, rng.uniform(-0.5, 0.5))
-    kind(thread)
-    half, high = print_.image.width // 2, print_.image.height
-    left = int((across / 2 + leg) * print_.image.width) - thread.image.width // 2
-    top = int(down * high) - thread.image.height // 2
-    # Why: a flower at the edge of the fabric of a leg would end on the other one.
-    start = half if leg else 0
-    box = (max(0, start - left), max(0, -top), min(thread.image.width, start + half - left), min(thread.image.height, high - top))
-    if box[2] <= box[0] or box[3] <= box[1]:
-        return
-    sewn = thread.image.getchannel("A")
-    shade = ImageChops.offset(sewn, 5, 7).filter(ImageFilter.GaussianBlur(5)).point(lambda value: int(value * 0.75))
-    place = (left + box[0], top + box[1])
-    print_.image.paste(Image.new("RGB", thread.image.size, "#0c0c0f").crop(box), place, shade.crop(box))
-    print_.image.paste(thread.image.convert("RGB").crop(box), place, sewn.crop(box))
+    def kept(self):
+        """The flower with the shade that it throws on the denim around, and its relief."""
+        sewn = self.image.getchannel("A")
+        shade = ImageChops.offset(sewn, 5, 9).filter(ImageFilter.GaussianBlur(8)).point(lambda value: int(value * 0.7))
+        painted = Image.new("RGB", sewn.size, "#08080a")
+        painted.paste(self.image.convert("RGB"), mask=sewn)
+        painted.putalpha(ImageChops.lighter(shade, sewn))
+        height = np.asarray(self.height.filter(ImageFilter.GaussianBlur(1)).resize((SQUARE, SQUARE), Image.LANCZOS), float)
+        height = height / 255 * 9
+        return painted.resize((SQUARE, SQUARE), Image.LANCZOS), relief(np.gradient(height, axis=1), -np.gradient(height, axis=0))
 
 
 def _petal(thread, centre, turn, long, wide, colours):
-    """Satin stitch: threads side by side from its middle to its edge, darker near the heart."""
+    """Satin stitch: threads side by side from its middle to its edge, darker near the heart, over a padding."""
     cos, sin = np.cos(turn), np.sin(turn)
     axes = np.array([(cos, sin), (-sin, cos)])
+    strand = max(0.9, long * 0.045)
+
+    def edge_at(far, side):
+        return np.array([far * long, side * wide * np.sin(np.pi * min(far, 0.97) ** 0.85) ** 0.7])
+
+    outline = [centre + edge_at(far, side) @ axes for side, way in ((-1, 1), (1, -1)) for far in np.linspace(0.05, 1, 14)[::way]]
+    thread.pad(outline, colours[1])
+    for start, end in zip(outline, outline[1:]):
+        thread.stitch(start, end, strand * 1.7, colours[0], 0.25)
     for side in (-1, 1):
-        for far in np.linspace(0.1, 1, 15):
-            edge = np.array([far * long, side * wide * np.sin(np.pi * min(far, 0.97) ** 0.85) ** 0.7])
-            root = np.array([max(0, far - 0.34) * long, side * wide * 0.04])
-            middle = (root + edge) / 2
-            deep, light = colours[0 if far < 0.35 else 1], colours[1 if far < 0.6 else 2]
-            thread.stitch(centre + root @ axes, centre + middle @ axes, long * 0.1, deep)
-            thread.stitch(centre + middle @ axes, centre + edge @ axes, long * 0.1, light)
+        for far in np.linspace(0.06, 1, max(14, int(long / strand * 1.5))):
+            edge = edge_at(far, side) * rng.uniform(0.95, 1.03)
+            root = np.array([max(0, far - 0.36) * long, side * wide * 0.03])
+            parts = (0, rng.uniform(0.35, 0.6), 1)
+            deep, light = colours[0 if far < 0.35 else 1], colours[1 if far < 0.55 else 2]
+            for start, end, colour, high in ((parts[0], parts[1], deep, 0.6), (parts[1], parts[2], light, 0.85)):
+                ends = [centre + (root + (edge - root) * part) @ axes for part in (start, end)]
+                thread.stitch(*ends, strand, colour, high)
 
 
 def _flower(thread, centre, size, petals, colours, heart, wide=None):
@@ -156,10 +97,10 @@ def _flower(thread, centre, size, petals, colours, heart, wide=None):
     wide = size * (wide or 1.9 / petals)
     for petal in range(petals):
         _petal(thread, centre, (petal + rng.uniform(-0.1, 0.1)) / petals * 2 * np.pi + centre[0], size * rng.uniform(0.92, 1.08), wide, colours)
-    for _ in range(26):
+    for _ in range(34):
         # Small knots, one against the other.
         knot = centre + rng.normal(0, size * 0.085, 2)
-        thread.stitch(knot, knot + [size * 0.05, size * 0.03], size * 0.08, heart)
+        thread.stitch(knot, knot + [size * 0.05, size * 0.03], size * 0.07, heart, 1)
 
 
 def _leaf(thread, base, size, turn):
@@ -169,10 +110,12 @@ def _leaf(thread, base, size, turn):
 def _stem(thread, *points):
     way = curve(points[0], list(points[1:]), count=16)
     for start, end in zip(way, way[1:]):
-        thread.stitch(start, end, 2.6, GREENS[0])
+        # A rope of short stitches, each a little across.
+        aside = np.array([-(end - start)[1], (end - start)[0]]) * 0.3
+        thread.stitch(start - aside, end + aside, 2.4, GREENS[rng.integers(2)], 0.6)
 
 
-WHITE, PINK, RED = ("#d8909a", "#f3ddd6", "#fffaf2"), ("#a04a92", "#cf7fbe", "#efb6dd"), ("#6e0812", "#b81624", "#e5444c")
+WHITE, PINK, RED = ("#c98790", "#eed3cc", "#fbf3ea"), ("#a04a92", "#cf7fbe", "#efb6dd"), ("#6e0812", "#b81624", "#e5444c")
 YELLOW = "#e2ae2a"
 
 
@@ -211,17 +154,68 @@ def _daisy(thread):
 
 
 def _bud(thread):
-    _stem(thread, (0, 0), (2, 10), (-2, 22))
-    _leaf(thread, (0, 14), 13, 0.6)
-    _flower(thread, (0, -4), 10, 5, RED, YELLOW)
+    _stem(thread, (0, 0), (8, 36), (-6, 74))
+    _leaf(thread, (0, 46), 44, 0.6)
+    _flower(thread, (0, -24), 42, 5, RED, YELLOW)
 
 
 def _butterfly(thread):
     colours = ("#a8323f", "#e0808a", "#f6cfc9")
     for side in (0, 1):
-        for turn, size in ((-0.75, 17), (0.5, 12)):
+        for turn, size in ((-0.75, 68), (0.5, 50)):
             _petal(thread, np.zeros(2), np.pi - turn if side else turn, size, size * 0.42, colours)
-    thread.stitch((0, -8), (0, 8), 3, "#2a1418")
+    thread.stitch((0, -32), (0, 34), 7, "#2a1418")
 
 
-KINDS = (_white, _rose, _red, _daisy, _rose, _white, _red, _daisy)
+# What is sewn in each square: four large flowers, then a smaller daisy, a bud and a butterfly.
+DRAWINGS = (_white, _rose, _red, _daisy, _rose, _white, _bud, _butterfly)
+LARGE = 6
+ACROSS = 4
+
+
+def embroidery():
+    """Every drawing beside the others, and the relief of its threads."""
+    painted = Image.new("RGBA", (ACROSS * SQUARE, len(DRAWINGS) // ACROSS * SQUARE))
+    carved = Image.new("RGB", painted.size, (128, 128, 255))
+    for number, draw in enumerate(DRAWINGS):
+        thread = _Thread()
+        draw(thread)
+        place = (number % ACROSS * SQUARE, number // ACROSS * SQUARE)
+        for whole, part in zip((painted, carved), thread.kept()):
+            whole.paste(part, place)
+    return painted, carved
+
+
+def flowers(legs):
+    """Those of both legs, each one lying on the folds of the denim."""
+    sewn = [_sew(leg, side, *flower) for side, leg in legs.items() for flower in _garden()]
+    return joined("Flowers", "embroidery", sewn, sewn=True)
+
+
+def _garden():
+    """What is sewn on a leg: the drawing, how far from its front, how far down, how large."""
+    for line, down in enumerate(LINES):
+        for column, aside in enumerate(COLUMNS):
+            # The inner side of a leg only starts under the hips.
+            if line == 0 and column == 0:
+                continue
+            place = np.array([aside + rng.normal(0, 0.012), down + rng.normal(0, 0.012)])
+            yield (column * 3 + line * 5) % LARGE, *place, rng.uniform(0.5, 0.66)
+            small = LARGE + (column + line) % 2
+            yield small, place[0] + 0.05, place[1] + rng.choice([-0.045, 0.045]), rng.uniform(0.13, 0.18)
+    for row, down in enumerate(PATCHES):
+        yield (row * 3 + 1) % LARGE, 0.17, down + 0.01, 0.46
+        yield (row * 2 + 4) % LARGE, -0.17, down - 0.01, 0.46
+
+
+def _sew(leg, side, drawing, aside, down, size, steps=7):
+    """The square of a drawing, turned a little, laid on the fabric."""
+    across, up = np.meshgrid(np.linspace(-0.5, 0.5, steps), np.linspace(-0.5, 0.5, steps))
+    turn = rng.uniform(-0.5, 0.5)
+    turned = np.stack([across * np.cos(turn) - up * np.sin(turn), across * np.sin(turn) + up * np.cos(turn)], -1) * size / LEG
+    points, facing = leg.at(FRONT + aside + turned[..., 0], down + turned[..., 1])
+    middle = np.clip(1 - np.hypot(across, up) * 2, 0, 1)
+    points = points + facing * (THIN + (THICK - THIN) * np.sqrt(middle))[..., None]
+    faces = [face[::side] for face in grid_faces(steps, steps)]
+    places = (np.stack([across + 0.5, up + 0.5], -1) + [drawing % ACROSS, drawing // ACROSS]) / [ACROSS, len(DRAWINGS) // ACROSS]
+    return points.reshape(-1, 3), faces, (places * [1, -1] + [0, 1]).reshape(-1, 2)
