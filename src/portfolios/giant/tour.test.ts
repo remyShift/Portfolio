@@ -83,6 +83,20 @@ describe('the way down the giant', () => {
     expect(tour.moment().arrived).toBe(1);
   });
 
+  it('stays at the collar until all he wears has come, then goes where the visitor scrolled', () => {
+    const tour = createTour(DESCENT);
+    tour.startAt(0);
+    tour.holdAtCollar(true);
+    tour.followScroll(0.9);
+    tour.advance(LONG_ENOUGH);
+    expect(tour.moment()).toMatchObject({ place: 0, arrived: 0 });
+
+    tour.holdAtCollar(false);
+    tour.advance(LONG_ENOUGH);
+    expect(tour.moment().place).toBeGreaterThan(0.5);
+    expect(tour.moment().arrived).toBe(1);
+  });
+
   it('lifts what the visitor points at, and tells the scene', () => {
     const tour = createTour(DESCENT);
     let changes = 0;

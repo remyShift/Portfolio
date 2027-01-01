@@ -1,22 +1,33 @@
-import { Box3, type Object3D, PerspectiveCamera, Vector3 } from 'three';
+import { Box3, Light, type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { giantWordsIn } from '../giantWords';
 import type { Box, SpotId } from '../controls/spots';
 import { createGiant } from './giant';
-import { readGiantModel } from './giantModel';
+import { readCollar, readRest } from './giantModel';
+import { createRest } from './rest';
 
 const WORDS = giantWordsIn('fr');
 const PHONE = { width: 390, height: 844 };
 
-let model: Object3D;
+let collar: Object3D;
+let rest: Object3D;
 beforeAll(async () => {
-  model = await readGiantModel();
+  [collar, rest] = await Promise.all([readCollar(), readRest()]);
 });
+
+/** Him once all of it has come. */
+function createWholeGiant() {
+  const giant = createGiantAtTheCollar();
+  giant.complete(createRest({ model: rest.clone(), words: WORDS }));
+  return giant;
+}
+
+const createGiantAtTheCollar = () => createGiant({ collar: collar.clone(), words: WORDS });
 
 /** Where the scene lays what can be pressed, on a phone. */
 function spotsAt(place: number): Map<SpotId, Box> {
   const laid = new Map<SpotId, Box>();
-  const giant = createGiant({ model, words: WORDS });
+  const giant = createWholeGiant();
   const camera = new PerspectiveCamera(26, PHONE.width / PHONE.height, 0.5, 80);
   const lay = (id: SpotId, box: Box | null) => box && laid.set(id, box);
   giant.show({ place, swing: 0, time: 0, arrived: 1 }, { camera, screen: PHONE, lifted: null, lay });
@@ -56,7 +67,7 @@ describe('Volvic at the end of the way', () => {
   it('leaves the note free, for it to be read and pressed on a phone', () => {
     const camera = new PerspectiveCamera(26, PHONE.width / PHONE.height, 0.5, 80);
     const note: Box[] = [];
-    const giant = createGiant({ model, words: WORDS });
+    const giant = createWholeGiant();
     const lay = (id: SpotId, box: Box | null) => id === 'note' && box && note.push(box);
     const place = 6 + WORDS.jeans.patches.length / 2;
     giant.show({ place, swing: 0, time: 0, arrived: 1 }, { camera, screen: PHONE, lifted: null, lay });
@@ -66,5 +77,35 @@ describe('Volvic at the end of the way', () => {
     const top = new Vector3(canopy.min.x, canopy.max.y, canopy.max.z).project(camera).y;
 
     expect(((1 - top) / 2) * PHONE.height).toBeGreaterThan(note[0]!.top + note[0]!.height);
+  });
+});
+
+describe('the giant at the collar, before the rest of him has come', () => {
+  const lightsOf = ({ root }: { root: Object3D }) => {
+    const lights: Object3D[] = [];
+    root.traverseVisible((part) => part instanceof Light && lights.push(part));
+    return lights.length;
+  };
+
+  it('wears the top of his jeans until they come', () => {
+    const giant = createGiantAtTheCollar();
+    const hips = giant.root.getObjectByName('Hips')!;
+    expect(hips.visible).toBe(true);
+
+    giant.complete(createRest({ model: rest.clone(), words: WORDS }));
+    expect(hips.visible).toBe(false);
+    expect(giant.root.getObjectByName('Jeans')).toBeDefined();
+  });
+
+  it('has all his lights: one more would prepare every shader again, and stop the image', () => {
+    const giant = createGiantAtTheCollar();
+    const atTheCollar = lightsOf(giant);
+
+    // He is drawn several times while the rest gets ready.
+    const ready = createRest({ model: rest.clone(), words: WORDS });
+    expect(lightsOf(giant)).toBe(atTheCollar);
+
+    giant.complete(ready);
+    expect(lightsOf(giant)).toBe(atTheCollar);
   });
 });

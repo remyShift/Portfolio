@@ -1,15 +1,19 @@
-"""Makes the giant: drops his clothes on him, paints their fabrics, and writes `public/models/giant.glb`.
+"""Makes the giant: drops his clothes on him, paints their fabrics, and writes him in `public/models/`, in two files:
+what the collar shows, for him to come early, then all the rest.
 
 `--drapes FOLDER` keeps what the simulation gives there, and takes it back the next time: it is the longest part.
 """
 
 import argparse
 import pickle
+import re
 import sys
+from hashlib import sha256
 from pathlib import Path
 from zlib import crc32
 
 import bpy
+import bmesh  # It only exists once bpy is there.
 import numpy as np
 
 HERE = Path(__file__).parent
@@ -27,7 +31,10 @@ from jeans import jeans  # noqa: E402
 from lighter import make_lighter  # noqa: E402
 from volvic import volvic  # noqa: E402
 
-MODEL = HERE.parents[1] / "public/models/giant.glb"
+MODELS = HERE.parents[1] / "public/models"
+SEEN_AT_THE_COLLAR = re.compile(r"(Left|Right)(Side|Sleeve|Hand|Pocket|Welt|Tape|Teeth)|Hood|HoodLining|Neck|Signs|Hips")
+# A phone shows him down to there before he moves, in units of the scene.
+BOTTOM_OF_THE_COLLAR = -3.4
 FONTS = Path(bpy.utils.system_resource("DATAFILES")) / "fonts"
 # In units of the scene.
 REACH_OF_THE_SHADE = 0.9
@@ -242,13 +249,33 @@ def main():
     for piece in pieces:
         made[piece.name].location.x = 0
         made[piece.name].data.materials[0] = materials[piece.fabric]
-    write(MODEL)
+    hips_of(made["Jeans"])
+    first = [made for made in scene.objects if SEEN_AT_THE_COLLAR.fullmatch(made.name)]
+    write(MODELS / "giant.glb", first)
+    write(MODELS / "giant-rest.glb", [made for made in scene.objects if made not in first])
 
 
-def write(path):
+def hips_of(jeans):
+    """The top of the jeans, for the first file. They leave when the whole jeans come."""
+    hips = bpy.data.objects.new("Hips", jeans.data.copy())
+    bpy.context.scene.collection.objects.link(hips)
+    cut = bmesh.new()
+    cut.from_mesh(hips.data)
+    below = [face for face in cut.faces if max(point.co.y for point in face.verts) < BOTTOM_OF_THE_COLLAR]
+    bmesh.ops.delete(cut, geom=below, context="FACES")
+    cut.to_mesh(hips.data)
+    cut.free()
+
+
+def write(path, pieces):
+    bpy.ops.object.select_all(action="DESELECT")
+    for made in pieces:
+        made.hide_set(False)
+        made.select_set(True)
     bpy.ops.export_scene.gltf(
         filepath=str(path),
         export_format="GLB",
+        use_selection=True,
         # Everything here has y up already.
         export_yup=False,
         export_image_format="WEBP",
@@ -259,7 +286,9 @@ def write(path):
         export_animations=False,
     )
     make_lighter(path, colours_on=255)
-    print(f"{path.name}: {path.stat().st_size / 1000:.0f} kB")
+    # The site asks for it with this version, in `src/portfolios/giant/model.ts`: a browser keeps the file for good.
+    version = sha256(path.read_bytes()).hexdigest()[:8]
+    print(f"{path.name}: {path.stat().st_size / 1000:.0f} kB, version {version}")
 
 
 main()

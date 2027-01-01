@@ -4,8 +4,8 @@ import { useEffect } from 'react';
 import { getImageProps } from 'next/image';
 import { useThree } from '@react-three/fiber';
 import type { GiantWords } from '../giantWords';
-import type { createGiant } from './giant';
 import { type Lettering, printNote, printPatch, printTag } from './prints';
+import type { createRest } from './rest';
 
 interface Printed {
   words: GiantWords;
@@ -16,12 +16,12 @@ interface Printed {
 const PICTURE_WIDTH = 860;
 
 /** Prints the tags, the patches and the note in the language of the visitor, and again when it changes. */
-export function usePrints(giant: ReturnType<typeof createGiant>, { words, lettering }: Printed) {
+export function usePrints(rest: ReturnType<typeof createRest>, { words, lettering }: Printed) {
   const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
     let isDiscarded = false;
-    const { tags, patches, note } = giant;
+    const { tags, patches, note } = rest;
     words.jacket.tags.forEach((tag, number) => {
       const card = tags.all[number];
       card?.print(printTag(tag, lettering));
@@ -46,7 +46,7 @@ export function usePrints(giant: ReturnType<typeof createGiant>, { words, letter
     return () => {
       isDiscarded = true;
     };
-  }, [giant, words, lettering, invalidate]);
+  }, [rest, words, lettering, invalidate]);
 }
 
 async function loadPicture(file: string): Promise<HTMLImageElement> {
