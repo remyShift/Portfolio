@@ -14,7 +14,7 @@ export interface Flight {
   size: number;
 }
 
-type When = Pick<Moment, 'place' | 'time' | 'arrived' | 'flying'>;
+type When = Pick<Moment, 'place' | 'time' | 'arrived' | 'flying' | 'round'>;
 
 const LAST_PROJECT = PROJECTS_FROM_THE_LATEST.length;
 

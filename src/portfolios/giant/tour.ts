@@ -68,7 +68,7 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
       place = approach(place, destination(), elapsed);
       swinging = swingAfter(swinging, elapsed, (place - was) / elapsed);
       time += elapsed;
-      if (!isHeld) visitors.advance(elapsed);
+      if (!isHeld) visitors.advance(elapsed, place);
     },
     isMoving: () => !itinerary.prefersLessMotion(),
     onChange: changes.listen,

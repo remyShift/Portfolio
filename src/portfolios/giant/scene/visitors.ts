@@ -34,7 +34,7 @@ export function createVisitors(model: Object3D) {
 
   return {
     root,
-    show: (moment: Pick<Moment, 'place' | 'time' | 'arrived' | 'flying'>, screen: Screen) => {
+    show: (moment: Pick<Moment, 'place' | 'time' | 'arrived' | 'flying' | 'round'>, screen: Screen) => {
       const falling = parachuteAt(moment, screen);
       place(volvic, falling);
       volvic.rotation.set(0, falling.face, falling.tilt);
@@ -70,7 +70,7 @@ function createPolice(model: Object3D) {
       light.target.position.set(LAMP[0], LAMP[1], LAMP[2] + 1);
       group.add(light, light.target);
     },
-    show: (moment: Pick<Moment, 'place' | 'time' | 'arrived' | 'flying'>, screen: Screen) => {
+    show: (moment: Pick<Moment, 'place' | 'time' | 'arrived' | 'flying' | 'round'>, screen: Screen) => {
       const { turn, ...flight } = helicopterAt(moment, screen);
       const { time } = moment;
       place(group, flight);

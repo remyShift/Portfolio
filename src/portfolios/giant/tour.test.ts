@@ -110,7 +110,7 @@ describe('the way down the giant', () => {
     tour.followScroll(0.9);
     tour.advance(ONE_IMAGE);
 
-    expect(tour.moment()).toEqual({ place: 1, swing: 0, time: 0, arrived: 1, flying: 0 });
+    expect(tour.moment()).toEqual({ place: 1, swing: 0, time: 0, arrived: 1, flying: 0, round: 0 });
     expect(tour.isMoving()).toBe(false);
   });
 

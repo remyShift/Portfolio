@@ -10,7 +10,7 @@ const JEANS = LAST_PROJECT + 1;
 const VOLVIC_BEFORE_HIM = 1.6;
 const POLICE_BEFORE_HIM = 2.2;
 
-type When = Pick<Moment, 'place' | 'time' | 'arrived' | 'flying'>;
+type When = Pick<Moment, 'place' | 'time' | 'arrived' | 'flying' | 'round'>;
 
 /** What is left of the way in: slower and slower, and never so fast that the eye loses them. */
 export const wayLeft = (arrived: number) => (1 - arrived) ** 2;
@@ -76,14 +76,14 @@ export function volvicOnAPhone({ place, time }: When, screen: Screen) {
  * The police turns around him where the screen shows him from side to side, and hovers under a tag, where his chest
  * would hide it most of the time. It is seen from its side: from behind, nobody would know what it is.
  */
-export function policeOnAPhone({ place, arrived, flying }: When, screen: Screen) {
+export function policeOnAPhone({ place, arrived, flying, round }: When, screen: Screen) {
   const { seen, height } = viewAt(place, { screen, depth: POLICE_BEFORE_HIM });
   const wide = seen * screen.aspect;
   const turning = between(place, POLICE.turning);
   const size = Math.min(wide, seen * 0.6) * POLICE.long;
-  // Why a part of the angle: on the way to a tag, it comes back before him by his side, never through him.
-  const angle = turning * angleAround(flying);
-  const away = MathUtils.lerp(POLICE_BEFORE_HIM, ROUND_HIM, MathUtils.smoothstep(turning, 0, 0.3));
+  const angle = round - LINGERS_BEFORE_HIM * Math.sin(round);
+  const aside = Math.min(1, (1 - Math.cos(angle)) * 2);
+  const away = MathUtils.lerp(POLICE_BEFORE_HIM, ROUND_HIM, aside);
   const side = -Math.cos(Math.PI * place);
   const hovering = side * POLICE.aside * wide + Math.sin(flying * 0.5) * wide * 0.03;
   const behind: Keys = [
@@ -96,7 +96,7 @@ export function policeOnAPhone({ place, arrived, flying }: When, screen: Screen)
   const dip = Math.sin(Math.PI * place) ** 2 * 0.1;
   const fromItsSide = MathUtils.lerp(MathUtils.clamp(side * 2, -1, 1), -1, turning) * NEARLY_FROM_ITS_SIDE;
   return {
-    x: hovering * (1 - turning) + Math.sin(angle) * away - wayLeft(arrived) * (wide + size * 2),
+    x: hovering * (1 - turning) * (1 - aside) + Math.sin(angle) * away - wayLeft(arrived) * (wide + size * 2),
     y: height + (up - dip) * seen + Math.sin(flying * 1.7) * size * 0.03,
     z: Math.cos(angle) * away,
     size,
@@ -108,18 +108,8 @@ export function policeOnAPhone({ place, arrived, flying }: When, screen: Screen)
 const NEARLY_FROM_ITS_SIDE = 1.15;
 /** Far enough for its rotor to go past his sleeves. */
 const ROUND_HIM = 2.7;
-/** In radians: a turn takes fourteen seconds. */
-const A_SECOND = 0.45;
-/** On his left, a little before the middle. */
-const FIRST_SEEN = -0.6;
 /** From 0, as fast all around, to 1, still before him. The sides of a phone do not show it, so it hurries there. */
 const LINGERS_BEFORE_HIM = 0.88;
-
-/** From before him, between half a turn each way. */
-function angleAround(flying: number) {
-  const even = MathUtils.euclideanModulo(FIRST_SEEN + flying * A_SECOND + Math.PI, 2 * Math.PI) - Math.PI;
-  return even - LINGERS_BEFORE_HIM * Math.sin(even);
-}
 
 /** How much of the screen is seen this far before him, and around which height. */
 function viewAt(place: number, { screen, depth }: { screen: Screen; depth: number }) {

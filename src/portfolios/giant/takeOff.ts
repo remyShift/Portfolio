@@ -1,9 +1,13 @@
+import { FIRST_SEEN, roundAfter } from './patrol';
+
 /** Who flies around him, from the moment they may come. */
 export interface Flying {
   /** How far they have come: 0 out of the screen, 1 beside him. */
   arrived: number;
   /** For how many seconds they have been flying. */
   flying: number;
+  /** Where the police is around him on a phone, in radians. */
+  round: number;
 }
 
 const SECONDS_TO_ARRIVE = 3.6;
@@ -16,6 +20,7 @@ const PATIENCE = 2.5;
 
 export function createTakeOff() {
   let [smoothFor, waited, flying] = [0, 0, 0];
+  let round = FIRST_SEEN;
   let isCalled = false;
   let isThere = false;
 
@@ -26,16 +31,18 @@ export function createTakeOff() {
     /** Without any flight, for who prefers less motion. */
     beThere: () => {
       isThere = true;
+      round = 0;
     },
-    advance: (elapsed: number) => {
+    advance: (elapsed: number, place: number) => {
       if (!isCalled) return;
       if (smoothFor >= SMOOTH_FOR || waited >= PATIENCE) {
         flying += elapsed;
+        round = roundAfter(round, elapsed, place);
         return;
       }
       smoothFor = elapsed > LONG_IMAGE ? 0 : smoothFor + elapsed;
       waited += elapsed;
     },
-    now: (): Flying => ({ arrived: isThere ? 1 : Math.min(flying / SECONDS_TO_ARRIVE, 1), flying }),
+    now: (): Flying => ({ arrived: isThere ? 1 : Math.min(flying / SECONDS_TO_ARRIVE, 1), flying, round }),
   };
 }
