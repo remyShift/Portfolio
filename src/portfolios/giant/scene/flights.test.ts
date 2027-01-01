@@ -98,6 +98,14 @@ describe('a wide screen', () => {
     }
   });
 
+  it('has the helicopter point its nose at him all along its way in', () => {
+    for (const arrived of [0, 0.3, 0.7, 1]) {
+      const { x, z, turn } = helicopterAt({ place: 0, time: 0, arrived }, WIDE);
+
+      expect(turn).toBeCloseTo(Math.atan2(-x, -z));
+    }
+  });
+
   it('sees the helicopter go all around his neck, where his head should be', () => {
     const flights = Array.from({ length: 60 }, (_, step) =>
       helicopterAt({ place: 0, time: step * 0.5, arrived: 1 }, WIDE),

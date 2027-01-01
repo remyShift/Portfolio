@@ -25,7 +25,7 @@ export const readRest = () => readModel(REST_OF_THE_GIANT);
 
 /** Without its images, which only a browser can read. */
 async function readModel(address: string): Promise<Object3D> {
-  const file = readFileSync(`public${address.split('?')[0]}`);
+  const file = readFileSync(`public${address}`);
   const length = file.readUInt32LE(12);
   const document = JSON.parse(file.toString('utf8', HEADER, HEADER + length)) as Document;
   delete document.images;

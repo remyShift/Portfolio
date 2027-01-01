@@ -10,7 +10,10 @@ const JEANS = LAST_PROJECT + 1;
 const VOLVIC_BEFORE_HIM = 1.6;
 const POLICE_BEFORE_HIM = 2.2;
 
-type When = Pick<Moment, 'place' | 'time'>;
+type When = Pick<Moment, 'place' | 'time' | 'arrived'>;
+
+/** What is left of the way in: fast from out of the screen, then slower and slower. */
+export const wayLeft = (arrived: number) => (1 - arrived) ** 3;
 
 /**
  * Where they fly on a screen held upright, which he fills: nothing beside him is in view. A tag leaves the bottom of the
@@ -56,7 +59,7 @@ export function volvicOnAPhone({ place, time }: When, screen: Screen) {
 }
 
 /** The police hovers on the other side, and is seen from its side: from behind, nobody would know what it is. */
-export function policeOnAPhone({ place, time }: When, screen: Screen) {
+export function policeOnAPhone({ place, time, arrived }: When, screen: Screen) {
   const { seen, height } = viewAt(place, { screen, depth: POLICE_BEFORE_HIM });
   const wide = seen * screen.aspect;
   const size = Math.min(wide, seen * 0.6) * POLICE.long;
@@ -64,7 +67,7 @@ export function policeOnAPhone({ place, time }: When, screen: Screen) {
   // Under Volvic when they cross, between two stops.
   const dip = Math.sin(Math.PI * place) ** 2 * 0.1;
   return {
-    x: side * POLICE.aside * wide + Math.sin(time * 0.5) * wide * 0.03,
+    x: side * POLICE.aside * wide + Math.sin(time * 0.5) * wide * 0.03 - wayLeft(arrived) * (wide + size * 2),
     y: height + (between(place, POLICE.height) - dip) * seen + Math.sin(time * 1.7) * size * 0.03,
     z: POLICE_BEFORE_HIM,
     size,
