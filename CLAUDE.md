@@ -71,6 +71,7 @@ Also:
 
 - No `any`, `as unknown` or `@ts-ignore` without a comment that justifies it.
 - No `src/utils/` or `src/helpers/` folder.
+- No two names in a folder that differ only by their capitals, such as `Volvic.tsx` and `volvic.ts`: a Mac cannot tell them apart. `scripts/check-file-names.mjs` checks it in CI.
 - Comment why, never what. A comment that restates the code is removed.
 
 ## Areas that demand rigor
