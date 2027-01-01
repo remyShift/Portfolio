@@ -1,5 +1,6 @@
 import { createObservable, type Observed } from '@/scene/observable';
 import type { Moving } from '@/scene/spring';
+import { type Pace, paceOn, type Screen } from './pace';
 
 /** The rope on the home page, where nothing but a hand disturbs it. */
 export interface FreeSwing {
@@ -19,30 +20,12 @@ export interface FreeSwing {
   advance: (elapsed: number) => void;
 }
 
-interface Screen {
-  width: number;
-  height: number;
-}
-
 /** How far a hand can take the rope, on either side. */
 export const WIDEST = 1.3;
 const START: Moving = { position: 0.72, speed: 0 };
 const STRAIGHT: Moving = { position: 0, speed: 0 };
-
-/** How the rope swings when nothing disturbs it. */
-interface Pace {
-  /** In radians, on either side. */
-  reach: number;
-  /** Over the length of the rope: the lower, the longer a phrase stays uncovered. */
-  gravity: number;
-}
-
-// Why two: the words take most of a wide screen, and the rope has to rise higher to uncover them. On a phone held
-// upright, it would take the tile out of the screen for nothing.
-const WIDE: Pace = { reach: 1.25, gravity: 4.6 };
-const UPRIGHT: Pace = { reach: 0.85, gravity: 6.2 };
 // The server draws the rope before it knows any screen.
-const UNKNOWN_SCREEN: Pace = { ...UPRIGHT, reach: START.position };
+const UNKNOWN_SCREEN: Pace = { reach: START.position, gravity: 6.2 };
 // How hard the rope is brought back to its own swing, whether a hand stopped it or threw it.
 const PUSH = 0.35;
 // In seconds. A browser draws nothing in a hidden tab, and the next image would throw the rope over the top.
@@ -76,7 +59,7 @@ export function createFreeSwing(): FreeSwing {
       if (prefersLess && handWasAt === null) rope = STRAIGHT;
     },
     suit: (screen) => {
-      pace = screen.width > screen.height ? WIDE : UPRIGHT;
+      pace = paceOn(screen);
       if (!prefersLessMotion && handWasAt === null) rope = launchedFrom(rope, pace);
     },
     isAtRest: () => prefersLessMotion && handWasAt === null,

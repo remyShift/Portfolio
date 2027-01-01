@@ -1,4 +1,4 @@
-import { leavingAt } from './leaving';
+import { fadedAt, leavingAt } from './leaving';
 import type { Swing } from './swing';
 import { volvicBefore } from './volvic';
 import type { Sides } from './walk';
@@ -57,15 +57,12 @@ export function volvicNow(swing: Swing): Record<VolvicPart, string> {
   };
 }
 
-// Flat, half of the rope would stay along the top of the screen, and its shadow over the answer.
-const ALMOST_FLAT = 70;
-
 /** The style of the rope. It fades as it gets flat. */
 export function hangNow(swing: Swing) {
   const angle = swing.angle();
   return {
     transform: turnedBy(angle),
-    opacity: String(1 - Math.abs(Math.sin(angle)) ** ALMOST_FLAT),
+    opacity: String(1 - fadedAt(angle)),
     // Further down, the page leads the rope: a finger that starts on the tile has to scroll it.
     '--catchable': swing.sides().right === 'needs' ? 'auto' : 'none',
     '--leaving': String(leavingAt(angle)),

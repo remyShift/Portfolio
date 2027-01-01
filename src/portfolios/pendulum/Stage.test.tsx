@@ -9,6 +9,7 @@ import { LAST_STOP } from './questions';
 import Stage from './Stage';
 import { createSwing } from './swing';
 
+const ALMOST_THERE = 0.75;
 const WORDS = pendulumWordsIn('en');
 const [FIRST] = WORDS.exchanges;
 
@@ -84,6 +85,16 @@ describe('the stage of the pendulum', () => {
     drawSwing(container, swing);
 
     expect(Number(container.querySelector<HTMLElement>('[data-rope]')?.style.opacity)).toBeGreaterThan(0.9);
+  });
+
+  it('hardly shows its rope over an answer that is almost uncovered', () => {
+    const { swing, container } = openStage();
+    swing.startAt(scrollToStop(1) + (scrollToStop(2) - scrollToStop(1)) * ALMOST_THERE);
+    drawSwing(container, swing);
+
+    expect(Math.abs(swing.angle())).toBeGreaterThan(WIDEST);
+    expect(Math.abs(swing.angle())).toBeLessThan(Math.PI / 2);
+    expect(Number(container.querySelector<HTMLElement>('[data-rope]')?.style.opacity)).toBeLessThan(0.3);
   });
 
   it('gives its tile to a hand on the home page only, so that a swipe scrolls the page anywhere else', () => {

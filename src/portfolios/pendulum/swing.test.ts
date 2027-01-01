@@ -4,6 +4,8 @@ import { WIDEST } from './freeSwing';
 import { scrollToStop } from './pageScroll';
 const LAST_STOP = 12;
 const IMAGE = 1 / 60;
+// In pixels, on a screen that is wide.
+const HALF_A_TILE = 52;
 // Flat against the top of the screen.
 const EDGE = Math.PI / 2;
 
@@ -34,6 +36,7 @@ describe('the rope on the home page', () => {
   it.each([
     // The widest phrase needs this angle, measured on the page, for nothing of it to be under the rope or the tile.
     { screen: 'a wide screen', size: { width: 1440, height: 810 }, uncovering: 1.03 },
+    { screen: 'a tablet on its side', size: { width: 1024, height: 768 }, uncovering: 0.92 },
     { screen: 'a phone', size: { width: 390, height: 664 }, uncovering: 0.59 },
   ])('leaves each phrase uncovered long enough to be read, on $screen', ({ size, uncovering }) => {
     const swing = createSwing(LAST_STOP);
@@ -43,6 +46,19 @@ describe('the rope on the home page', () => {
 
     expect(passes.length).toBeGreaterThan(5);
     expect(Math.min(...passes)).toBeGreaterThan(0.55);
+  });
+
+  it.each([
+    { width: 1024, height: 768 },
+    { width: 1100, height: 850 },
+    { width: 1440, height: 810 },
+  ])('keeps its whole tile in a screen of $width by $height', (size) => {
+    const swing = createSwing(LAST_STOP);
+    swing.suit(size);
+
+    const rope = Math.min(0.68 * size.height, 0.88 * size.width);
+    const furthest = Math.max(...anglesDuring(20, swing).map((angle) => Math.abs(Math.sin(angle)) * rope));
+    expect(furthest + HALF_A_TILE).toBeLessThan(size.width / 2 + 2);
   });
 
   it('lets a hand take it, and stays where the hand puts it', () => {

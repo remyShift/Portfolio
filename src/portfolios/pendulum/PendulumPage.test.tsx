@@ -126,7 +126,7 @@ describe('the page of the pendulum', () => {
     });
     vi.useRealTimers();
 
-    expect(Math.max(...angles)).toBeGreaterThan(1.1);
+    expect(Math.max(...angles)).toBeGreaterThan(1);
   });
 
   it('says that it is drawn, for the wheel to leave', async () => {
