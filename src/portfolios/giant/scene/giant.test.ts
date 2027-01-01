@@ -30,7 +30,7 @@ function spotsAt(place: number): Map<SpotId, Box> {
   const giant = createWholeGiant();
   const camera = new PerspectiveCamera(26, PHONE.width / PHONE.height, 0.5, 80);
   const lay = (id: SpotId, box: Box | null) => box && laid.set(id, box);
-  giant.show({ place, swing: 0, time: 0, arrived: 1 }, { camera, screen: PHONE, lifted: null, lay });
+  giant.show({ place, swing: 0, time: 0, arrived: 1, flying: 0 }, { camera, screen: PHONE, lifted: null, lay });
   return laid;
 }
 
@@ -70,7 +70,7 @@ describe('Volvic at the end of the way', () => {
     const giant = createWholeGiant();
     const lay = (id: SpotId, box: Box | null) => id === 'note' && box && note.push(box);
     const place = 6 + WORDS.jeans.patches.length / 2;
-    giant.show({ place, swing: 0, time: 0, arrived: 1 }, { camera, screen: PHONE, lifted: null, lay });
+    giant.show({ place, swing: 0, time: 0, arrived: 1, flying: 0 }, { camera, screen: PHONE, lifted: null, lay });
     giant.root.updateMatrixWorld(true);
 
     const canopy = new Box3().setFromObject(giant.root.getObjectByName('VolvicCanopy')!);

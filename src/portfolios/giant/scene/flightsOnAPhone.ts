@@ -10,10 +10,10 @@ const JEANS = LAST_PROJECT + 1;
 const VOLVIC_BEFORE_HIM = 1.6;
 const POLICE_BEFORE_HIM = 2.2;
 
-type When = Pick<Moment, 'place' | 'time' | 'arrived'>;
+type When = Pick<Moment, 'place' | 'time' | 'arrived' | 'flying'>;
 
-/** What is left of the way in: fast from out of the screen, then slower and slower. */
-export const wayLeft = (arrived: number) => (1 - arrived) ** 3;
+/** What is left of the way in: slower and slower, and never so fast that the eye loses them. */
+export const wayLeft = (arrived: number) => (1 - arrived) ** 2;
 
 /**
  * Where they fly on a screen held upright, which he fills: nothing beside him is in view. A tag leaves the bottom of the
@@ -40,9 +40,23 @@ const POLICE = {
     [LAST_PROJECT, -0.33],
     [JEANS, 0.27],
   ] as Keys,
+  /** Behind him: over his shoulders, then where his legs part, and over the note at his shoes. */
+  heightBehind: [
+    [0, 0.57],
+    [0.6, -0.33],
+    [LAST_PROJECT, -0.33],
+    [JEANS, -0.36],
+  ] as Keys,
   aside: 0.24,
+  /** How much it turns around him rather than hovers. */
+  turning: [
+    [0, 1],
+    [0.6, 0],
+    [LAST_PROJECT, 0],
+    [JEANS, 1],
+  ] as Keys,
   /** Of the width of the screen. */
-  long: 0.46,
+  long: 0.42,
 };
 
 export function volvicOnAPhone({ place, time }: When, screen: Screen) {
@@ -58,25 +72,54 @@ export function volvicOnAPhone({ place, time }: When, screen: Screen) {
   };
 }
 
-/** The police hovers on the other side, and is seen from its side: from behind, nobody would know what it is. */
-export function policeOnAPhone({ place, time, arrived }: When, screen: Screen) {
+/**
+ * The police turns around him where the screen shows him from side to side, and hovers under a tag, where his chest
+ * would hide it most of the time. It is seen from its side: from behind, nobody would know what it is.
+ */
+export function policeOnAPhone({ place, arrived, flying }: When, screen: Screen) {
   const { seen, height } = viewAt(place, { screen, depth: POLICE_BEFORE_HIM });
   const wide = seen * screen.aspect;
+  const turning = between(place, POLICE.turning);
   const size = Math.min(wide, seen * 0.6) * POLICE.long;
+  // Why a part of the angle: on the way to a tag, it comes back before him by his side, never through him.
+  const angle = turning * angleAround(flying);
+  const away = MathUtils.lerp(POLICE_BEFORE_HIM, ROUND_HIM, MathUtils.smoothstep(turning, 0, 0.3));
   const side = -Math.cos(Math.PI * place);
+  const hovering = side * POLICE.aside * wide + Math.sin(flying * 0.5) * wide * 0.03;
+  const behind: Keys = [
+    ...POLICE.heightBehind,
+    [LAST_PROJECT + screen.rows, -0.36],
+    [LAST_PROJECT + screen.rows + 1, 0],
+  ];
+  const up = MathUtils.lerp(between(place, POLICE.height), between(place, behind), (1 - Math.cos(angle)) / 2);
   // Under Volvic when they cross, between two stops.
   const dip = Math.sin(Math.PI * place) ** 2 * 0.1;
+  const fromItsSide = MathUtils.lerp(MathUtils.clamp(side * 2, -1, 1), -1, turning) * NEARLY_FROM_ITS_SIDE;
   return {
-    x: side * POLICE.aside * wide + Math.sin(time * 0.5) * wide * 0.03 - wayLeft(arrived) * (wide + size * 2),
-    y: height + (between(place, POLICE.height) - dip) * seen + Math.sin(time * 1.7) * size * 0.03,
-    z: POLICE_BEFORE_HIM,
+    x: hovering * (1 - turning) + Math.sin(angle) * away - wayLeft(arrived) * (wide + size * 2),
+    y: height + (up - dip) * seen + Math.sin(flying * 1.7) * size * 0.03,
+    z: Math.cos(angle) * away,
     size,
-    turn: Math.PI + MathUtils.clamp(side * 2, -1, 1) * NEARLY_FROM_ITS_SIDE,
+    turn: Math.PI + angle + fromItsSide,
   };
 }
 
-/** In radians, from its nose right towards him. */
+/** From its nose right towards him, in radians. */
 const NEARLY_FROM_ITS_SIDE = 1.15;
+/** Far enough for its rotor to go past his sleeves. */
+const ROUND_HIM = 2.7;
+/** In radians: a turn takes fourteen seconds. */
+const A_SECOND = 0.45;
+/** On his left, a little before the middle. */
+const FIRST_SEEN = -0.6;
+/** From 0, as fast all around, to 1, still before him. The sides of a phone do not show it, so it hurries there. */
+const LINGERS_BEFORE_HIM = 0.88;
+
+/** From before him, between half a turn each way. */
+function angleAround(flying: number) {
+  const even = MathUtils.euclideanModulo(FIRST_SEEN + flying * A_SECOND + Math.PI, 2 * Math.PI) - Math.PI;
+  return even - LINGERS_BEFORE_HIM * Math.sin(even);
+}
 
 /** How much of the screen is seen this far before him, and around which height. */
 function viewAt(place: number, { screen, depth }: { screen: Screen; depth: number }) {

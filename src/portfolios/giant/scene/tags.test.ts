@@ -3,7 +3,7 @@ import { giantWordsIn } from '../giantWords';
 import { createTags } from './tags';
 
 const TAGS = giantWordsIn('fr').jacket.tags;
-const AT_REST = { swing: 0, time: 0, arrived: 1 };
+const AT_REST = { swing: 0, time: 0, arrived: 1, flying: 0 };
 
 describe('the tags of the lining', () => {
   it('hang one at a time, each at its stop', () => {
