@@ -4,7 +4,7 @@ import { answerTo } from './siteAnswer';
 
 const VISIT = { pathname: '/fr', search: '', cameFrom: null, isSomeoneWatching: true, chance: 0 };
 const SITE = 'https://www.remy-shift.dev';
-const CHANCES = [0, 0.15, 0.29, 0.43, 0.58, 0.72, 0.86];
+const CHANCES = [0, 0.13, 0.25, 0.38, 0.5, 0.63, 0.75, 0.88];
 
 describe('the home page', () => {
   it('shows the wheel, over the portfolio that the server draws', () => {
@@ -14,7 +14,7 @@ describe('the home page', () => {
 
   it('gives each portfolio the same chance', () => {
     expect(CHANCES.map((chance) => answerTo({ ...VISIT, chance }))).toEqual(
-      ['gameboy', 'door-to-door', 'sneakers', 'shift24', 'pendulum', 'reel', 'hello'].map((drawn) => ({
+      ['gameboy', 'door-to-door', 'sneakers', 'shift24', 'pendulum', 'reel', 'hello', 'giant'].map((drawn) => ({
         kind: 'wheel',
         innerRoute: `/fr/${drawn}/wheel`,
       })),
@@ -99,6 +99,7 @@ describe('any other address', () => {
     { pathname: '/fr/pendulum/wheel', address: '/fr?from=phone' },
     { pathname: '/fr/reel/wheel', address: '/fr?from=phone' },
     { pathname: '/fr/hello/wheel', address: '/fr?from=phone' },
+    { pathname: '/fr/giant/wheel', address: '/fr?from=phone' },
   ])('goes to the wheel from $pathname, the page under it', ({ pathname, address }) => {
     expect(answerTo({ ...VISIT, pathname, search: '?from=phone' })).toEqual({ kind: 'redirect', address });
   });

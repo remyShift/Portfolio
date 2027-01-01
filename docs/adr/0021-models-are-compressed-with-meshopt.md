@@ -14,6 +14,6 @@ Rémy still found the giant slow to appear at a first visit, and most of that wa
 ## Consequences
 
 - Every page with a model carries the decoder, about 7 KB once compressed.
-- Only the giant is compressed. Another model gets the same with one call to `compress` after `make_lighter`, once its `three.js` loader is `createModelLoader`.
+- The giant and the wheel are compressed: the wheel goes from 268 KB gzipped for seven miniatures to 135 KB for eight. Another model gets the same with one call to `compress` after `make_lighter`, once its `three.js` loader is `createModelLoader`.
 - The scripts of Blender need Node and the packages of the site to write a compressed model.
 - A browser without WebAssembly shows the giant as a page to read, as it does without 3D.

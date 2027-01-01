@@ -38,4 +38,4 @@ The words come first: the page is its text version, in the order of the clothes.
 - How long the model takes, and how smooth the scene is, has yet to be measured on a real iPhone.
 - A change to a fabric needs Blender: change the scripts, run them, and commit the model with them.
 - An experience added to `experiences.json` is one more patch, so the jeans get longer with the career.
-- The giant joins the wheel once it is finished (ADR 0011).
+- The giant is on the wheel since 1 January 2027. Its miniature, `models/wheel/giant.py`, shows the jacket shut, with Volvic and the police around it.

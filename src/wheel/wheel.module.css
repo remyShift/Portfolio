@@ -268,9 +268,9 @@
 
 /* They share the width of the controls. */
 .cards .card {
-  width: min(8.875rem, (100% - 1.5rem) / 7);
+  width: min(8.875rem, (100% - 3.25rem) / 8);
   padding-inline: 0.25rem;
-  font-size: min(1.125rem, 2.3vw);
+  font-size: min(1.125rem, 1.8vw);
   white-space: normal;
   text-wrap: balance;
 }
@@ -316,7 +316,7 @@
 @media (aspect-ratio < 5 / 4) and (width < 40rem), (orientation: landscape) and (height < 32rem) {
   .cards {
     display: grid;
-    grid-template-columns: repeat(4, min(8.875rem, (100% - 1.75rem) / 4));
+    grid-template-columns: repeat(5, min(8.875rem, (100% - 2rem) / 5));
     grid-auto-rows: 5.75rem;
     row-gap: 0.5rem;
   }
@@ -328,8 +328,17 @@
   .cards .card {
     width: auto;
     height: auto;
-    padding: 1.75rem 0.125rem 0;
-    font-size: min(0.9375rem, 3.3vw);
+    padding: 1.75rem 0 0;
+    font-size: min(0.9375rem, 2.9vw);
+  }
+
+  .cards .corner {
+    left: 0.375rem;
+    font-size: min(1.5rem, 6.2vw);
+  }
+
+  .cards .corner svg {
+    width: min(1.25rem, 5vw);
   }
 
   .cards .card:nth-last-child(2) {
@@ -343,21 +352,22 @@
     --sliding-from: 0 150%;
   }
 
-  .joker .corner {
+  .cards .joker .corner {
     flex-direction: row;
     align-items: center;
+    font-size: min(0.875rem, 3.4vw);
     letter-spacing: 0;
   }
 
-  .joker .corner svg {
-    width: 1.125rem;
+  .cards .joker .corner svg {
+    width: min(1rem, 4vw);
   }
 }
 
 /* The joker stands beside the other cards, which leave it room on the narrowest of these screens. */
 @media (aspect-ratio >= 5 / 4) and (height >= 32rem) {
   .cards {
-    --card-width: min(8.875rem, 14.2vw - 2.4rem);
+    --card-width: min(8.875rem, 12.5vw - 2.4rem);
   }
 
   .cards .card {
@@ -367,7 +377,7 @@
 
   .cards .joker {
     top: 0.25rem;
-    right: calc(50% + 3.5 * var(--card-width) + 1.875rem);
+    right: calc(50% + 4 * var(--card-width) + 2rem);
     bottom: auto;
     left: auto;
     width: 5.75rem;
@@ -681,31 +691,35 @@ body:has(.overlay:not([data-stage='over'])) {
   }
 
   .cards .card:nth-child(1) {
-    --places-from-the-middle: 3;
+    --places-from-the-middle: 3.5;
   }
 
   .cards .card:nth-child(2) {
-    --places-from-the-middle: 2;
+    --places-from-the-middle: 2.5;
   }
 
   .cards .card:nth-child(3) {
-    --places-from-the-middle: 1;
+    --places-from-the-middle: 1.5;
   }
 
   .cards .card:nth-child(4) {
-    --places-from-the-middle: 0;
+    --places-from-the-middle: 0.5;
   }
 
   .cards .card:nth-child(5) {
-    --places-from-the-middle: -1;
+    --places-from-the-middle: -0.5;
   }
 
   .cards .card:nth-child(6) {
-    --places-from-the-middle: -2;
+    --places-from-the-middle: -1.5;
   }
 
   .cards .card:nth-child(7) {
-    --places-from-the-middle: -3;
+    --places-from-the-middle: -2.5;
+  }
+
+  .cards .card:nth-child(8) {
+    --places-from-the-middle: -3.5;
   }
 
   .cards .joker {
@@ -714,20 +728,24 @@ body:has(.overlay:not([data-stage='over'])) {
 }
 
 @media (aspect-ratio < 5 / 4) and (width < 40rem) {
-  .cards .card:nth-child(4n + 1) {
-    --places-from-the-middle: 1.5;
+  .cards .card:nth-child(5n + 1) {
+    --places-from-the-middle: 2;
   }
 
-  .cards .card:nth-child(4n + 2) {
-    --places-from-the-middle: 0.5;
+  .cards .card:nth-child(5n + 2) {
+    --places-from-the-middle: 1;
   }
 
-  .cards .card:nth-child(4n + 3) {
-    --places-from-the-middle: -0.5;
+  .cards .card:nth-child(5n + 3) {
+    --places-from-the-middle: 0;
   }
 
-  .cards .card:nth-child(4n) {
-    --places-from-the-middle: -1.5;
+  .cards .card:nth-child(5n + 4) {
+    --places-from-the-middle: -1;
+  }
+
+  .cards .card:nth-child(5n) {
+    --places-from-the-middle: -2;
   }
 }
 

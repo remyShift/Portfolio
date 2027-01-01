@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { drawPortfolio, ON_THE_WHEEL, PORTFOLIOS, portfolioNamed } from './portfolioChoice';
 
-const CHANCES = [0, 0.2, 0.4, 0.6, 0.8, 0.999];
+const CHANCES = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.999];
 
 describe('a draw', () => {
-  it('gives each of the seven portfolios of the wheel the same chance', () => {
+  it('gives each of the eight portfolios of the wheel the same chance', () => {
     expect(
-      [0, 0.14, 0.15, 0.28, 0.29, 0.42, 0.43, 0.57, 0.58, 0.71, 0.72, 0.85, 0.86, 0.999].map((chance) =>
+      [0, 0.12, 0.13, 0.24, 0.25, 0.37, 0.38, 0.49, 0.5, 0.62, 0.63, 0.74, 0.75, 0.87, 0.88, 0.999].map((chance) =>
         drawPortfolio(chance),
       ),
     ).toEqual([
@@ -24,10 +24,12 @@ describe('a draw', () => {
       'reel',
       'hello',
       'hello',
+      'giant',
+      'giant',
     ]);
   });
 
-  it.each(ON_THE_WHEEL)('never gives %s again, though six others are left', (left) => {
+  it.each(ON_THE_WHEEL)('never gives %s again, though seven others are left', (left) => {
     const draws = CHANCES.map((chance) => drawPortfolio(chance, left));
 
     expect(draws).not.toContain(left);

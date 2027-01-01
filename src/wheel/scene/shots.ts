@@ -36,6 +36,8 @@ const LAST_VIEWS: Record<PortfolioOnTheWheel, LastView> = {
   reel: { width: 1.3, height: 2.5, at: [0.53, 0.42] },
   // The word where the line writes it on a phone.
   hello: { width: 1.1, height: 1.9, at: [0.5, 0.35] },
+  // His collar at the top of the screen, and his sleeves out of it on a phone.
+  giant: { width: 0.5, height: 1, at: [0.5, 0.5] },
 };
 
 // The buttons, in pixels. On a phone that lies down they are beside the wheel: the style sheet puts them there.

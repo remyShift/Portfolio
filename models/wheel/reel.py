@@ -24,6 +24,8 @@ COLOURS = {
     "Steel_Dark": "#5d5f64",
     "Paper": "#fff4e2",
     "Orange": "#ff5a1f",
+    "Fur": "#ff9a4d",
+    "Stripes": "#d9601a",
 }
 
 HALF_WIDTH = 0.44
@@ -47,6 +49,9 @@ FILM_PATH = (
 
 HOLES, HOLE_RADIUS, HOLES_FROM_THE_AXLE = 5, 0.085, 0.205
 PERFORATIONS = 9
+
+# The letters of his name lean back less than the film under them, which goes away to the reel at the top.
+LETTERS_FRONT = FILM_FRONT - 0.006
 
 reel = Miniature("Reel", COLOURS)
 DISPLAY = built_font("Bowlby One")
@@ -117,11 +122,36 @@ def frames():
             x = side * (HALF_WIDTH - 0.06)
             y = place_on_film(z)
             reel.box("Letters", (x - 0.018, x + 0.018), (y + 0.008, y - 0.004), (z - 0.026, z + 0.026))
-    reel.lettering("RÉMY", "Letters", DISPLAY, (0, place_on_film(0.1) - 0.012, 0.13), (0.6, 0.25))
+    reel.lettering("RÉMY", "Letters", DISPLAY, (0, LETTERS_FRONT, 0.07), (0.62, 0.22))
     reel.box("Paper", (-0.33, 0.33), (FILM_FRONT, FILM_FRONT - 0.008), (-0.48, -0.08))
     for x, z in (((-0.28, -0.06), -0.16), ((-0.28, 0.22), -0.25), ((-0.28, 0.12), -0.32)):
         reel.box("Film", x, (FILM_FRONT - 0.008, FILM_FRONT - 0.012), (z - 0.016, z + 0.016))
     reel.box("Orange", (0.12, 0.28), (FILM_FRONT - 0.008, FILM_FRONT - 0.012), (-0.18, -0.13))
+
+
+def volvic():
+    """The cat of Rémy, asleep on the last two letters, in flat shapes as the page prints him."""
+    sheets = iter(range(1, 9))
+
+    def sheet(colour, outline):
+        front = LETTERS_FRONT - 0.004 * next(sheets)
+        reel.plate(colour, outline, (front + 0.004, front))
+
+    sheet("Fur", [(-0.06, 0.1), (-0.05, 0.07), (-0.025, 0.07), (-0.02, 0.12), (0.0, 0.16), (-0.045, 0.17)])
+    sheet("Fur", oval((0.085, 0.195), (0.135, 0.075)))
+    for x, lean in ((0.01, 0.014), (0.06, 0.006), (0.11, -0.002)):
+        reel.plate("Stripes", [(x, 0.272 - lean * 1.5), (x + 0.024, 0.274 - lean), (x + 0.018, 0.215)], (LETTERS_FRONT, LETTERS_FRONT - 0.014))
+    sheet("Fur", [(0.15, 0.2), (0.157, 0.298), (0.2, 0.262), (0.245, 0.262), (0.284, 0.292), (0.288, 0.2)])
+    sheet("Fur", oval((0.22, 0.205), (0.078, 0.06)))
+    sheet("Paper", oval((0.217, 0.177), (0.028, 0.02)))
+    for x in (0.182, 0.25):
+        reel.box("Film", (x - 0.016, x + 0.016), (LETTERS_FRONT, LETTERS_FRONT - 0.026), (0.207, 0.215))
+    sheet("Paper", oval((0.13, 0.15), (0.042, 0.018)))
+
+
+def oval(middle, radii, sides=18):
+    turns = (2 * math.pi * side / sides for side in range(sides))
+    return [(middle[0] + radii[0] * math.cos(turn), middle[1] + radii[1] * math.sin(turn)) for turn in turns]
 
 
 def turn_it():
@@ -133,6 +163,6 @@ def turn_it():
     bmesh.ops.translate(reel.shape, vec=(-middle, -behind, 0), verts=reel.shape.verts)
 
 
-for build_part in (reels, film, frames, turn_it):
+for build_part in (reels, film, frames, volvic, turn_it):
     build_part()
 reel.save("Reel_Film", (0, min(corner.co.y for corner in reel.shape.verts), 0))

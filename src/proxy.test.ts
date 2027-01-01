@@ -47,7 +47,9 @@ describe('the home page in a language', () => {
 
     expect(new Set(draws.map(getRewrittenUrl))).toEqual(
       new Set(
-        ['door-to-door', 'sneakers', 'shift24', 'pendulum', 'reel', 'hello'].map((name) => `${SITE}/fr/${name}/wheel`),
+        ['door-to-door', 'sneakers', 'shift24', 'pendulum', 'reel', 'hello', 'giant'].map(
+          (name) => `${SITE}/fr/${name}/wheel`,
+        ),
       ),
     );
   });
