@@ -5,7 +5,7 @@ import { createMusic } from '@/lib/music/music';
 import { createSwitchSetting } from '@/lib/switchSetting';
 import MusicButton from './MusicButton';
 
-const LABELS = { play: 'Mettre le son', stop: 'Couper le son' };
+const LABELS = { play: 'Mettre le son', stop: 'Couper le son', invitation: 'Clique pour mettre le son' };
 
 it('starts the music when it is pressed, then stops it', async () => {
   const user = userEvent.setup();

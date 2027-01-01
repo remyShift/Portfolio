@@ -13,6 +13,7 @@ import { createSharpness } from '../sharpness';
 import type { Tour } from '../tour';
 import { createRoom } from './room';
 import { useOutfits } from './useOutfits';
+import { usePointer } from './usePointer';
 import { usePressedPictures } from './usePressedPictures';
 import { useVolvicAfloat } from './useVolvicAfloat';
 
@@ -71,17 +72,19 @@ function Avatar({ model, tour, wordsOnScreen }: AvatarProps) {
   const outfits = useOutfits(room);
   usePressedPictures(tour, room);
   useVolvicAfloat(room);
+  usePointer(tour, room);
   useSceneArrival();
 
   const [sharpness] = useState(() => createSharpness(window.devicePixelRatio, tour.isMoving));
 
-  useFrame(({ camera, size, viewport, setDpr }, elapsed) => {
+  useFrame(({ camera, size, viewport, setDpr, gl }, elapsed) => {
     if (!(camera instanceof PerspectiveCamera)) return;
     sharpness.follow(elapsed);
     if (viewport.dpr > sharpness.ratio()) setDpr(sharpness.ratio());
     tour.advance(Math.min(elapsed, LONGEST_FRAME));
     outfits.prepare(tour.moment().place);
-    room.show(tour.moment(), { camera, screen: size, topOfWords: wordsOnScreen.topOf });
+    room.trail.cool(elapsed);
+    room.show(tour.moment(), { camera, screen: size, sharpness: gl.getPixelRatio(), topOfWords: wordsOnScreen.topOf });
     if (tour.isMoving()) invalidate();
   });
 

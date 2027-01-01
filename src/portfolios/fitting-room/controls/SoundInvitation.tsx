@@ -1,0 +1,62 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Music } from '@/lib/music/music';
+import { playMusic } from './playMusic';
+import { useHasBeenHeard } from './useHasBeenHeard';
+
+interface SoundInvitationProps {
+  music: Music;
+  label: string;
+}
+
+/** Follows the mouse until the music has been heard once: a click anywhere in the room starts it. */
+export default function SoundInvitation({ music, label }: SoundInvitationProps) {
+  const isOver = useHasBeenHeard(music);
+  return isOver ? null : <FollowingTheMouse label={label} onClick={() => playMusic(music)} />;
+}
+
+/** Beside the arrow of the mouse, on the side that has room for it. In pixels. */
+const ASIDE = 18;
+const WIDEST = 240;
+
+function FollowingTheMouse({ label, onClick }: { label: string; onClick: () => void }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [isShown, setIsShown] = useState(false);
+
+  useEffect(() => {
+    const listening = new AbortController();
+    const { signal } = listening;
+    window.addEventListener(
+      'pointermove',
+      ({ pointerType, target, clientX, clientY }) => {
+        setIsShown(pointerType === 'mouse' && !answersAClick(target));
+        const isNearTheEdge = clientX > window.innerWidth - WIDEST;
+        ref.current?.style.setProperty(
+          'translate',
+          `calc(${clientX + (isNearTheEdge ? -ASIDE : ASIDE)}px - ${isNearTheEdge ? '100%' : '0%'}) ${clientY + ASIDE}px`,
+        );
+      },
+      { signal },
+    );
+    document.documentElement.addEventListener('pointerleave', () => setIsShown(false), { signal });
+    return () => listening.abort();
+  }, []);
+  useEffect(() => {
+    if (!isShown) return;
+    window.addEventListener('click', onClick);
+    return () => window.removeEventListener('click', onClick);
+  }, [isShown, onClick]);
+
+  return (
+    <span
+      ref={ref}
+      aria-hidden="true"
+      className={`bg-scan text-ink pointer-events-none fixed top-0 left-0 z-30 rounded-full px-3 py-1.5 text-sm leading-none font-bold whitespace-nowrap ${isShown ? '' : 'hidden'}`}
+    >
+      {isShown && label}
+    </span>
+  );
+}
+
+/** A link, a button, or the picture of a project. */
+const answersAClick = (target: EventTarget | null) =>
+  target instanceof Element && (target.closest('a, button') !== null || getComputedStyle(target).cursor === 'pointer');

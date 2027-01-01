@@ -8,6 +8,8 @@ const PLACE = new Vector3(-1.95, -1.75, 1.2);
 /** Where he has gone on the way to the first project, in stops, and how far that is: out of the widest screen. */
 const GONE = 0.6;
 const AWAY = 7;
+/** How long he takes to come in, in seconds. */
+const COMING = 2;
 // Half of him, from his nose to his tail, and the air he needs for being closer than the avatar.
 const HALF_OF_HIM = 1.7;
 const ALL_OF_HIM = new Sphere(new Vector3(), 3);
@@ -39,6 +41,7 @@ const ALREADY_ADRIFT = 5;
 export function createVolvic() {
   const cat = new Group();
   let bones: [Object3D, Swing][] = [];
+  const comingAt = createArrival();
 
   return {
     cat,
@@ -53,13 +56,15 @@ export function createVolvic() {
       };
     },
     /** `left` is how far the left side of the screen is, in the units of the avatar. */
-    float: ({ place, floating, adrift }: Moment, left: number) => {
+    float: (moment: Moment, left: number) => {
+      if (!cat.children.length) return;
+      const { place, floating, adrift } = moment;
       const astray = (pace: number) => adrift * Math.sin(pace * (floating + ALREADY_ADRIFT));
       cat.visible = place < GONE;
       cat.scale.setScalar(SIZE);
       cat.position.copy(PLACE);
       cat.position.x = Math.max(cat.position.x, HALF_OF_HIM * SIZE - left);
-      cat.position.x -= AWAY * MathUtils.smoothstep(place, 0, GONE);
+      cat.position.x -= AWAY * Math.max(MathUtils.smoothstep(place, 0, GONE), 1 - comingAt(moment));
       cat.position.y += 0.1 * Math.sin(0.9 * floating + 2) + 0.35 * astray(0.5);
       cat.rotation.set(
         0.7 * astray(0.36),
@@ -69,6 +74,18 @@ export function createVolvic() {
       for (const [bone, { reach, pace, late }] of bones)
         bone.rotation.z = reach * (1 + PANIC * adrift) * Math.sin(pace * floating - late);
     },
+  };
+}
+
+/** From 0 to 1 as he comes in, after the avatar. */
+function createArrival() {
+  let since: number | undefined;
+  return ({ floating, entered }: Moment) => {
+    // Why: nothing floats for a visitor who asked for less motion, and he is there at once.
+    if (floating === 0) return 1;
+    if (entered < 1) return 0;
+    since ??= floating;
+    return MathUtils.smoothstep(floating - since, 0, COMING);
   };
 }
 

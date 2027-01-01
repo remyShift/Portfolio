@@ -14,6 +14,10 @@ The avatar has one pose for the whole page, in the middle of a jump, its arms up
 
 Volvic, the cat of Rémy, floats by his legs at the start of the visit, and leaves before the first project. He is as true to life as the avatar, where the one of the pile is a drawing (ADR 0012): `models/avatar/volvic` melts round shapes into one skin, draws his coat hair by hair in one picture, and lets a few thousand hairs stand out of it. He has nine bones, for his tail, his paws and his head. He comes after the avatar, and nothing waits for him.
 
+When the page opens at its start, the pictures of the projects fly out of the middle, then the avatar comes from there as it turns to face the visitor, and Volvic walks in last. The words are there from the start, and wait for nothing. With a mouse, the avatar turns a little to where it points, and the mouse leaves on him a trail of squares, in the red of the scanner, which fall apart in less than a second. It is a grid of the size of the screen, that the materials of the avatar read: nothing else shows it. A finger has none of it, since it scrolls the page and covers what it touches.
+
+The music waits for a press, as a browser asks. With a mouse, an invitation follows the arrow until the music has been heard once, and a click anywhere in the room starts it. The button to stop it comes then. On a phone and for the keyboard, the button is there from the start.
+
 The room is drawn with two dots for one of the page, on each side. `sharpness.ts` goes down to one and a half when the images come too slowly: on a phone, a fluid movement is worth more than fine dots.
 
 ## Considered Options
@@ -26,6 +30,7 @@ The room is drawn with two dots for one of the page, on each side. `sharpness.ts
 - **A simulation of the cloth in the page:** rejected. Eight thousand points that push each other and the body would take a phone all the time it has for an image.
 - **All the outfits in one model:** rejected. It would be 4 MB compressed before the first image.
 - **A recording for the music:** rejected, as for the convenience store (ADR 0013). It weighs far more than notes, and its rights would have to be bought.
+- **A trail found by casting a ray at each move:** rejected. It would look through forty thousand triangles at each move of the mouse, when the graphics card already knows which dot of the screen is the avatar.
 - **The Volvic of the pile, laid in the room:** rejected. Rémy wants his cat in the style of each portfolio, and a smooth cat beside true fabrics looks like a mistake.
 - **A cap on Volvic, the same as the avatar, at every stop:** built first, then removed: Rémy found it horrible, and the start of the visit is enough for him.
 
