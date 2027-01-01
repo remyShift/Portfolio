@@ -14,7 +14,7 @@ The console of the GameBoy portfolio, with one cartridge shared by all the proje
 
 The script joins all that moves as one piece: what stays still on the base, the lid, the charm, the cartridge. Drawing each part on its own was the main cost of a frame on a phone. A part that the scene has to move or change keeps its own node only if it is in `PARTS_ON_THEIR_OWN`, in `export.py`. The parts stay separate in `gameboy.blend`.
 
-The `.glb` weighs 859 KB, 440 KB gzipped. It is not compressed with Draco or Meshopt, whose decoders need WebAssembly (ADR 0006).
+The `.glb` weighs 859 KB, 440 KB gzipped. It is not compressed with Meshopt yet (ADR 0021).
 
 ## What a scene can rely on
 

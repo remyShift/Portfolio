@@ -107,7 +107,7 @@ joined_parts = [thing for name in CARRIERS for thing in join_what_moves_together
 for part in exported_parts() + joined_parts:
     part.select_set(True)
 
-# No Draco, no Meshopt: the content security policy refuses the WebAssembly of their decoders (ADR 0006).
+# Not compressed with Meshopt yet: `compress`, in `models/lighter.py`, would do it (ADR 0021).
 bpy.ops.export_scene.gltf(
     filepath=str(OUTPUT),
     export_format="GLB",

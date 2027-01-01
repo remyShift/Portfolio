@@ -1,13 +1,17 @@
 """Writes a model exported by Blender again, with its numbers on fewer bits (KHR_mesh_quantization).
 
-Nothing to decode: it takes no Draco and no Meshopt, whose decoders need WebAssembly, which the content security policy
-refuses (ADR 0006). A browser reads these numbers as they are.
+A browser reads these numbers as they are. `compress` then divides the file by two, for a decoder that the site has
+(ADR 0021).
 """
 
 import json
 import struct
+import subprocess
+from pathlib import Path
 
 import numpy as np
+
+COMPRESSOR = Path(__file__).parents[1] / "scripts/compress-model.mjs"
 
 # Finer than this cannot be seen, and costs a third of the weight.
 POSITION_STEP = 1 / 1024
@@ -86,7 +90,7 @@ def read_values(document, binary, accessor):
 
 
 def make_lighter(path, colours_on=65535):
-    """Writes the model again with its numbers on fewer bits. Nothing to decode: it takes no Draco, no Meshopt.
+    """Writes the model again with its numbers on fewer bits, which need no decoder.
 
     `colours_on=255` is enough where a colour only darkens an image. Alone on a dark surface, it would show its steps.
     """
@@ -131,3 +135,8 @@ def make_lighter(path, colours_on=65535):
     for key in ("extensionsUsed", "extensionsRequired"):
         document[key] = [*document.get(key, []), "KHR_mesh_quantization"]
     write_glb(path, document, bytes(lighter_binary))
+
+
+def compress(path):
+    """Compresses a model that `make_lighter` wrote. Nothing is lost: its points only change places."""
+    subprocess.run(["node", COMPRESSOR, path], check=True)

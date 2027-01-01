@@ -1,5 +1,5 @@
-"""Makes the giant: drops his clothes on him, paints their fabrics, and writes him in `public/models/`, in two files:
-what the collar shows, for him to come early, then all the rest.
+"""Makes the giant: drops his clothes on him, paints their fabrics, and writes him in `public/models/`, in three
+files: what the collar shows and who flies around him, for them to come early, then all the rest.
 
 `--drapes FOLDER` keeps what the simulation gives there, and takes it back the next time: it is the longest part.
 """
@@ -27,7 +27,7 @@ import jacket  # noqa: E402
 import prints  # noqa: E402
 import shoes  # noqa: E402
 from jeans import jeans  # noqa: E402
-from lighter import make_lighter  # noqa: E402
+from lighter import compress, make_lighter  # noqa: E402
 from volvic import volvic  # noqa: E402
 
 MODELS = HERE.parents[1] / "public/models"
@@ -305,6 +305,7 @@ def write(path, pieces):
         export_animations=False,
     )
     make_lighter(path, colours_on=255)
+    compress(path)
     print(f"{path.name}: {path.stat().st_size / 1000:.0f} kB")
 
 

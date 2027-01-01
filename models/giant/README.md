@@ -31,7 +31,7 @@ The page shows a picture of him until the model is there: `public/assets/img/gia
 | `denim.py`, `flowers.py`, `leg.py`  | The threads of the denim, where it is worn, its seams, and the flowers sewn on it   |
 | `shapes.py`                         | The grids, tubes and blocks that the rest is made of                                |
 
-`models/lighter.py` then writes the numbers on fewer bits, which three.js reads without a decoder.
+`models/lighter.py` then writes the numbers on fewer bits, and compresses the file with Meshopt (ADR 0021). That last step runs `scripts/compress-model.mjs`: it needs Node, and `pnpm install` first.
 
 ## What the scene relies on
 
