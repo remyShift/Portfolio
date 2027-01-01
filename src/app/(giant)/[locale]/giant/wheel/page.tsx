@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server';
-import GiantRoute from '../page';
+import GiantInEveryLanguage from '../GiantInEveryLanguage';
 import { wheelMetadata } from '@/app/metadata';
 import WheelPage from '@/app/WheelPage';
 import { inEveryLanguage } from '@/language/inEveryLanguage';
@@ -20,7 +20,7 @@ export default async function UnderTheWheelPage({ params }: { params: Params }) 
 
   return (
     <WheelPage portfolio="giant" words={await inEveryLanguage(wheelWordsIn)}>
-      <GiantRoute params={params} />
+      <GiantInEveryLanguage />
     </WheelPage>
   );
 }

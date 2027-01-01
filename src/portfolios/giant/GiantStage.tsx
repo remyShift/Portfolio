@@ -6,7 +6,6 @@ import type { Translated } from '@/language/inEveryLanguage';
 import { useWords } from '@/language/useLanguage';
 import { useTitle } from '@/language/useTitle';
 import SceneBoundary from '@/scene/SceneBoundary';
-import { modelAddress } from '@/lib/modelAddress';
 import { useMotionPreference } from '@/scene/useMotionPreference';
 import { useObservable } from '@/scene/useObservable';
 import { useScrolledTour } from '@/scene/useScrolledTour';
@@ -17,7 +16,6 @@ import StorySheet, { type Story } from './controls/StorySheet';
 import WheelLink from './controls/WheelLink';
 import { createDescent, type Descent } from './descent';
 import type { GiantWords } from './giantWords';
-import { GIANT_AT_THE_COLLAR, VISITORS_OF_THE_GIANT } from './model';
 import Poster from './Poster';
 import TextVersion from './TextVersion';
 import { createTour, type Tour } from './tour';
@@ -140,7 +138,6 @@ function Stage({ tour, spots, descent, giant, onFailure, children }: StageProps)
 
   return (
     <div data-stage="">
-      <ModelsOfTheFirstImage />
       <div
         ref={pageRef}
         style={{ '--page-length': length } as CSSProperties}
@@ -162,18 +159,4 @@ function Stage({ tour, spots, descent, giant, onFailure, children }: StageProps)
       </div>
     </div>
   );
-}
-
-/** Why here: the scene would only ask for them once its own code has come, and they are the longest to come. */
-function ModelsOfTheFirstImage() {
-  return [GIANT_AT_THE_COLLAR, VISITORS_OF_THE_GIANT].map((model) => (
-    <link
-      key={model}
-      rel="preload"
-      as="fetch"
-      href={modelAddress(model)}
-      crossOrigin="anonymous"
-      media="(scripting: enabled)"
-    />
-  ));
 }
