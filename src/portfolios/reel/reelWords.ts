@@ -38,6 +38,8 @@ export type FrameWords = Frame &
 
 export interface ReelWords {
   frames: [FrameWords, ...FrameWords[]];
+  /** Who sleeps on the reel. */
+  volvic: string;
   controls: Words['controls'];
 }
 
@@ -66,7 +68,7 @@ export function reelWordsIn(locale: Locale, { today, availableFrom = AVAILABLE_F
       link: linkOf(frame, words),
     };
   };
-  return { frames: [tell(opening), ...frames.map(tell)], controls: words.controls };
+  return { frames: [tell(opening), ...frames.map(tell)], volvic: words.volvic, controls: words.controls };
 }
 
 interface Teller {

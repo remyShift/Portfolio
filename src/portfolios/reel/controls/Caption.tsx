@@ -30,6 +30,7 @@ export default function Caption({ tour, title, reel, openRef }: CaptionProps) {
         <p className="short:text-[0.9375rem] max-w-[34ch] text-[0.9375rem] leading-snug font-medium sm:text-lg">
           {frame.text}
         </p>
+        {frame.kind === 'opening' && <p className="text-sm">{reel.volvic}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
         {/* Why first: it stays under the finger from one frame to the next. */}
