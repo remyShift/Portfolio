@@ -11,12 +11,12 @@ const show = (place: number) => {
   return pictures;
 };
 
-it('hangs one picture for each project, the one in view the closest to the visitor', () => {
+it('hangs one picture for each project, the one in view the largest', () => {
   const { hits } = show(STOPS.indexOf('kicksfolio'));
 
   expect(hits).toHaveLength(PROJECTS_FROM_THE_LATEST.length);
-  const seen = hits.filter(({ visible }) => visible).toSorted((one, other) => other.position.z - one.position.z);
-  expect(hits.indexOf(seen[0] ?? new Mesh())).toBe(PROJECTS_FROM_THE_LATEST.indexOf('kicksfolio'));
+  const [largest] = hits.toSorted((one, other) => other.scale.x - one.scale.x);
+  expect(hits.indexOf(largest ?? new Mesh())).toBe(PROJECTS_FROM_THE_LATEST.indexOf('kicksfolio'));
 });
 
 it('takes them all away for the contact', () => {

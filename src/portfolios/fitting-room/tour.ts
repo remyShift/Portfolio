@@ -4,6 +4,7 @@ import { createListeners } from '@/scene/listeners';
 import { createObservable, type Observed } from '@/scene/observable';
 import { type Moving, springAfter } from '@/scene/spring';
 import { type Stop, STOP_LINE } from './stops';
+import { turnedAfter } from './turning';
 
 /** What the scene shows at an instant. */
 export interface Moment {
@@ -11,6 +12,8 @@ export interface Moment {
   place: number;
   /** For how many seconds the avatar has been floating. */
   floating: number;
+  /** How many turns the projects have made around the avatar by themselves. */
+  turned: number;
   /** From 0, held by gravity, to 1, let go. */
   adrift: number;
   /** What the avatar is turned to. Nothing in particular is at the middle. */
@@ -27,7 +30,7 @@ export interface Direction {
 
 const AHEAD: Direction = { x: 0, y: 0 };
 /** An avatar that has come in, and that nothing moves. */
-export const AT_REST: Moment = { place: 0, floating: 0, adrift: 0, gaze: AHEAD, entered: 1 };
+export const AT_REST: Moment = { place: 0, floating: 0, turned: 0, adrift: 0, gaze: AHEAD, entered: 1 };
 
 // Slow: things leave their place as in the weightless room of a space station.
 const LETTING_GO = 1.6;
@@ -56,11 +59,10 @@ export function createTour(): Tour {
   const changes = createListeners<void>();
   const itinerary = createItinerary(STOP_LINE, changes.tell);
   const { prefersLessMotion } = itinerary;
-  let { place, floating, gaze } = AT_REST;
+  let { place, floating, turned, gaze } = AT_REST;
   let pointedAt = AHEAD;
   let entered = 0;
-  const hasGravity = createObservable(true);
-  let drift: Moving = { position: 0, speed: 0 };
+  const gravity = createGravity(changes.tell);
 
   return {
     ...itinerary,
@@ -70,27 +72,43 @@ export function createTour(): Tour {
       // Why: what it comes in with would hide the words of another stop.
       if (place > 0) entered = 1;
     },
-    moment: () => ({ place, floating, adrift: drift.position, gaze, entered }),
+    moment: () => ({ place, floating, turned, adrift: gravity.adrift(), gaze, entered }),
     goFurther: () => itinerary.goTo(STOP_LINE.after(itinerary.scrolledPlace())),
     goBack: () => itinerary.goTo(STOP_LINE.before(itinerary.scrolledPlace())),
-    hasGravity,
-    switchGravity: (isOn) => {
-      hasGravity.set(isOn);
-      changes.tell();
-    },
+    hasGravity: gravity.isOn,
+    switchGravity: gravity.switchTo,
     lookAt: (direction) => {
       pointedAt = direction;
     },
     advance: (elapsed) => {
       const spent = prefersLessMotion() ? Infinity : elapsed;
       place = approach(place, itinerary.place(), spent);
-      drift = springAfter(drift, { target: hasGravity.get() ? 0 : 1, stiffness: LETTING_GO }, spent);
+      gravity.advance(spent);
       entered = Math.min(1, entered + spent / ENTRANCE);
       if (prefersLessMotion()) return;
       floating += elapsed;
+      turned = turnedAfter(turned, place, elapsed);
       gaze = { x: approach(gaze.x, pointedAt.x, elapsed), y: approach(gaze.y, pointedAt.y, elapsed) };
     },
     isMoving: () => !prefersLessMotion(),
     onChange: changes.listen,
+  };
+}
+
+/** Takes the avatar back, or lets it go, little by little. */
+function createGravity(onSwitch: () => void) {
+  const isOn = createObservable(true);
+  let drift: Moving = { position: 0, speed: 0 };
+
+  return {
+    isOn,
+    switchTo: (wanted: boolean) => {
+      isOn.set(wanted);
+      onSwitch();
+    },
+    adrift: () => drift.position,
+    advance: (elapsed: number) => {
+      drift = springAfter(drift, { target: isOn.get() ? 0 : 1, stiffness: LETTING_GO }, elapsed);
+    },
   };
 }

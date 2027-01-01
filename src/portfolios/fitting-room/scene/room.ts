@@ -3,12 +3,12 @@ import { scanAt } from '../scanner';
 import type { Moment } from '../tour';
 import { type Frame, frameAt, type RoomOnScreen } from './framing';
 import { driftAt } from './drift';
+import { createCut } from './cut';
 import { hangFrom } from './hangModel';
 import { avatarComingIn } from './entrance';
 import { createLights } from './lights';
 import { createPictures } from './pictures';
 import { createScanLine, heightOfLine } from './scanLine';
-import { createPixels } from './pixels';
 import { createSkin } from './skin';
 import { createSway } from './sway';
 import { createVolvic } from './volvic';
@@ -34,13 +34,14 @@ interface Furniture {
 
 /** The avatar in the room, its clothes, and the line that changes them. */
 export function createRoom({ model, onPicture }: Furniture) {
-  const { avatar, wardrobe, pixels, float } = createAvatar(model);
+  const { avatar, wardrobe, float } = createAvatar(model);
   const { around, pictures, volvic } = createSurroundings(onPicture);
   const scanLine = createScanLine();
   const lighting = createLights();
+  const cut = createCut();
   const { line } = scanLine;
   const root = new Group();
-  root.add(avatar, around.group, line, lighting.lights);
+  root.add(avatar, around.group, line, lighting.lights, cut.sheet);
 
   return {
     root,
@@ -48,8 +49,8 @@ export function createRoom({ model, onPicture }: Furniture) {
     line,
     hangUp: wardrobe.hangUp,
     isWorn: wardrobe.isWorn,
-    /** What the pointer leaves on the avatar. */
-    trail: pixels.trail,
+    /** Where the pointer cuts through the image. */
+    trail: cut.trail,
     welcomeVolvic: volvic.arrive,
     /** The pictures of the projects, in the order of the visit. */
     pictures: pictures.hits,
@@ -58,7 +59,7 @@ export function createRoom({ model, onPicture }: Furniture) {
       const standing = standIn(frameAt(place, view), view);
       const { x, y, scale } = standing;
       float(moment, standing);
-      pixels.show(view.screen, view.sharpness);
+      cut.show(view.screen, view.sharpness);
 
       around.group.position.set(x, y, 0);
       around.group.scale.setScalar(scale);
@@ -70,32 +71,22 @@ export function createRoom({ model, onPicture }: Furniture) {
       line.position.set(x, height, 0);
       line.scale.setScalar(scale);
     },
-    dispose: () => [scanLine, pictures, lighting, pixels].forEach((part) => part.dispose()),
+    dispose: () => [scanLine, pictures, lighting, cut].forEach((part) => part.dispose()),
   };
 }
 
 export type Room = ReturnType<typeof createRoom>;
 
-/** The avatar, dressed, with the trail that the pointer leaves on it. */
+/** The avatar, dressed. */
 function createAvatar(model: Object3D) {
   const avatar = new Group();
   createSkin(hangFrom(model, avatar));
-  const { hangUp, ...wardrobe } = createWardrobeOnBody(avatar, model);
+  const wardrobe = createWardrobeOnBody(avatar, model);
   const sway = createSway();
-  const pixels = createPixels();
-  pixels.coverWith(avatar);
 
   return {
     avatar,
-    pixels,
-    wardrobe: {
-      ...wardrobe,
-      hangUp: (...outfit: Parameters<typeof hangUp>) => {
-        const putAway = hangUp(...outfit);
-        pixels.coverWith(avatar);
-        return putAway;
-      },
-    },
+    wardrobe,
     float: (moment: Moment, { x, y, scale }: { x: number; y: number; scale: number }) => {
       const { tip, turn, lean } = driftAt(moment);
       wardrobe.pull(sway.pullAt(moment));
