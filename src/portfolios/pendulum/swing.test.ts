@@ -61,6 +61,15 @@ describe('the rope on the home page', () => {
     expect(furthest + HALF_A_TILE).toBeLessThan(size.width / 2 + 2);
   });
 
+  it('swings in a window that had no size when the page opened', () => {
+    const swing = createSwing(LAST_STOP);
+    swing.suit({ width: 0, height: 0 });
+    swing.advance(IMAGE);
+    swing.suit({ width: 1440, height: 810 });
+
+    expect(Math.max(...anglesDuring(5, swing))).toBeGreaterThan(1.1);
+  });
+
   it('lets a hand take it, and stays where the hand puts it', () => {
     const swing = createSwing(LAST_STOP);
 

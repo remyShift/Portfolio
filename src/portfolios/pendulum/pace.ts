@@ -23,7 +23,8 @@ const HALF = 0.5;
 
 /** The wider the screen, the more its phrases need the rope to rise, and the more room the tile has to do it. */
 export function paceOn({ width, height }: Screen): Pace {
-  const rope = Math.min(height * ROPE.ofHeight, width * ROPE.ofWidth);
+  // Why at least 1: a hidden window has no size, and an angle that is not a number would stop the rope for good.
+  const rope = Math.max(Math.min(height * ROPE.ofHeight, width * ROPE.ofWidth), 1);
   const untilTheEdge = Math.asin(Math.min(Math.max(width * HALF - HALF_A_TILE, 0) / rope, 1));
   return {
     reach: Math.min(Math.max(untilTheEdge, NARROWEST_REACH), WIDEST_REACH),
