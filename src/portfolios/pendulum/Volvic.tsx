@@ -11,7 +11,7 @@ const EYE = '#d9e08a';
 
 // Over both sides of the rope, and under its tile. Beside the invitation to scroll, under where the tile swings on the right, and never out of a narrow screen.
 const SEAT =
-  'pointer-events-none absolute z-1 bottom-[calc(100lvh-100svh)] left-[min(50%+0.55*min(68svh,88vw),100%-0.56*var(--cat))] size-(--cat) [--cat:clamp(3.5rem,min(25svh,50vw-6.25rem),13rem)] motion-reduce:[--cat:clamp(3.5rem,min(17svh,50vw-6.25rem),9rem)] will-change-transform noscript:hidden';
+  'pointer-events-none absolute z-1 bottom-[calc(100lvh-100svh)] left-[min(50%+0.55*min(68svh,88vw),100%-0.56*var(--cat))] size-(--cat) [--cat:clamp(3.5rem,min(25svh,50vw-6.25rem),13rem)] lying:[--cat:4rem] motion-reduce:[--cat:clamp(3.5rem,min(17svh,50vw-6.25rem),9rem)] will-change-transform noscript:hidden';
 
 /** The cat of Rémy, who would catch the tile if he could. `drawSwing` moves him. */
 export default function Volvic({ name, swing }: { name: string; swing: Swing }) {
@@ -27,7 +27,7 @@ export default function Volvic({ name, swing }: { name: string; swing: Swing }) 
   );
   return (
     <>
-      <p className="sr-only noscript:not-sr-only noscript:p-5 noscript:text-center">{name}</p>
+      <p className="sr-only">{name}</p>
       <div aria-hidden="true" data-volvic="whole" className={SEAT} style={{ transform: opening.whole }}>
         <Body />
         {layer(
