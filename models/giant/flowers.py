@@ -13,6 +13,8 @@ from shapes import grid_faces, joined
 
 # How far down a leg the patches of the site are, and the lines of flowers between them.
 PATCHES = (0.19, 0.355, 0.52, 0.685)
+# One place in this many stays without flowers.
+BARE = 6
 LINES = (0.275, 0.44, 0.605, 0.785, 0.9)
 COLUMNS = (-0.17, -0.085, 0.0, 0.085, 0.17)
 GREENS = ("#3f5220", "#647a30", "#8fa452")
@@ -198,6 +200,9 @@ def _garden():
         for column, aside in enumerate(COLUMNS):
             # The inner side of a leg only starts under the hips.
             if line == 0 and column == 0:
+                continue
+            # Some denim shows between them, or they read as a printed fabric.
+            if (column + line * 2) % BARE == 3:
                 continue
             place = np.array([aside + rng.normal(0, 0.012), down + rng.normal(0, 0.012)])
             yield (column * 3 + line * 5) % LARGE, *place, rng.uniform(0.5, 0.66)

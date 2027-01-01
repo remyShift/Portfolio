@@ -4,11 +4,13 @@ The giant is a portfolio where Rémy is immense and the page goes down along wha
 
 The look is realistic: worn leather, metal teeth, a printed lining, embroidered denim, the light of a sunset. Rémy chose it on 31 December 2026, between two renderings of the same puffer jacket, one realistic and one drawn with ink. He also decided that the head is never shown. The frame cuts above the collar.
 
-His clothes are made ahead of time, by scripts that run Blender in `models/giant/`. The cloth simulation drops each fabric on a body, with more fabric than the body needs: that is what makes its folds. The same scripts paint the leather, weave the denim, sew the flowers over it as pieces of their own, and build the city at his feet, which is Lyon. Volvic, the cat of Rémy, sleeps on its name: it is the model of ADR 0012, put in the same file. They write one file, `public/models/giant.glb`, with nothing to compute in the browser. At first the jacket was computed when the page opened. On the mock-ups, a simulated fabric looked more real, which is what Rémy asked for.
+His clothes are made ahead of time, by scripts that run Blender in `models/giant/`. The cloth simulation drops each fabric on a body, with more fabric than the body needs: that is what makes its folds. The same scripts paint the leather, weave the denim, sew the flowers over it as pieces of their own, and build the city at his feet, which is Lyon. The same file holds who comes to see him. They write one file, `public/models/giant.glb`, with nothing to compute in the browser. At first the jacket was computed when the page opened. On the mock-ups, a simulated fabric looked more real, which is what Rémy asked for.
 
 The two sides of the jacket stay open to the code. In the model they are flat pieces of fabric, given by how far a point is from the zip, how high it is and how thick the fabric is there. The shader lays them on the chest, then rolls them back around the edge of the opening. The teeth, the ribbon and the lining are given the same way, so they follow the fabric without anything to animate them.
 
 What changes with the content is printed by the site, in the language of the visitor: the tags, the patches and the note at the shoes. Over each of them lies a real link or a real button, without any colour, which follows what it covers from one image to the next. A press, the keyboard, a new tab and a screen reader all work as on any page, and the scene never asks what is under the pointer.
+
+He is not alone: Volvic, the cat of Rémy, comes down with the page under a parachute, and lands on the name of Lyon, while a helicopter of the police turns around the neck where a head should be, and lights him. Rémy asked for both on 1 January 2027. Volvic asleep on the letters, which was the model of ADR 0012 as it is, looked put there at random. This one has the same shapes and the same coat, in a pose of his own, and his canopy is cut in the gingham of the hoodie. Where they fly is decided by `scene/flights.ts`, from the scroll and the time: never through him, never over what there is to read at a stop.
 
 The zip is the idea of the Unzipped template of Folitox, which Rémy likes. Ours is the whole body: opening the jacket takes at most half of the page, and the way down goes on to the ground.
 
@@ -28,7 +30,8 @@ The words come first: the page is its text version, in the order of the clothes.
 
 - The clothes are those of Rémy, from photographs that he gives. They stay out of the repository, which is public.
 - What the visitor sees of the giant is decided by the domain, from the scroll: which piece of clothing is in view, how far the zip is open. It is plain TypeScript, built with tests (ADR 0004).
-- The model weighs 4.5 MB, 2.6 MB once compressed. The page asks for it before the code of the scene, and shows a picture of him from the same place until he comes, half a second after the page on a slow connection: without it, Rémy found him long to appear. The picture has to be taken again when the jacket changes.
+- The model weighs 5.6 MB, 3.1 MB once compressed. The page asks for it before the code of the scene, and shows a picture of him from the same place until he comes, half a second after the page on a slow connection: without it, Rémy found him long to appear. The picture has to be taken again when the jacket changes.
+- Who flies around him throws no shadow on him: most of the time nobody is in view to explain a dark spot on his clothes.
 - The city is read from any screen: a screen that is nearly square is framed as a phone, and the name of Lyon stands in red letters where each one sees it. Rémy did not recognise it from Fourvière and the towers alone.
 - How long the model takes, and how smooth the scene is, has yet to be measured on a real iPhone.
 - A change to a fabric needs Blender: change the scripts, run them, and commit the model with them.
