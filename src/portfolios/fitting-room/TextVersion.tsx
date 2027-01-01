@@ -1,8 +1,10 @@
 import { EMAIL_ADDRESS } from '@/content/facts';
+import Career from './Career';
 import { PILL } from './controls/styles';
 import type { WordsOnScreen } from './controls/wordsOnScreen';
 import Look from './Look';
-import type { Link, Project, RoomWords, Step } from './roomWords';
+import OutsideLink from './OutsideLink';
+import type { Project, RoomWords } from './roomWords';
 import type { Tour } from './tour';
 
 interface TextVersionProps {
@@ -97,30 +99,5 @@ function ProjectStory({ project }: { project: Project }) {
       </p>
       <OutsideLink link={link} />
     </>
-  );
-}
-
-function Career({ steps }: { steps: Step[] }) {
-  return (
-    <ol className="stage:gap-4 stage:lying:grid-cols-2 stage:lying:gap-x-8 grid gap-8">
-      {steps.map(({ id, title, dates, text, link }) => (
-        <li key={id} className="stage:gap-0.5 grid content-start gap-1.5">
-          <h3 className="stage:text-lg text-xl font-bold">{title}</h3>
-          <p className="stage:text-sm text-base">{dates}</p>
-          <p className="stage:lying:text-[0.9375rem]">{text}</p>
-          <OutsideLink link={link} />
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function OutsideLink({ link }: { link: Link | null }) {
-  return (
-    link && (
-      <a href={link.url} className={`${PILL} mt-1 justify-self-start`}>
-        {link.label}
-      </a>
-    )
   );
 }

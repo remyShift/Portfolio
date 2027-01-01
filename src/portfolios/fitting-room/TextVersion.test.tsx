@@ -90,4 +90,24 @@ describe('the words over the avatar', () => {
     expect(screen.getByRole('link', { name: 'Voir le code de Kasten' })).toHaveFocus();
     expect(askToScroll).toHaveBeenCalledWith(STOP_LINE.scrollTo('kasten'));
   });
+
+  // Why: a list that scrolls by itself holds the page back, and a phone took long to go from the career to the contact.
+  it('keep the career short on a phone, where a step tells more once it is pressed, one at a time', async () => {
+    const user = userEvent.setup();
+    render(<TextVersion room={room} title={TITLE} tour={createTour()} wordsOnScreen={createWordsOnScreen()} />);
+    const [first, second] = room.career.steps.map(({ title }) =>
+      screen.getByRole('button', { name: title.replaceAll('\u00a0', ' ') }),
+    );
+    expect(first).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(first!);
+    expect(first).toHaveAttribute('aria-expanded', 'true');
+
+    await user.click(second!);
+    expect(first).toHaveAttribute('aria-expanded', 'false');
+    expect(second).toHaveAttribute('aria-expanded', 'true');
+
+    await user.click(second!);
+    expect(second).toHaveAttribute('aria-expanded', 'false');
+  });
 });

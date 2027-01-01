@@ -3,7 +3,7 @@ import type { Scan } from '../scanner';
 
 const LYING = Math.PI / 2;
 const COLOUR = '#ff2f4d';
-// In the units of the avatar: over its raised hands, and under its feet.
+// In the units of the avatar: over its cap, and under its feet.
 const TOP = 2.9;
 const BOTTOM = -3.1;
 const RADIUS = 2.05;
