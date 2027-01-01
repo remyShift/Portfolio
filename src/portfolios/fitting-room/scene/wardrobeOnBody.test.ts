@@ -1,4 +1,4 @@
-import { type Material, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
+import { type Material, Mesh, MeshStandardMaterial, type Object3D, SkinnedMesh, Vector3 } from 'three';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { type Scan, scanAt } from '../scanner';
 import { type Stop, STOPS } from '../stops';
@@ -27,6 +27,21 @@ function dress(...scans: Scan[]) {
   return { worn, over: coloursAt(HIPS + 1), under: coloursAt(HIPS - 1) };
 }
 
+/** How far the tee reaches from the middle of the body, around a height of the model. */
+function halfWidthOfTee(height: number) {
+  let widest = 0;
+  model.updateMatrixWorld(true);
+  model.traverse((node) => {
+    if (!(node instanceof SkinnedMesh) || node.name !== 'Tee') return;
+    const { count } = node.geometry.getAttribute('position');
+    for (let index = 0; index < count; index += 1) {
+      const point = node.getVertexPosition(index, new Vector3()).applyMatrix4(node.matrixWorld);
+      if (Math.abs(point.y - height) < 0.05) widest = Math.max(widest, point.x);
+    }
+  });
+  return widest;
+}
+
 const isSeenAt = ({ clippingPlanes }: Material, height: number) =>
   (clippingPlanes ?? []).every((plane) => plane.distanceToPoint(new Vector3(0, height, 0)) > 0);
 
@@ -48,6 +63,14 @@ describe('the clothes of the avatar', () => {
     });
 
     expect(dress(at('name')).over).toContain(AS_IN_ITS_PICTURE);
+  });
+
+  it('fall from the chest, without a belly that pushes the tee out', () => {
+    const waist = halfWidthOfTee(0.2);
+    const hem = halfWidthOfTee(-0.25);
+
+    expect(waist).toBeGreaterThan(0);
+    expect(hem - waist).toBeGreaterThan(0.1);
   });
 
   it.each(STOPS)('are those of the stop, from head to toe: %s', (stop) => {
