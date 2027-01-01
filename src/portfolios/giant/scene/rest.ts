@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group, type Mesh, type Object3D, type SpotLight } from 'three';
+import { type BufferGeometry, Group, type Mesh, type Object3D } from 'three';
 import { freeObject } from '@/scene/freeObject';
 import type { Spots } from '../controls/spots';
 import type { GiantWords } from '../giantWords';
@@ -18,14 +18,13 @@ interface Rest {
   /** What is under his jacket, all he wears further down and the city, which the site loads last. */
   model: Object3D;
   words: GiantWords;
-  searchlight: SpotLight;
 }
 
 /** What the collar does not show of the giant, and what hangs from his clothes. */
-export function createRest({ model, words, searchlight }: Rest) {
+export function createRest({ model, words }: Rest) {
   const steps = words.jeans.patches.map(({ id }) => id);
   const rows = Math.ceil(steps.length / 2);
-  const [outfit, visitors] = [createOutfit(model), createVisitors(model, searchlight)];
+  const [outfit, visitors] = [createOutfit(model), createVisitors(model)];
   const hung = {
     tags: createTags(words.jacket.tags),
     patches: createPatches(steps, model.getObjectByName('Jeans') as Mesh<BufferGeometry>),
@@ -38,6 +37,7 @@ export function createRest({ model, words, searchlight }: Rest) {
   return {
     root,
     ...hung,
+    carry: visitors.carry,
     show: (moment: Moment, { lifted, lay, ...seen }: View) => {
       const aspect = seen.screen.width / seen.screen.height;
       const onAPhone = isUpright(aspect);

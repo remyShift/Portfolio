@@ -18,7 +18,7 @@ beforeAll(async () => {
 /** Him once all of it has come. */
 function createWholeGiant() {
   const giant = createGiantAtTheCollar();
-  giant.complete(createRest({ model: rest.clone(), words: WORDS, searchlight: giant.searchlight }));
+  giant.complete(createRest({ model: rest.clone(), words: WORDS }));
   return giant;
 }
 
@@ -92,12 +92,20 @@ describe('the giant at the collar, before the rest of him has come', () => {
     const hips = giant.root.getObjectByName('Hips')!;
     expect(hips.visible).toBe(true);
 
-    giant.complete(createRest({ model: rest.clone(), words: WORDS, searchlight: giant.searchlight }));
+    giant.complete(createRest({ model: rest.clone(), words: WORDS }));
     expect(hips.visible).toBe(false);
     expect(giant.root.getObjectByName('Jeans')).toBeDefined();
   });
 
   it('has all his lights: one more would prepare every shader again, and stop the image', () => {
-    expect(lightsOf(createGiantAtTheCollar())).toBe(lightsOf(createWholeGiant()));
+    const giant = createGiantAtTheCollar();
+    const atTheCollar = lightsOf(giant);
+
+    // He is drawn several times while the rest gets ready.
+    const ready = createRest({ model: rest.clone(), words: WORDS });
+    expect(lightsOf(giant)).toBe(atTheCollar);
+
+    giant.complete(ready);
+    expect(lightsOf(giant)).toBe(atTheCollar);
   });
 });

@@ -23,9 +23,9 @@ const ROTOR = 21;
 const NOSE_DOWN = 0.14;
 
 /** Who comes to see him: Volvic under his parachute, and the police. Both are in the model of the giant. */
-export function createVisitors(model: Object3D, searchlight: SpotLight) {
+export function createVisitors(model: Object3D) {
   const volvic = gather(model, /^Volvic/);
-  const police = createPolice(model, searchlight);
+  const police = createPolice(model);
   const root = new Group();
   root.add(volvic, police.group);
   model.add(root);
@@ -40,11 +40,12 @@ export function createVisitors(model: Object3D, searchlight: SpotLight) {
       volvic.rotation.set(0, falling.face, falling.tilt);
       police.show(moment, screen);
     },
+    carry: police.carry,
     dispose: police.dispose,
   };
 }
 
-function createPolice(model: Object3D, light: SpotLight) {
+function createPolice(model: Object3D) {
   const group = gather(model, /^(Helicopter|Beacons)/);
   const rotor = gather(model, /^Rotor$/);
   rotor.name = 'Rotor';
@@ -58,13 +59,17 @@ function createPolice(model: Object3D, light: SpotLight) {
   const lit = group.getObjectByName('Beacons');
   if (lit instanceof Mesh) lit.material = beacons;
   const beam = createBeam();
-  light.position.set(...LAMP);
-  light.target.position.set(LAMP[0], LAMP[1], LAMP[2] + 1);
-  group.add(rotor, beam, light, light.target);
+  group.add(rotor, beam);
   group.rotation.order = 'YXZ';
 
   return {
     group,
+    /** Takes the searchlight on board. Why not at once: it would leave the scene where it waits, and prepare every shader again. */
+    carry: (light: SpotLight) => {
+      light.position.set(...LAMP);
+      light.target.position.set(LAMP[0], LAMP[1], LAMP[2] + 1);
+      group.add(light, light.target);
+    },
     show: (moment: Pick<Moment, 'place' | 'time' | 'arrived'>, screen: Screen) => {
       const { turn, ...flight } = helicopterAt(moment, screen);
       const { time } = moment;

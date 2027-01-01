@@ -36,11 +36,11 @@ export function createGiant({ collar, words }: Giant) {
 
   return {
     root,
-    searchlight,
     /** Puts on him what the collar did not show. */
     complete: (come: ReturnType<typeof createRest>) => {
       rest = come;
       root.add(rest.root);
+      rest.carry(searchlight);
       const hips = collar.getObjectByName('Hips');
       if (hips) hips.visible = false;
     },

@@ -98,7 +98,7 @@ interface RestProps {
 /** What the collar does not show, which joins him once it can be drawn without holding the page. */
 function Rest({ giant, model, words, lettering, tour }: RestProps) {
   const get = useThree((state) => state.get);
-  const [rest] = useState(() => createRest({ model, words, searchlight: giant.searchlight }));
+  const [rest] = useState(() => createRest({ model, words }));
   usePrints(rest, { words, lettering });
   useEffect(() => {
     let isDiscarded = false;

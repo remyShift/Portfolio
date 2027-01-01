@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { FLOOR } from './body';
 import { readGiantModel } from './giantModel';
 import { createOutfit } from './outfit';
-import { createSearchlight, createVisitors } from './visitors';
+import { createVisitors } from './visitors';
 
 const ROWS = 4;
 const SHOES = 10;
@@ -19,7 +19,7 @@ beforeAll(async () => {
 function visitorsAt(place: number, { aspect, time = 0 }: { aspect: number; time?: number }) {
   const outfit = createOutfit(model);
   outfit.fit(aspect < 1);
-  const visitors = createVisitors(model, createSearchlight());
+  const visitors = createVisitors(model);
   visitors.show({ place, time, arrived: 1 }, { aspect, rows: ROWS });
   visitors.root.updateMatrixWorld(true);
   model.updateMatrixWorld(true);
@@ -64,7 +64,7 @@ it('nobody who flies around him puts a dark spot on his clothes', () => {
 it('everything that flies in is drawn from the first image, or it would stop the scene as it comes', () => {
   const culled: Object3D[] = [];
   const outfit = createOutfit(model);
-  const { root } = createVisitors(outfit.root, createSearchlight());
+  const { root } = createVisitors(outfit.root);
   root.traverse((part) => {
     if (part instanceof Mesh && part.frustumCulled) culled.push(part);
   });
