@@ -2,7 +2,7 @@ import { readStored, store } from '@/lib/browserStorage';
 import { createObservable, type Observed } from '@/scene/observable';
 
 /** The colours of the line, each with its waves. The first is the one that the page opens with. */
-export const COLOURS = ['silver', 'sky', 'bubble'] as const;
+export const COLOURS = ['silver', 'glass', 'bubble'] as const;
 
 export type Colour = (typeof COLOURS)[number];
 

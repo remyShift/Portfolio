@@ -10,6 +10,7 @@ import type { Look } from '../looks';
 import type { Visit } from '../visit';
 import InflatedLine from './InflatedLine';
 import { createRoom, createSun } from './studio';
+import { scrolledOnWall, WALL_DEPTH } from './wall';
 import { createWaves } from './waves';
 
 extend({ Mesh, PlaneGeometry });
@@ -33,7 +34,7 @@ export default function HelloScene({ visit, look, onFailure }: HelloSceneProps) 
     <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
       <Studio room={look.room} shadow={look.shadow} />
       <Wall look={look.wall} />
-      <InflatedLine visit={visit} look={look.line} />
+      <InflatedLine visit={visit} look={look} />
       <Arrival />
     </SceneCanvas>
   );
@@ -56,7 +57,6 @@ function Studio({ room, shadow }: Pick<Look, 'room' | 'shadow'>) {
   );
 }
 
-const WALL_DEPTH = -0.75;
 // Past each edge of the screen: a shadow gets lighter where the wall ends.
 const MARGIN = 3;
 
@@ -70,7 +70,7 @@ function Wall({ look }: { look: Look['wall'] }) {
     invalidate();
   }, [waves, look, invalidate]);
   const { width, height } = useThree(({ viewport, camera }) => viewport.getCurrentViewport(camera, [0, 0, WALL_DEPTH]));
-  useFrame(({ size }) => waves.scrollTo((window.scrollY / size.height) * height));
+  useFrame((state) => waves.scrollTo(scrolledOnWall(state)));
 
   return (
     <mesh material={waves.material} position-z={WALL_DEPTH} receiveShadow>
