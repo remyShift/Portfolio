@@ -50,7 +50,7 @@ export function createRoom({ model, onPicture }: Furniture) {
     pictures: pictures.hits,
     show: (moment: Moment, view: View) => {
       const { place, floating } = moment;
-      const { x, y, scale, halfWidth } = standIn(frameAt(place, view), view);
+      const { x, y, scale, ...reach } = standIn(frameAt(place, view), view);
       const { tip, turn, lean } = driftAt(moment);
       avatar.rotation.set(tip, turn, lean, 'YXZ');
       avatar.position.set(x, y + scale * BOBBING.reach * Math.sin(BOBBING.pace * floating), 0);
@@ -58,7 +58,7 @@ export function createRoom({ model, onPicture }: Furniture) {
 
       around.group.position.set(x, y, 0);
       around.group.scale.setScalar(scale);
-      around.show(moment, halfWidth);
+      around.show(moment, reach);
 
       const scan = scanAt(place);
       const height = y + scale * heightOfLine(scan);
@@ -78,9 +78,9 @@ function createSurroundings(onPicture: () => void) {
   const volvic = createVolvic();
   const group = new Group();
   group.add(pictures.group, volvic.cat);
-  const show = (moment: Moment, halfWidth: number) => {
+  const show = (moment: Moment, { halfWidth, left }: { halfWidth: number; left: number }) => {
     pictures.show(moment, halfWidth);
-    volvic.float(moment, halfWidth);
+    volvic.float(moment, left);
   };
   return { around: { group, show }, pictures, volvic };
 }
@@ -94,6 +94,8 @@ function standIn({ x, y, height }: Frame, { camera, screen }: View) {
     x: (x - screen.width / 2) * pixel,
     y: (screen.height / 2 - y) * pixel - MIDDLE * scale,
     scale,
+    // How far the sides of the screen are from its middle, and its left one from the avatar. In the units of the avatar.
     halfWidth: ((screen.width / 2) * pixel) / scale,
+    left: (x * pixel) / scale,
   };
 }

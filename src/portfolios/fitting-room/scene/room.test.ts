@@ -6,18 +6,21 @@ import { readAvatarModel, readModel } from './avatarModel';
 import { createRoom } from './room';
 
 const LAPTOP = { width: 1440, height: 900 };
-const onALaptop = { screen: LAPTOP, topOfWords: () => 0 };
+/** Almost a square, where the avatar leaves the middle to the words. */
+const HALF_A_MONITOR = { width: 960, height: 1040 };
 
 let model: Object3D;
+let cat: Object3D;
 let outfitAfterKasten: Object3D;
 
-function showRoom(place: number) {
-  const camera = new PerspectiveCamera(28, LAPTOP.width / LAPTOP.height);
+function showRoom(place: number, screen = LAPTOP) {
+  const camera = new PerspectiveCamera(28, screen.width / screen.height);
   camera.position.z = 12;
   camera.updateMatrixWorld();
   const room = createRoom({ model, onPicture: () => undefined });
   room.hangUp('e-commerce', outfitAfterKasten);
-  room.show({ place, floating: 0, adrift: 0 }, { camera, ...onALaptop });
+  room.welcomeVolvic(cat);
+  room.show({ place, floating: 0, adrift: 0 }, { camera, screen, topOfWords: () => 0 });
   room.root.updateMatrixWorld(true);
   return { room, camera };
 }
@@ -31,6 +34,7 @@ function heightsOnScreen(object: Object3D, camera: PerspectiveCamera) {
 describe('the room', () => {
   beforeAll(async () => {
     model = await readAvatarModel();
+    cat = await readModel('/models/volvic-afloat.glb');
     outfitAfterKasten = await readModel(modelOfOutfit('e-commerce'));
   });
 
@@ -42,6 +46,12 @@ describe('the room', () => {
     expect(bottom).toBeGreaterThan(-1);
     expect(top).toBeLessThan(1);
     expect(top - bottom).toBeGreaterThan(1);
+  });
+
+  it('keeps the whole cat on a screen where the avatar is not in the middle', () => {
+    const { camera } = showRoom(0, HALF_A_MONITOR);
+
+    expect(new Box3().setFromObject(cat).min.project(camera).x).toBeGreaterThan(-1);
   });
 
   it('hides the line of the scanner at a stop', () => {

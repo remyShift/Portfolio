@@ -8,8 +8,8 @@ const PLACE = new Vector3(-1.95, -1.75, 1.2);
 /** Where he has gone on the way to the first project, in stops, and how far that is: out of the widest screen. */
 const GONE = 0.6;
 const AWAY = 7;
-// Half of him, from his nose to his tail, and a little air.
-const HALF_OF_HIM = 1.42;
+// Half of him, from his nose to his tail, and the air he needs for being closer than the avatar.
+const HALF_OF_HIM = 1.7;
 const ALL_OF_HIM = new Sphere(new Vector3(), 3);
 
 /** How a bone goes back and forth. In radians, and in radians by second. */
@@ -52,13 +52,13 @@ export function createVolvic() {
         cat.remove(model);
       };
     },
-    /** `halfWidth` is that of the screen, in the units of the avatar. */
-    float: ({ place, floating, adrift }: Moment, halfWidth: number) => {
+    /** `left` is how far the left side of the screen is, in the units of the avatar. */
+    float: ({ place, floating, adrift }: Moment, left: number) => {
       const astray = (pace: number) => adrift * Math.sin(pace * (floating + ALREADY_ADRIFT));
       cat.visible = place < GONE;
       cat.scale.setScalar(SIZE);
       cat.position.copy(PLACE);
-      cat.position.x = Math.max(cat.position.x, HALF_OF_HIM * SIZE - halfWidth);
+      cat.position.x = Math.max(cat.position.x, HALF_OF_HIM * SIZE - left);
       cat.position.x -= AWAY * MathUtils.smoothstep(place, 0, GONE);
       cat.position.y += 0.1 * Math.sin(0.9 * floating + 2) + 0.35 * astray(0.5);
       cat.rotation.set(
