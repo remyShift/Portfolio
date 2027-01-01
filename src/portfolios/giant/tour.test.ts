@@ -46,6 +46,19 @@ describe('the way down the giant', () => {
     expect(tour.moment().swing).toBeGreaterThan(0);
   });
 
+  it('lets who flies around him come little by little, once he is there', () => {
+    const tour = createTour(DESCENT);
+    tour.startAt(0);
+    expect(tour.moment().arrived).toBe(0);
+
+    tour.advance(0.5);
+    expect(tour.moment().arrived).toBeGreaterThan(0);
+    expect(tour.moment().arrived).toBeLessThan(1);
+
+    tour.advance(LONG_ENOUGH);
+    expect(tour.moment().arrived).toBe(1);
+  });
+
   it('goes from stop to stop at once, and holds still, for who prefers less motion', () => {
     const tour = createTour(DESCENT);
     tour.startAt(0);
@@ -54,8 +67,20 @@ describe('the way down the giant', () => {
     tour.followScroll(0.9);
     tour.advance(ONE_IMAGE);
 
-    expect(tour.moment()).toEqual({ place: 1, swing: 0, time: 0 });
+    expect(tour.moment()).toEqual({ place: 1, swing: 0, time: 0, arrived: 1 });
     expect(tour.isMoving()).toBe(false);
+  });
+
+  it('keeps who flies around him there when the visitor asks for motion again', () => {
+    const tour = createTour(DESCENT);
+    tour.startAt(0);
+    tour.preferLessMotion(true);
+    tour.advance(ONE_IMAGE);
+
+    tour.preferLessMotion(false);
+    tour.advance(ONE_IMAGE);
+
+    expect(tour.moment().arrived).toBe(1);
   });
 
   it('lifts what the visitor points at, and tells the scene', () => {

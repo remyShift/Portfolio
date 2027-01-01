@@ -1,4 +1,4 @@
-import { Box3, type Object3D } from 'three';
+import { Box3, Mesh, type Object3D } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { FLOOR } from './body';
 import { readGiantModel } from './giantModel';
@@ -20,7 +20,7 @@ function visitorsAt(place: number, { aspect, time = 0 }: { aspect: number; time?
   const outfit = createOutfit(model);
   outfit.fit(aspect < 1);
   const visitors = createVisitors(model);
-  visitors.show({ place, time }, { aspect, rows: ROWS });
+  visitors.show({ place, time, arrived: 1 }, { aspect, rows: ROWS });
   visitors.root.updateMatrixWorld(true);
   model.updateMatrixWorld(true);
   const find = (name: string) => (visitors.root.getObjectByName(name) ?? model.getObjectByName(name))!;
@@ -59,4 +59,15 @@ it('nobody who flies around him puts a dark spot on his clothes', () => {
 
   // With the shadows of this scene, what receives one throws one too.
   for (const { castShadow, receiveShadow } of visitors) expect(castShadow || receiveShadow).toBe(false);
+});
+
+it('everything that flies in is drawn from the first image, or it would stop the scene as it comes', () => {
+  const culled: Object3D[] = [];
+  const outfit = createOutfit(model);
+  const { root } = createVisitors(outfit.root);
+  root.traverse((part) => {
+    if (part instanceof Mesh && part.frustumCulled) culled.push(part);
+  });
+
+  expect(culled).toEqual([]);
 });
