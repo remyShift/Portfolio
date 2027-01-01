@@ -8,7 +8,6 @@ import argparse
 import pickle
 import re
 import sys
-from hashlib import sha256
 from pathlib import Path
 from zlib import crc32
 
@@ -286,9 +285,7 @@ def write(path, pieces):
         export_animations=False,
     )
     make_lighter(path, colours_on=255)
-    # The site asks for it with this version, in `src/portfolios/giant/model.ts`: a browser keeps the file for good.
-    version = sha256(path.read_bytes()).hexdigest()[:8]
-    print(f"{path.name}: {path.stat().st_size / 1000:.0f} kB, version {version}")
+    print(f"{path.name}: {path.stat().st_size / 1000:.0f} kB")
 
 
 main()

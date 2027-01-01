@@ -31,7 +31,7 @@ The words come first: the page is its text version, in the order of the clothes.
 - The clothes are those of Rémy, from photographs that he gives. They stay out of the repository, which is public.
 - What the visitor sees of the giant is decided by the domain, from the scroll: which piece of clothing is in view, how far the zip is open. It is plain TypeScript, built with tests (ADR 0004).
 - The model weighs 5.9 MB, 3.5 MB once compressed, and comes in two files. `giant.glb` holds what the collar shows, a quarter of it, and the page asks for it before the code of the scene. `giant-rest.glb` comes after the first image: until then the visitor stays at the collar, wherever the page is scrolled, and who flies around him is not there. In one file, Rémy still found him long to appear. The top of the jeans is in both: a phone shows it at the collar.
-- Their addresses carry a version, made from what they hold, and a browser keeps them for good (`vercel.json`): the next visit asks for nothing. A test refuses a model whose version did not follow.
+- A browser keeps both until they change (ADR 0020): the next visit asks for nothing.
 - The page shows a picture of him from the same place until he comes, half a second after the page on a slow connection: without it, Rémy found him long to appear. The picture has to be taken again when the jacket changes.
 - Who flies around him throws no shadow on him: most of the time nobody is in view to explain a dark spot on his clothes.
 - The city is read from any screen: a screen that is nearly square is framed as a phone, and the name of Lyon stands in red letters where each one sees it. Rémy did not recognise it from Fourvière and the towers alone.
