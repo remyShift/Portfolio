@@ -59,7 +59,7 @@ export default function FittingRoomStage({ words }: { words: Translated<StageWor
       </p>
       <TextVersion room={room} title={title} tour={tour} wordsOnScreen={wordsOnScreen} />
       <div
-        className={`${OVER_THE_ROOM} fixed inset-x-0 bottom-[env(safe-area-inset-bottom)] flex justify-between gap-x-6 px-4 md:px-8 noscript:hidden`}
+        className={`${OVER_THE_ROOM} stage:bottom-[env(safe-area-inset-bottom)] flex justify-between gap-x-6 noscript:hidden`}
       >
         {!isUnavailable && <GravitySwitch tour={tour} label={room.weightless} />}
         <MusicButton music={music} labels={room.music} />
