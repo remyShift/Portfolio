@@ -8,19 +8,23 @@ A trap beat plays behind, once the visitor asks for it. Like the music of the ot
 
 The words are in the HTML, in `TextVersion.tsx`, in the order of the visit (ADR 0002). They say what the avatar wears too: it is part of what the page tells. The same words are laid over the scene, where only those of the stop in view show, and the focus of the keyboard brings its stop. Without the scene, or without JavaScript, they are a page to read.
 
-The scene is drawn with React Three Fiber (ADR 0006). The avatar is made in Blender (`models/avatar`): the free body of MakeHuman, set after photos of Rémy, and clothes that fell on it in a cloth simulation. His head will come from a scan, and has a face close to his until then. The whole model stays within 1 MB compressed. One body wears the garments of every outfit, which bend with its joints. The line of the scanner is a plane that cuts the materials of the two outfits, each on its side.
+The scene is drawn with React Three Fiber (ADR 0006). The avatar is made in Blender (`models/avatar`): the free body of MakeHuman, set after photos of Rémy, and clothes that fell on it in a cloth simulation. His head will come from a scan, and has a face close to his until then. One body wears the garments of every outfit, which bend with its joints. The avatar comes dressed for the first stop, and each other outfit is a file of its own. `rack.ts` loads it as the visitor comes near its stop, and frees it once they are past the next one, because a phone could not hold them all. The avatar keeps what it wears until the next outfit is there. The avatar and each outfit stay within 1 MB compressed.
+
+The folds come from Blender, and stay as they fell. The weight is added in the page: springs hold the hem of the top, the sleeves and the ends of the trousers, which trail behind the body, hang towards the ground when a leg is raised, and swell once gravity is off. The graphics card bends each garment from those five springs. The line of the scanner is a plane that cuts the materials of the two outfits, each on its side.
 
 ## Considered Options
 
 - **The avatar in the clothes of a giant that the page climbs down:** kept, but as another portfolio (ADR 0016).
 - **A scan of Rémy, dressed:** rejected. The body and the clothes come as one skin, so an outfit cannot be changed: each would be a scan of its own, in the same pose, and too heavy for a phone. Rémy chose a sculpture, with a scan of his head only.
 - **A body sculpted by a script from rough shapes:** built first, then replaced. Its arms were right, but nobody would have known Rémy in it, and its clothes looked inflated. Rémy asked for Blender, to work on the likeness image after image.
+- **A simulation of the cloth in the page:** rejected. Eight thousand points that push each other and the body would take a phone all the time it has for an image.
+- **All the outfits in one model:** rejected. It would be 4 MB compressed before the first image.
 - **A recording for the music:** rejected, as for the convenience store (ADR 0013). It weighs far more than notes, and its rights would have to be bought.
 
 ## Consequences
 
-- A new project is one more stop, and needs its outfit: TypeScript refuses a stop without one, and a test refuses one without its words.
-- The outfit of his name is his own. The others are those of the mock-up until theirs are made.
+- A new project is one more stop, and needs its outfit: TypeScript refuses a stop without one, and a test refuses one without its words or its model.
+- All the clothes are those of Rémy, after his photos.
 - An arm is never raised over its shoulder: its sleeve would tear. The elbow does the rest.
 - The portfolio is built in production, at its own address, before the wheel can give it, as the pile was (ADR 0011).
 - The avatar never stops floating, so the scene draws at every image while the tab is in view, except for a visitor who asked for less motion.

@@ -14,7 +14,7 @@ describe('the projects of the fitting room', () => {
       name: 'Enigma',
       dates: 'octobre 2023 - février 2024',
       stack: 'Lua',
-      outfit: expect.stringContaining('gobelin'),
+      outfit: expect.stringContaining('Thug Club'),
     });
   });
 });

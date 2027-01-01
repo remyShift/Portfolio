@@ -11,6 +11,7 @@ import { useReflections } from '@/scene/useReflections';
 import type { WordsOnScreen } from '../controls/wordsOnScreen';
 import type { Tour } from '../tour';
 import { createRoom } from './room';
+import { useOutfits } from './useOutfits';
 import { usePressedPictures } from './usePressedPictures';
 
 const SCENE_OPTIONS = {
@@ -65,12 +66,14 @@ function Avatar({ model, tour, wordsOnScreen }: AvatarProps) {
     // Why: the line of the scanner cuts the clothes, each on its side.
     Object.assign(get().gl, { localClippingEnabled: true });
   }, [get]);
+  const outfits = useOutfits(room);
   usePressedPictures(tour, room);
   useSceneArrival();
 
   useFrame(({ camera, size }, elapsed) => {
     if (!(camera instanceof PerspectiveCamera)) return;
     tour.advance(Math.min(elapsed, LONGEST_FRAME));
+    outfits.prepare(tour.moment().place);
     room.show(tour.moment(), { camera, screen: size, topOfWords: wordsOnScreen.topOf });
     if (tour.isMoving()) invalidate();
   });

@@ -22,7 +22,7 @@ const MIDDLE = 0.45;
 const BOBBING = { reach: 0.09, pace: 0.8 };
 
 interface Furniture {
-  /** The avatar and its clothes. */
+  /** The avatar, in its first outfit. */
   model: Object3D;
   onPicture: () => void;
 }
@@ -32,18 +32,20 @@ export function createRoom({ model, onPicture }: Furniture) {
   const skeleton = createSkeleton();
   const hanger = createHanger(skeleton, model);
   createSkin(hanger);
-  const wardrobe = createWardrobeOnBody(skeleton, hanger);
+  const wardrobe = createWardrobeOnBody(skeleton, model);
   const scanLine = createScanLine();
   const lighting = createLights();
   const pictures = createPictures({ onPicture });
   const { line } = scanLine;
   const root = new Group();
+  let shownAt = 0;
   root.add(skeleton.root, pictures.group, line, lighting.lights);
 
   return {
     root,
     avatar: skeleton.root,
     line,
+    hangUp: wardrobe.hangUp,
     /** The pictures of the projects, in the order of the visit. */
     pictures: pictures.hits,
     show: (moment: Moment, view: View) => {
@@ -53,14 +55,17 @@ export function createRoom({ model, onPicture }: Furniture) {
       skeleton.root.position.set(x, y + scale * BOBBING.reach * Math.sin(BOBBING.pace * floating), 0);
       skeleton.root.scale.setScalar(scale);
 
+      // Why not the time of the image: for those who want less motion, the avatar does not float, nor its clothes.
+      wardrobe.flutter({ gravity: 1 - moment.adrift, time: floating }, floating - shownAt);
+      shownAt = floating;
+
       pictures.group.position.set(x, y, 0);
       pictures.group.scale.setScalar(scale);
       pictures.show(moment, halfWidth);
 
       const scan = scanAt(place);
       const height = y + scale * heightOfLine(scan);
-      wardrobe.wear(scan, height);
-      line.visible = scan.phase === 'scanning';
+      line.visible = wardrobe.wear(scan, height).phase === 'scanning';
       line.position.set(x, height, 0);
       line.scale.setScalar(scale);
     },
