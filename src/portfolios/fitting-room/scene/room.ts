@@ -2,6 +2,7 @@ import { Group, MathUtils, type Object3D, type PerspectiveCamera } from 'three';
 import { scanAt } from '../scanner';
 import type { Moment } from '../tour';
 import { type Frame, frameAt, type RoomOnScreen } from './framing';
+import { createHanger } from './hangModel';
 import { createLights } from './lights';
 import { createPictures } from './pictures';
 import { poseAt } from './poses';
@@ -15,13 +16,13 @@ export interface View extends RoomOnScreen {
 }
 
 // In the units of the avatar, from its feet to its raised hands, and the middle of it from its hips.
-const HEIGHT = 6.3;
-const MIDDLE = 0.35;
+const HEIGHT = 6.6;
+const MIDDLE = 0.45;
 /** How far it goes up and down as it floats, and how fast. */
 const BOBBING = { reach: 0.09, pace: 0.8 };
 
 interface Furniture {
-  /** Of the skin of the avatar. */
+  /** The avatar and its clothes. */
   model: Object3D;
   onPicture: () => void;
 }
@@ -29,8 +30,9 @@ interface Furniture {
 /** The avatar in the room, its clothes, and the line that changes them. */
 export function createRoom({ model, onPicture }: Furniture) {
   const skeleton = createSkeleton();
-  const skin = createSkin(skeleton, { model, onPicture });
-  const wardrobe = createWardrobeOnBody(skeleton);
+  const hanger = createHanger(skeleton, model);
+  createSkin(hanger);
+  const wardrobe = createWardrobeOnBody(skeleton, hanger);
   const scanLine = createScanLine();
   const lighting = createLights();
   const pictures = createPictures({ onPicture });
@@ -62,7 +64,7 @@ export function createRoom({ model, onPicture }: Furniture) {
       line.position.set(x, height, 0);
       line.scale.setScalar(scale);
     },
-    dispose: () => [skin, wardrobe, scanLine, pictures, lighting].forEach((part) => part.dispose()),
+    dispose: () => [hanger, wardrobe, scanLine, pictures, lighting].forEach((part) => part.dispose()),
   };
 }
 

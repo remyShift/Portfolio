@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { poseAt } from './poses';
+import { LEVEL, poseAt } from './poses';
 import { STOPS } from '../stops';
 
 const still = (place: number) => poseAt({ place, floating: 0, adrift: 0 });
@@ -39,6 +39,20 @@ describe('the pose of the avatar', () => {
       expect(still(place).tip).toBe(0);
       expect(Math.abs(adrift.tip)).toBeGreaterThan(0.4);
       expect(Math.abs(adrift.lean - still(place).lean)).toBeGreaterThan(0.4);
+    },
+  );
+
+  it.each(STOPS)(
+    'never raises an arm over its shoulder, even without gravity, where its sleeve would tear: %s',
+    (stop) => {
+      const seconds = Array.from({ length: 120 }, (_, second) => second);
+
+      const shoulders = seconds.flatMap((floating) => {
+        const { leftShoulder, rightShoulder } = poseAt({ place: STOPS.indexOf(stop), floating, adrift: 1 });
+        return [leftShoulder, rightShoulder];
+      });
+
+      expect(Math.max(...shoulders)).toBeLessThanOrEqual(LEVEL);
     },
   );
 });

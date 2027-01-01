@@ -1,8 +1,10 @@
 import type { Stop } from './stops';
 
-interface Garment<Cut extends string> {
+export interface Garment<Cut extends string = string> {
   cut: Cut;
   color: string;
+  /** As in the pictures of the model: the colour only says which one it is. */
+  isPrinted?: true;
 }
 
 /** What the avatar wears, from head to toe. */
@@ -16,10 +18,10 @@ export interface Outfit {
 /** That of his name is his own. The others are those of the mock-up, until his own take their place. */
 const WARDROBE: Record<Stop, Outfit> = {
   name: {
-    headwear: { cut: 'cap', color: '#141416' },
-    top: { cut: 'tee', color: '#1d1d21' },
-    trousers: { cut: 'baggy', color: '#17171a' },
-    shoes: { cut: 'sneakers', color: '#ff2f4d' },
+    headwear: { cut: 'cap', color: '#141416', isPrinted: true },
+    top: { cut: 'tee', color: '#1d1d21', isPrinted: true },
+    trousers: { cut: 'baggy', color: '#26262b', isPrinted: true },
+    shoes: { cut: 'sneakers', color: '#1f5fd0', isPrinted: true },
   },
   kasten: {
     headwear: { cut: 'cap', color: '#17130f' },
