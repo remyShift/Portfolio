@@ -27,8 +27,8 @@
   },
   "colours": {
     "legend": "Colour",
-    "silver": "Silver on orange",
     "glass": "Liquid glass on navy",
+    "silver": "Silver on orange",
     "bubble": "Bubble on metal"
   },
   "projects": {

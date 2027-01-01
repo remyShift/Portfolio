@@ -48,13 +48,13 @@ describe('the page of the greeting', () => {
     const user = userEvent.setup();
     render(page);
     const { hello, otherLanguage, wheel } = WORDS.fr;
-    const [silver] = screen.getAllByRole('radio');
+    const [opening] = screen.getAllByRole('radio');
 
     for (const control of [
       screen.getByRole('link', { name: wheel }),
       screen.getByRole('link', { name: otherLanguage }),
       screen.getByRole('button', { name: hello.menu.open }),
-      silver,
+      opening,
     ]) {
       await user.tab();
       expect(control).toHaveFocus();
@@ -117,12 +117,12 @@ describe('the page of the greeting', () => {
     const user = userEvent.setup();
     render(page);
     const colours = within(screen.getByRole('group', { name: WORDS.fr.hello.colours.legend }));
-    expect(colours.getByRole('radio', { name: WORDS.fr.hello.colours.silver })).toBeChecked();
+    expect(colours.getByRole('radio', { name: WORDS.fr.hello.colours.glass })).toBeChecked();
 
-    await user.click(colours.getByRole('radio', { name: WORDS.fr.hello.colours.glass }));
+    await user.click(colours.getByRole('radio', { name: WORDS.fr.hello.colours.silver }));
 
-    expect(screen.getByRole('main')).toHaveAttribute('data-colour', 'glass');
-    expect(localStorage.getItem('hello-colour')).toBe('glass');
+    expect(screen.getByRole('main')).toHaveAttribute('data-colour', 'silver');
+    expect(localStorage.getItem('hello-colour')).toBe('silver');
   });
 
   it('names the language of the word that is written, for who sees it', () => {
