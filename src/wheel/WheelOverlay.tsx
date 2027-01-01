@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useCallback, useState } from 'react';
 import { useLanguage } from '@/language/useLanguage';
+import { modelAddress } from '@/lib/modelAddress';
 import SceneBoundary from '@/scene/SceneBoundary';
 import { useObservable } from '@/scene/useObservable';
 import { PATIENCE } from './arrival';
@@ -75,7 +76,7 @@ function WheelPicture({ draw }: Pick<WheelOverlayProps, 'draw'>) {
       <link
         rel="preload"
         as="fetch"
-        href={WHEEL_MODEL}
+        href={modelAddress(WHEEL_MODEL)}
         crossOrigin="anonymous"
         media="(prefers-reduced-motion: no-preference)"
       />
