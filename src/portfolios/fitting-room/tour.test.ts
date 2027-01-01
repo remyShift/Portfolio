@@ -100,6 +100,54 @@ describe('the tour of the fitting room', () => {
     expect(tour.isMoving()).toBe(false);
   });
 
+  it('follows little by little what the visitor points at, then looks ahead again', () => {
+    const tour = createTour();
+
+    tour.lookAt({ x: 1, y: -1 });
+    tour.advance(ONE_IMAGE);
+    expect(tour.moment().gaze.x).toBeGreaterThan(0);
+    expect(tour.moment().gaze.x).toBeLessThan(0.5);
+    tour.advance(LONG_ENOUGH);
+    expect(tour.moment().gaze).toEqual({ x: 1, y: -1 });
+
+    tour.lookAt({ x: 0, y: 0 });
+    tour.advance(LONG_ENOUGH);
+    expect(tour.moment().gaze).toEqual({ x: 0, y: 0 });
+  });
+
+  it('follows nothing for who prefers less motion', () => {
+    const tour = createTour();
+    tour.preferLessMotion(true);
+
+    tour.lookAt({ x: 1, y: 1 });
+    tour.advance(ONE_IMAGE);
+
+    expect(tour.moment().gaze).toEqual({ x: 0, y: 0 });
+  });
+
+  it('comes in when the page opens at the start, little by little', () => {
+    const tour = createTour();
+    tour.startAt(0);
+    expect(tour.moment().entered).toBe(0);
+
+    tour.advance(0.5);
+    expect(tour.moment().entered).toBeGreaterThan(0);
+    expect(tour.moment().entered).toBeLessThan(1);
+    tour.advance(LONG_ENOUGH);
+    expect(tour.moment().entered).toBe(1);
+  });
+
+  it('is already there when the page opens further, or for who prefers less motion', () => {
+    const [further, still] = [createTour(), createTour()];
+    further.startAt(scrollOf('kasten'));
+    still.startAt(0);
+    still.preferLessMotion(true);
+    still.advance(ONE_IMAGE);
+
+    expect(further.moment().entered).toBe(1);
+    expect(still.moment().entered).toBe(1);
+  });
+
   it('tells when there is something new to draw', () => {
     const tour = createTour();
     let changes = 0;

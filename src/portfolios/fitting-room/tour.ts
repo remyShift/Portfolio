@@ -13,10 +13,26 @@ export interface Moment {
   floating: number;
   /** From 0, held by gravity, to 1, let go. */
   adrift: number;
+  /** What the avatar is turned to. Nothing in particular is at the middle. */
+  gaze: Direction;
+  /** From 0, when the page opens, to 1, once the avatar has come in. */
+  entered: number;
 }
+
+/** From the middle of the screen: 1 is its right edge, and its top one. */
+export interface Direction {
+  x: number;
+  y: number;
+}
+
+const AHEAD: Direction = { x: 0, y: 0 };
+/** An avatar that has come in, and that nothing moves. */
+export const AT_REST: Moment = { place: 0, floating: 0, adrift: 0, gaze: AHEAD, entered: 1 };
 
 // Slow: things leave their place as in the weightless room of a space station.
 const LETTING_GO = 1.6;
+/** In seconds. */
+const ENTRANCE = 1.8;
 
 /** Where the visitor is in the fitting room. */
 export interface Tour extends Omit<Itinerary<Stop>, 'place' | 'scrolledPlace' | 'askToScroll'> {
@@ -26,6 +42,8 @@ export interface Tour extends Omit<Itinerary<Stop>, 'place' | 'scrolledPlace' | 
   goBack: () => void;
   hasGravity: Observed<boolean>;
   switchGravity: (isOn: boolean) => void;
+  /** The visitor points there. */
+  lookAt: (direction: Direction) => void;
   /** Lets some seconds go by. */
   advance: (elapsed: number) => void;
   /** Whether the next image differs from this one. */
@@ -38,8 +56,9 @@ export function createTour(): Tour {
   const changes = createListeners<void>();
   const itinerary = createItinerary(STOP_LINE, changes.tell);
   const { prefersLessMotion } = itinerary;
-  let place = itinerary.place();
-  let floating = 0;
+  let { place, floating, gaze } = AT_REST;
+  let pointedAt = AHEAD;
+  let entered = 0;
   const hasGravity = createObservable(true);
   let drift: Moving = { position: 0, speed: 0 };
 
@@ -48,8 +67,10 @@ export function createTour(): Tour {
     startAt: (scrolled) => {
       itinerary.startAt(scrolled);
       place = itinerary.place();
+      // Why: what it comes in with would hide the words of another stop.
+      if (place > 0) entered = 1;
     },
-    moment: () => ({ place, floating, adrift: drift.position }),
+    moment: () => ({ place, floating, adrift: drift.position, gaze, entered }),
     goFurther: () => itinerary.goTo(STOP_LINE.after(itinerary.scrolledPlace())),
     goBack: () => itinerary.goTo(STOP_LINE.before(itinerary.scrolledPlace())),
     hasGravity,
@@ -57,11 +78,17 @@ export function createTour(): Tour {
       hasGravity.set(isOn);
       changes.tell();
     },
+    lookAt: (direction) => {
+      pointedAt = direction;
+    },
     advance: (elapsed) => {
       const spent = prefersLessMotion() ? Infinity : elapsed;
       place = approach(place, itinerary.place(), spent);
       drift = springAfter(drift, { target: hasGravity.get() ? 0 : 1, stiffness: LETTING_GO }, spent);
-      if (!prefersLessMotion()) floating += elapsed;
+      entered = Math.min(1, entered + spent / ENTRANCE);
+      if (prefersLessMotion()) return;
+      floating += elapsed;
+      gaze = { x: approach(gaze.x, pointedAt.x, elapsed), y: approach(gaze.y, pointedAt.y, elapsed) };
     },
     isMoving: () => !prefersLessMotion(),
     onChange: changes.listen,

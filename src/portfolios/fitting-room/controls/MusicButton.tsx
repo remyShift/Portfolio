@@ -1,22 +1,26 @@
 import type { Music } from '@/lib/music/music';
 import { useObservable } from '@/scene/useObservable';
 import type { RoomWords } from '../roomWords';
+import { playMusic } from './playMusic';
 import { PILL } from './styles';
+import { useHasBeenHeard } from './useHasBeenHeard';
 
 interface MusicButtonProps {
   music: Music;
   labels: RoomWords['music'];
 }
 
-/** Starts the music, which waits for a press, and stops it. */
+/** Starts the music, which waits for a press, and stops it. With a mouse, `SoundInvitation` offers it first: only the keyboard finds the button until then. */
 export default function MusicButton({ music, labels }: MusicButtonProps) {
   const isHeard = useObservable(music.state) !== 'silent';
-  const toggle = () => {
-    music.switchTo(!isHeard);
-    if (!isHeard) music.start();
-  };
+  const hasBeenHeard = useHasBeenHeard(music);
+  const toggle = () => (isHeard ? music.switchTo(false) : playMusic(music));
   return (
-    <button type="button" onClick={toggle} className={`${PILL} ${isHeard ? '' : 'bg-scan'} cursor-pointer`}>
+    <button
+      type="button"
+      onClick={toggle}
+      className={`${PILL} ${isHeard ? '' : 'bg-scan'} ${hasBeenHeard ? '' : 'mouse:not-focus-visible:sr-only'} cursor-pointer`}
+    >
       <Equalizer isHeard={isHeard} />
       {isHeard ? labels.stop : labels.play}
     </button>

@@ -4,15 +4,19 @@ import type { Moment } from '../tour';
 import { type Frame, frameAt, type RoomOnScreen } from './framing';
 import { driftAt } from './drift';
 import { hangFrom } from './hangModel';
+import { avatarComingIn } from './entrance';
 import { createLights } from './lights';
 import { createPictures } from './pictures';
 import { createScanLine, heightOfLine } from './scanLine';
+import { createPixels } from './pixels';
 import { createSkin } from './skin';
 import { createVolvic } from './volvic';
 import { createWardrobeOnBody } from './wardrobeOnBody';
 
 export interface View extends RoomOnScreen {
   camera: PerspectiveCamera;
+  /** How many dots are drawn for a pixel of the page, on each side. */
+  sharpness: number;
 }
 
 // In the units of the avatar, from its feet to its raised hands, and the middle of it from its hips.
@@ -29,10 +33,8 @@ interface Furniture {
 
 /** The avatar in the room, its clothes, and the line that changes them. */
 export function createRoom({ model, onPicture }: Furniture) {
-  const avatar = new Group();
-  createSkin(hangFrom(model, avatar));
+  const { avatar, wardrobe, pixels, float } = createAvatar(model);
   const { around, pictures, volvic } = createSurroundings(onPicture);
-  const wardrobe = createWardrobeOnBody(avatar, model);
   const scanLine = createScanLine();
   const lighting = createLights();
   const { line } = scanLine;
@@ -45,20 +47,21 @@ export function createRoom({ model, onPicture }: Furniture) {
     line,
     hangUp: wardrobe.hangUp,
     isWorn: wardrobe.isWorn,
+    /** What the pointer leaves on the avatar. */
+    trail: pixels.trail,
     welcomeVolvic: volvic.arrive,
     /** The pictures of the projects, in the order of the visit. */
     pictures: pictures.hits,
     show: (moment: Moment, view: View) => {
-      const { place, floating } = moment;
-      const { x, y, scale, ...reach } = standIn(frameAt(place, view), view);
-      const { tip, turn, lean } = driftAt(moment);
-      avatar.rotation.set(tip, turn, lean, 'YXZ');
-      avatar.position.set(x, y + scale * BOBBING.reach * Math.sin(BOBBING.pace * floating), 0);
-      avatar.scale.setScalar(scale);
+      const { place } = moment;
+      const standing = standIn(frameAt(place, view), view);
+      const { x, y, scale } = standing;
+      float(moment, standing);
+      pixels.show(view.screen, view.sharpness);
 
       around.group.position.set(x, y, 0);
       around.group.scale.setScalar(scale);
-      around.show(moment, reach);
+      around.show(moment, standing);
 
       const scan = scanAt(place);
       const height = y + scale * heightOfLine(scan);
@@ -66,11 +69,41 @@ export function createRoom({ model, onPicture }: Furniture) {
       line.position.set(x, height, 0);
       line.scale.setScalar(scale);
     },
-    dispose: () => [scanLine, pictures, lighting].forEach((part) => part.dispose()),
+    dispose: () => [scanLine, pictures, lighting, pixels].forEach((part) => part.dispose()),
   };
 }
 
 export type Room = ReturnType<typeof createRoom>;
+
+/** The avatar, dressed, with the trail that the pointer leaves on it. */
+function createAvatar(model: Object3D) {
+  const avatar = new Group();
+  createSkin(hangFrom(model, avatar));
+  const { hangUp, ...wardrobe } = createWardrobeOnBody(avatar, model);
+  const pixels = createPixels();
+  pixels.coverWith(avatar);
+
+  return {
+    avatar,
+    pixels,
+    wardrobe: {
+      ...wardrobe,
+      hangUp: (...outfit: Parameters<typeof hangUp>) => {
+        const putAway = hangUp(...outfit);
+        pixels.coverWith(avatar);
+        return putAway;
+      },
+    },
+    float: (moment: Moment, { x, y, scale }: { x: number; y: number; scale: number }) => {
+      const { tip, turn, lean } = driftAt(moment);
+      const coming = avatarComingIn(moment.entered);
+      avatar.visible = coming.size > 0;
+      avatar.rotation.set(tip, turn + coming.turn, lean, 'YXZ');
+      avatar.position.set(x, y + scale * BOBBING.reach * Math.sin(BOBBING.pace * moment.floating), 0);
+      avatar.scale.setScalar(scale * coming.size);
+    },
+  };
+}
 
 /** What floats around the avatar: the pictures of the projects, and Volvic. */
 function createSurroundings(onPicture: () => void) {

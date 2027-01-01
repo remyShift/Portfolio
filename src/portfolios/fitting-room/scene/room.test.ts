@@ -1,9 +1,10 @@
-import { Box3, Object3D, PerspectiveCamera } from 'three';
+import { Box3, Material, Mesh, Object3D, PerspectiveCamera } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { STOPS } from '../stops';
 import { modelOfOutfit } from '../wardrobe';
 import { readAvatarModel, readModel } from './avatarModel';
 import { createRoom } from './room';
+import { AT_REST, type Moment } from '../tour';
 
 /** In the units of the avatar. */
 const HALF_OF_HIS_CHEST = 0.75;
@@ -16,14 +17,14 @@ let model: Object3D;
 let cat: Object3D;
 let outfitAfterKasten: Object3D;
 
-function showRoom(place: number, screen = LAPTOP) {
+function showRoom(place: number, { screen = LAPTOP, ...moment }: Partial<Moment> & { screen?: typeof LAPTOP } = {}) {
   const camera = new PerspectiveCamera(28, screen.width / screen.height);
   camera.position.z = 12;
   camera.updateMatrixWorld();
   const room = createRoom({ model, onPicture: () => undefined });
   room.hangUp('e-commerce', outfitAfterKasten);
   room.welcomeVolvic(cat);
-  room.show({ place, floating: 0, adrift: 0 }, { camera, screen, topOfWords: () => 0 });
+  room.show({ ...AT_REST, place, ...moment }, { camera, screen, sharpness: 1, topOfWords: () => 0 });
   room.root.updateMatrixWorld(true);
   return { room, camera };
 }
@@ -51,14 +52,27 @@ describe('the room', () => {
     expect(top - bottom).toBeGreaterThan(1);
   });
 
+  it('lets the pointer leave its trail on the avatar, and on the outfits that come later', () => {
+    const { room } = showRoom(0);
+    const stuffs: Material[] = [];
+    room.avatar.traverse((part) => part instanceof Mesh && stuffs.push(part.material as Material));
+
+    const plain = new Material().onBeforeCompile;
+    expect(stuffs.filter(({ onBeforeCompile }) => onBeforeCompile === plain)).toEqual([]);
+  });
+
+  it('has nobody yet when the page opens', () => {
+    expect(showRoom(0, { entered: 0 }).room.avatar.visible).toBe(false);
+  });
+
   it('keeps the whole cat on a screen where the avatar is not in the middle', () => {
-    const { camera } = showRoom(0, OLD_MONITOR);
+    const { camera } = showRoom(0, { screen: OLD_MONITOR });
 
     expect(new Box3().setFromObject(cat).min.project(camera).x).toBeGreaterThan(-1);
   });
 
   it.each([OLD_MONITOR, TABLET, LAPTOP])('has the picture of a project beside the avatar at its stop: %o', (screen) => {
-    const { room, camera } = showRoom(STOPS.indexOf('kasten'), screen);
+    const { room, camera } = showRoom(STOPS.indexOf('kasten'), { screen });
     const picture = new Box3().setFromObject(room.pictures[0] ?? new Object3D());
     const aQuarterOfIt = (picture.max.x - picture.min.x) / 4;
 

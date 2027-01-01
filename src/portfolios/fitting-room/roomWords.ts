@@ -47,8 +47,8 @@ export interface RoomWords {
   firstOutfit: string;
   /** Before what the avatar wears. */
   outfitLabel: string;
-  /** Of the button that starts the music, and stops it. */
-  music: { play: string; stop: string };
+  /** Of the button that starts the music, and stops it, and of what follows the mouse until then. */
+  music: { play: string; stop: string; invitation: string };
   /** Of the buttons that lead to each stop, and of the first of them. */
   rail: { label: string; start: string };
   /** Of the button that switches the gravity off. */

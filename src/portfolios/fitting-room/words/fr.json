@@ -64,7 +64,8 @@
   },
   "music": {
     "play": "Mettre le son",
-    "stop": "Couper le son"
+    "stop": "Couper le son",
+    "invitation": "Clique pour mettre le son"
   },
   "rail": {
     "label": "Aller à",

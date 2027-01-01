@@ -3,10 +3,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { STOPS } from '../stops';
 import { readModel } from './avatarModel';
 import { createVolvic } from './volvic';
+import { AT_REST } from '../tour';
 
 const WIDE = 5;
 const PHONE = 2.4;
-const AFLOAT = { place: 0, floating: 0, adrift: 0 };
 
 let model: Object3D;
 
@@ -29,16 +29,39 @@ describe('Volvic, the cat', () => {
   it('floats by the legs of the avatar, on the side that the projects leave free', () => {
     const { cat, float } = setUp();
 
-    float(AFLOAT, WIDE);
+    float(AT_REST, WIDE);
 
     expect(cat.position.x).toBeLessThan(-1.5);
     expect(cat.position.y).toBeLessThan(-1);
   });
 
+  it('comes in from the side once the avatar is there', () => {
+    const { cat, float } = setUp();
+    const at = (floating: number, entered = 1) => {
+      float({ ...AT_REST, floating, entered }, WIDE);
+      return cat.position.x;
+    };
+
+    expect(at(1, 0.5)).toBeLessThan(-WIDE);
+    expect(at(8)).toBeLessThan(-WIDE);
+    expect(at(8.5)).toBeGreaterThan(at(8));
+    expect(at(12)).toBeGreaterThan(-2.5);
+  });
+
+  it('comes in from the side too when his model is late', () => {
+    const { cat, float, arrive } = createVolvic();
+    for (const floating of [3, 8]) float({ ...AT_REST, floating }, WIDE);
+
+    arrive(model);
+    float({ ...AT_REST, floating: 8.1 }, WIDE);
+
+    expect(cat.position.x).toBeLessThan(-WIDE);
+  });
+
   it('stays whole on the screen of a phone', () => {
     const { cat, float } = setUp();
 
-    float(AFLOAT, PHONE);
+    float(AT_REST, PHONE);
 
     expect(new Box3().setFromObject(cat).min.x).toBeGreaterThan(-PHONE);
   });
@@ -46,7 +69,7 @@ describe('Volvic, the cat', () => {
   it('is only there at the start: he has gone before the first project', () => {
     const { cat, float } = setUp();
     const at = (place: number) => {
-      float({ ...AFLOAT, place }, WIDE);
+      float({ ...AT_REST, place }, WIDE);
       return { isThere: cat.visible, right: new Box3().setFromObject(cat).max.x };
     };
 
@@ -59,9 +82,9 @@ describe('Volvic, the cat', () => {
     const { boneNamed, float } = setUp();
     const angles = () => ['tail1', 'tail3', 'frontLeft'].map((name) => boneNamed(name)?.rotation.z ?? NaN);
 
-    float(AFLOAT, WIDE);
+    float(AT_REST, WIDE);
     const before = angles();
-    float({ ...AFLOAT, floating: 0.7 }, WIDE);
+    float({ ...AT_REST, floating: 0.7 }, WIDE);
 
     angles().forEach((angle, index) => expect(angle).not.toBeCloseTo(before[index] ?? NaN, 2));
   });
@@ -70,9 +93,9 @@ describe('Volvic, the cat', () => {
     const { cat, float } = setUp();
     const up = () => new Vector3(0, 1, 0).applyQuaternion(cat.quaternion).y;
 
-    float(AFLOAT, WIDE);
+    float(AT_REST, WIDE);
     expect(up()).toBeGreaterThan(0.95);
-    float({ ...AFLOAT, adrift: 1 }, WIDE);
+    float({ ...AT_REST, adrift: 1 }, WIDE);
 
     expect(up()).toBeLessThan(0.7);
   });

@@ -64,7 +64,8 @@
   },
   "music": {
     "play": "Play music",
-    "stop": "Stop music"
+    "stop": "Stop music",
+    "invitation": "Click to play music"
   },
   "rail": {
     "label": "Go to",

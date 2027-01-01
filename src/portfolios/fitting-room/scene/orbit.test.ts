@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { STOPS } from '../stops';
 import { orbitAt } from './orbit';
+import { AT_REST } from '../tour';
 
 const WIDE = 5;
 const LAST = STOPS.length - 1;
-const at = (place: number, project = 0, halfWidth = WIDE) =>
-  orbitAt(project, { place, floating: 0, adrift: 0 }, halfWidth);
+const at = (place: number, project = 0, halfWidth = WIDE) => orbitAt(project, { ...AT_REST, place }, halfWidth);
 
 describe('the projects around the avatar', () => {
   it.each(PROJECTS_FROM_THE_LATEST)('come beside the avatar at their stop: %s', (project) => {
@@ -55,7 +55,7 @@ describe('the projects around the avatar', () => {
   });
 
   it('drift away and turn over without gravity, each its own way, and stay beside the avatar', () => {
-    const [kasten, next] = [0, 1].map((project) => orbitAt(project, { place: 1, floating: 0, adrift: 1 }, WIDE));
+    const [kasten, next] = [0, 1].map((project) => orbitAt(project, { ...AT_REST, place: 1, adrift: 1 }, WIDE));
 
     expect(Math.abs(kasten!.y - at(1).y)).toBeGreaterThan(0.2);
     expect(Math.abs(kasten!.roll)).toBeGreaterThan(0.2);
@@ -65,7 +65,7 @@ describe('the projects around the avatar', () => {
 
   it('go behind the avatar without gravity, whose arms would cut through them, and not through each other', () => {
     const depths = [...PROJECTS_FROM_THE_LATEST.keys()]
-      .map((project) => orbitAt(project, { place: 1, floating: 0, adrift: 1 }, WIDE))
+      .map((project) => orbitAt(project, { ...AT_REST, place: 1, adrift: 1 }, WIDE))
       .filter(({ size }) => size > 0)
       .map(({ z }) => z)
       .toSorted((one, other) => other - one);

@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { createTrail } from './trail';
+
+const CELL = 10;
+const SCREEN = { width: 200, height: 100 };
+
+function trailOnScreen() {
+  const trail = createTrail(CELL);
+  trail.cover(SCREEN);
+  /** Whether the square under a point of the screen is lit, from its top left. */
+  const heatAt = (x: number, y: number) => {
+    const { columns, rows, heat } = trail.grid();
+    return heat[(rows - 1 - Math.floor(y / CELL)) * columns + Math.floor(x / CELL)] ?? NaN;
+  };
+  return { ...trail, heatAt };
+}
+
+describe('the trail of the pointer', () => {
+  it('lights the squares that the pointer crosses, however fast it goes', () => {
+    const { touch, heatAt } = trailOnScreen();
+
+    touch({ x: 5, y: 50 });
+    touch({ x: 195, y: 50 });
+
+    for (const x of [5, 65, 125, 195]) expect(heatAt(x, 50)).toBeGreaterThan(0);
+    expect(heatAt(100, 5)).toBe(0);
+  });
+
+  it('goes out little by little', () => {
+    const { touch, cool, heatAt } = trailOnScreen();
+    touch({ x: 50, y: 50 });
+    const lit = heatAt(50, 50);
+
+    cool(0.2);
+    expect(heatAt(50, 50)).toBeGreaterThan(0);
+    expect(heatAt(50, 50)).toBeLessThan(lit);
+    cool(3);
+    expect(heatAt(50, 50)).toBe(0);
+  });
+
+  it('starts again from where the pointer comes back', () => {
+    const { touch, lift, heatAt } = trailOnScreen();
+    touch({ x: 5, y: 50 });
+
+    lift();
+    touch({ x: 195, y: 50 });
+
+    expect(heatAt(100, 50)).toBe(0);
+  });
+
+  it('follows the screen when it changes its size', () => {
+    const { cover, grid } = trailOnScreen();
+
+    cover({ width: 400, height: 95 });
+
+    expect(grid()).toMatchObject({ columns: 40, rows: 10 });
+  });
+});

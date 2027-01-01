@@ -3,10 +3,11 @@ import { expect, it, vi } from 'vitest';
 import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { STOPS } from '../stops';
 import { createPictures } from './pictures';
+import { AT_REST } from '../tour';
 
 const show = (place: number) => {
   const pictures = createPictures({ onPicture: () => undefined });
-  pictures.show({ place, floating: 0, adrift: 0 }, 5);
+  pictures.show({ ...AT_REST, place }, 5);
   return pictures;
 };
 

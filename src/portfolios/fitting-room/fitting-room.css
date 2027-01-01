@@ -8,6 +8,8 @@
 @custom-variant upright (@media not all and (min-aspect-ratio: 5/4));
 /* A phone on its side. */
 @custom-variant short (@media (min-aspect-ratio: 5/4) and (max-height: 32rem));
+/* Where an arrow follows the hand, and no finger can touch the screen: a laptop may have both. */
+@custom-variant mouse (@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)));
 /* The words over the scene. Without it, or without JavaScript, they are a page to read. */
 @custom-variant stage {
   @media (scripting: enabled) {

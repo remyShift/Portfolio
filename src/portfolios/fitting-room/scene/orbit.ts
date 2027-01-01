@@ -1,5 +1,6 @@
 import { MathUtils } from 'three';
 import type { Moment } from '../tour';
+import { pictureComingOut } from './entrance';
 
 /** Where a project is around the avatar, in the units of the avatar, from its hips. */
 export interface Orbiting {
@@ -27,9 +28,14 @@ const HALF_A_PICTURE = 1.5;
 const ASTRAY = { y: 0.6, tip: 0.3, roll: 0.6 };
 /** How far back a project goes without gravity: the arms and the legs of the avatar would cut through it. */
 const OUT_OF_REACH = 1.5;
+/** How far the visitor has gone from the start, in stops, when the first picture shows. */
+const FIRST_SEEN = 0.1;
 
 /** The projects go around on a ring that leans: high behind the avatar, and under its feet in front, never over it. */
-export function orbitAt(project: number, { place, floating, adrift }: Moment, right: number): Orbiting {
+export function orbitAt(project: number, moment: Moment, right: number): Orbiting {
+  const { place, floating, adrift, entered } = moment;
+  if (entered < 1 && place < FIRST_SEEN) return pictureComingOut(project, entered, right);
+
   const ahead = project + 1 - place;
   const angle = BESIDE + ahead * FROM_ONE_TO_THE_NEXT;
   const [side, front] = [Math.sin(angle), Math.cos(angle)];
@@ -43,7 +49,7 @@ export function orbitAt(project: number, { place, floating, adrift }: Moment, ri
     turn: -0.24 * side,
     tip: ASTRAY.tip * astray(0.43),
     roll: 0.04 * Math.sin(floating * 0.45 + project * 3) + ASTRAY.roll * astray(0.31),
-    size: MathUtils.smoothstep(place, 0.1, 0.7) * comingAndGoing(ahead),
+    size: MathUtils.smoothstep(place, FIRST_SEEN, 0.7) * comingAndGoing(ahead),
   };
 }
 

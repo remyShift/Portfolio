@@ -14,6 +14,7 @@ import GravityButton from './controls/GravityButton';
 import LanguageLink from './controls/LanguageLink';
 import MusicButton from './controls/MusicButton';
 import RoomBackdrop from './controls/RoomBackdrop';
+import SoundInvitation from './controls/SoundInvitation';
 import StopRail from './controls/StopRail';
 import { useKeys } from './controls/useKeys';
 import WheelLink from './controls/WheelLink';
@@ -64,6 +65,7 @@ export default function FittingRoomStage({ words }: { words: Translated<StageWor
         <MusicButton music={music} labels={room.music} />
         {!isUnavailable && <GravityButton tour={tour} label={room.weightless} />}
       </div>
+      <SoundInvitation music={music} label={room.music.invitation} />
     </>
   );
   return (
