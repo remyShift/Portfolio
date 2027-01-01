@@ -42,6 +42,17 @@ describe('the invitation to play the music', () => {
     expect(music.state.get()).toBe('silent');
   });
 
+  it('leaves alone a button pressed from the keyboard, wherever the mouse rests', async () => {
+    const { user, music, room } = setUp();
+    await user.hover(room);
+
+    await user.tab();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('button', { name: 'Apesanteur' })).toHaveFocus();
+    expect(music.state.get()).toBe('silent');
+  });
+
   it('does not come back once the visitor has stopped the music', async () => {
     const { user, music, room } = setUp();
     await user.click(room);

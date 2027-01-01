@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import type { Music } from '@/lib/music/music';
 import { playMusic } from './playMusic';
 import { useHasBeenHeard } from './useHasBeenHeard';
@@ -20,6 +20,34 @@ const WIDEST = 240;
 
 function FollowingTheMouse({ label, onClick }: { label: string; onClick: () => void }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const isShown = useMouse(ref);
+  useEffect(() => {
+    if (!isShown) return;
+    const listening = new AbortController();
+    window.addEventListener(
+      'click',
+      ({ target }) => {
+        // Why again: the keyboard presses a button while the mouse rests somewhere else.
+        if (!answersAClick(target)) onClick();
+      },
+      { signal: listening.signal },
+    );
+    return () => listening.abort();
+  }, [isShown, onClick]);
+
+  return (
+    <span
+      ref={ref}
+      aria-hidden="true"
+      className={`bg-scan text-ink pointer-events-none fixed top-0 left-0 z-30 rounded-full px-3 py-1.5 text-sm leading-none font-bold whitespace-nowrap ${isShown ? '' : 'hidden'}`}
+    >
+      {isShown && label}
+    </span>
+  );
+}
+
+/** Takes the label along with the mouse. Returns whether it is over the room itself. */
+function useMouse(ref: RefObject<HTMLElement | null>): boolean {
   const [isShown, setIsShown] = useState(false);
 
   useEffect(() => {
@@ -39,22 +67,8 @@ function FollowingTheMouse({ label, onClick }: { label: string; onClick: () => v
     );
     document.documentElement.addEventListener('pointerleave', () => setIsShown(false), { signal });
     return () => listening.abort();
-  }, []);
-  useEffect(() => {
-    if (!isShown) return;
-    window.addEventListener('click', onClick);
-    return () => window.removeEventListener('click', onClick);
-  }, [isShown, onClick]);
-
-  return (
-    <span
-      ref={ref}
-      aria-hidden="true"
-      className={`bg-scan text-ink pointer-events-none fixed top-0 left-0 z-30 rounded-full px-3 py-1.5 text-sm leading-none font-bold whitespace-nowrap ${isShown ? '' : 'hidden'}`}
-    >
-      {isShown && label}
-    </span>
-  );
+  }, [ref]);
+  return isShown;
 }
 
 /** A link, a button, or the picture of a project. */
