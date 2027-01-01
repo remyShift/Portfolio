@@ -51,6 +51,13 @@ describe('the words of the reel', () => {
     expect(frameOf('spash').picture).toBeNull();
   });
 
+  it('let Volvic sleep on the first frame, and on no other', () => {
+    const [opening, ...others] = reelWordsIn('fr', { today: DAY }).frames;
+
+    expect(opening.sleeper).toBe('/assets/img/reel/volvic.svg');
+    expect(others.filter(({ sleeper }) => sleeper)).toEqual([]);
+  });
+
   it('give the months of what is told, its stack and where it can be seen', () => {
     expect(frameOf('drumn-learn')).toMatchObject({
       dates: 'octobre - décembre 2024',

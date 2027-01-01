@@ -70,7 +70,7 @@ describe('the page of the reel', () => {
     expect(screen.getByRole('link', { name: EMAIL_ADDRESS })).toHaveAttribute('href', `mailto:${EMAIL_ADDRESS}`);
   });
 
-  it('names Volvic, the cat who sleeps on the reel, in its text and beside him at the start', () => {
+  it('names Volvic, the cat who sleeps on the first frame, in its text and beside him', () => {
     open();
 
     expect(screen.getByTestId('caption')).toHaveTextContent(reel.volvic);
