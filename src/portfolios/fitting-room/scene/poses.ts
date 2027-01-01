@@ -21,16 +21,20 @@ export interface Pose {
 
 type Joint = keyof Pose;
 
-// Arms: 0 hangs along the body, and a shoulder at 3 points up. Hips: under 0, the thigh comes forward.
+/** The shoulder of an arm held out. Higher, its sleeve would tear: the elbow does the rest. */
+export const LEVEL = 1.6;
+
+// Arms: 0 hangs along the body, and LEVEL is the highest that a shoulder goes.
+// Hips: under 0, the thigh comes forward.
 const POSES: Record<Stop, Pose> = {
-  name: pose({ arms: [2.35, 0.75, 0.75, 0.9], legs: [-0.95, 1.4, -0.1, 0.65], body: [0.12, -0.28] }),
+  name: pose({ arms: [1.2, 1.5, 0.75, 0.9], legs: [-0.45, 0.95, -0.05, 0.5], body: [0.12, -0.28] }),
   kasten: pose({ arms: [0.55, 1.75, 0.7, 1.25], legs: [-1.15, 1.6, -0.25, 0.4], body: [-0.14, 0.3] }),
-  'e-commerce': pose({ arms: [1.45, 1.3, 1.85, 0.25], legs: [-0.35, 1.15, -1.05, 1.5], body: [0.18, -0.4] }),
-  kicksfolio: pose({ arms: [2.65, -0.25, 0.5, 1.4], legs: [-0.2, 0.5, -1.25, 1.75], body: [-0.2, 0.35] }),
-  'drumn-learn': pose({ arms: [1.55, 1.6, 1.6, 1.7], legs: [-0.9, 1.5, -0.95, 1.45], body: [0.02, -0.12] }),
-  enigma: pose({ arms: [0.6, 0.5, 2.6, 0.4], legs: [-1.35, 1.5, 0.3, 0.85], body: [0.24, 0.4] }),
+  'e-commerce': pose({ arms: [1.45, 1.3, 1.5, 0.45], legs: [-0.35, 1.15, -1.05, 1.5], body: [0.18, -0.4] }),
+  kicksfolio: pose({ arms: [1.5, 1.15, 0.5, 1.4], legs: [-0.2, 0.5, -1.25, 1.75], body: [-0.2, 0.35] }),
+  'drumn-learn': pose({ arms: [1.5, 1.6, 1.5, 1.7], legs: [-0.9, 1.5, -0.95, 1.45], body: [0.02, -0.12] }),
+  enigma: pose({ arms: [0.6, 0.5, 1.5, 1.2], legs: [-1.35, 1.5, 0.3, 0.85], body: [0.24, 0.4] }),
   career: pose({ arms: [0.28, 0.25, 0.28, 0.25], legs: [-0.08, 0.18, -0.02, 0.12], body: [0, -0.3] }),
-  contact: pose({ arms: [0.32, 0.3, 2.55, 0.5], legs: [-0.05, 0.2, -0.25, 0.65], body: [0.05, 0.1] }),
+  contact: pose({ arms: [0.32, 0.3, 1.5, 1.2], legs: [-0.05, 0.2, -0.25, 0.65], body: [0.05, 0.1] }),
 };
 
 interface Limbs {
@@ -103,6 +107,8 @@ export function poseAt({ place, floating, adrift }: Moment): Pose {
     turned[joint] += (to[joint] - from[joint]) * way + reach * Math.sin(pace * floating);
     turned[joint] += adrift * astray * Math.sin(pace * (floating + ALREADY_ADRIFT));
   }
+  turned.leftShoulder = Math.min(turned.leftShoulder, LEVEL);
+  turned.rightShoulder = Math.min(turned.rightShoulder, LEVEL);
   return turned;
 }
 

@@ -1,17 +1,22 @@
 import { type Material, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { type Scan, scanAt } from '../scanner';
 import { type Stop, STOPS } from '../stops';
-import { outfitAt } from '../wardrobe';
+import { type Garment, outfitAt } from '../wardrobe';
+import { readAvatarModel } from './avatarModel';
+import { createHanger } from './hangModel';
 import { createSkeleton } from './skeleton';
 import { createWardrobeOnBody } from './wardrobeOnBody';
 
 const HIPS = 0;
+const AS_IN_ITS_PICTURE = '#ffffff';
+
+let model: Object3D;
 
 /** The colours that can be seen over and under a height, once the avatar is dressed. */
 function dress(...scans: Scan[]) {
   const skeleton = createSkeleton();
-  const wardrobe = createWardrobeOnBody(skeleton);
+  const wardrobe = createWardrobeOnBody(skeleton, createHanger(skeleton, model));
   scans.forEach((scan) => wardrobe.wear(scan, HIPS));
   const worn: Mesh[] = [];
   skeleton.root.traverseVisible((node) => {
@@ -19,7 +24,7 @@ function dress(...scans: Scan[]) {
   });
   const coloursAt = (height: number) =>
     worn.filter(({ material }) => isSeenAt(material as Material, height)).map(({ material }) => colourOf(material));
-  return { over: coloursAt(HIPS + 1), under: coloursAt(HIPS - 1) };
+  return { worn, over: coloursAt(HIPS + 1), under: coloursAt(HIPS - 1) };
 }
 
 const isSeenAt = ({ clippingPlanes }: Material, height: number) =>
@@ -31,6 +36,10 @@ const colourOf = (material: unknown) =>
 const at = (stop: Stop) => scanAt(STOPS.indexOf(stop));
 
 describe('the clothes of the avatar', () => {
+  beforeAll(async () => {
+    model = await readAvatarModel();
+  });
+
   afterEach(() => vi.restoreAllMocks());
 
   it('are sewn in a browser that cannot group a list by itself yet', () => {
@@ -38,27 +47,27 @@ describe('the clothes of the avatar', () => {
       throw new TypeError('Map.groupBy is not a function');
     });
 
-    expect(dress(at('name')).over).toContain(outfitAt('name').top.color);
+    expect(dress(at('name')).over).toContain(AS_IN_ITS_PICTURE);
   });
 
   it.each(STOPS)('are those of the stop, from head to toe: %s', (stop) => {
     const { over, under } = dress(at(stop));
 
-    for (const { color } of Object.values(outfitAt(stop))) {
-      expect(over).toContain(color);
-      expect(under).toContain(color);
+    const garments: Garment[] = Object.values(outfitAt(stop));
+
+    for (const { color, isPrinted } of garments) {
+      const drawn = isPrinted ? AS_IN_ITS_PICTURE : color;
+      expect(over).toContain(drawn);
+      expect(under).toContain(drawn);
     }
   });
 
-  it('leave the arms bare under a t-shirt', () => {
-    const skeleton = createSkeleton();
-    createWardrobeOnBody(skeleton).wear(at('name'), HIPS);
+  it('carry their own prints at his name, and a plain colour where the same cut is worn again', () => {
+    const printsAt = (stop: Stop) =>
+      dress(at(stop)).worn.filter(({ material }) => material instanceof MeshStandardMaterial && material.map).length;
 
-    const { leftUpperArm, leftForearm } = skeleton.joints;
-    const isDressed = (joint: Object3D) => joint.children.some((part) => part instanceof Mesh && part.visible);
-
-    expect(isDressed(leftUpperArm)).toBe(true);
-    expect(isDressed(leftForearm)).toBe(false);
+    expect(printsAt('name')).toBe(Object.keys(outfitAt('name')).length);
+    expect(printsAt('kasten')).toBe(0);
   });
 
   it('are the next ones over the line of the scanner, and still the ones before under it', () => {

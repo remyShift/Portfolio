@@ -8,17 +8,19 @@ A trap beat plays behind, once the visitor asks for it. Like the music of the ot
 
 The words are in the HTML, in `TextVersion.tsx`, in the order of the visit (ADR 0002). They say what the avatar wears too: it is part of what the page tells. The same words are laid over the scene, where only those of the stop in view show, and the focus of the keyboard brings its stop. Without the scene, or without JavaScript, they are a page to read.
 
-The scene is drawn with React Three Fiber (ADR 0006). The avatar is sculpted by a script (`models/avatar`), after photos of Rémy, and his head will come from a scan: it has no face until then. The whole model stays within 1 MB compressed. One body wears the garments of every outfit on its joints. The line of the scanner is a plane that cuts the materials of the two outfits, each on its side.
+The scene is drawn with React Three Fiber (ADR 0006). The avatar is made in Blender (`models/avatar`): the free body of MakeHuman, set after photos of Rémy, and clothes that fell on it in a cloth simulation. His head will come from a scan, and has a face close to his until then. The whole model stays within 1 MB compressed. One body wears the garments of every outfit, which bend with its joints. The line of the scanner is a plane that cuts the materials of the two outfits, each on its side.
 
 ## Considered Options
 
 - **The avatar in the clothes of a giant that the page climbs down:** kept, but as another portfolio (ADR 0016).
 - **A scan of Rémy, dressed:** rejected. The body and the clothes come as one skin, so an outfit cannot be changed: each would be a scan of its own, in the same pose, and too heavy for a phone. Rémy chose a sculpture, with a scan of his head only.
+- **A body sculpted by a script from rough shapes:** built first, then replaced. Its arms were right, but nobody would have known Rémy in it, and its clothes looked inflated. Rémy asked for Blender, to work on the likeness image after image.
 - **A recording for the music:** rejected, as for the convenience store (ADR 0013). It weighs far more than notes, and its rights would have to be bought.
 
 ## Consequences
 
 - A new project is one more stop, and needs its outfit: TypeScript refuses a stop without one, and a test refuses one without its words.
-- The outfits are those of the mock-up until Rémy gives his own.
+- The outfit of his name is his own. The others are those of the mock-up until theirs are made.
+- An arm is never raised over its shoulder: its sleeve would tear. The elbow does the rest.
 - The portfolio is built in production, at its own address, before the wheel can give it, as the pile was (ADR 0011).
 - The avatar never stops floating, so the scene draws at every image while the tab is in view, except for a visitor who asked for less motion.

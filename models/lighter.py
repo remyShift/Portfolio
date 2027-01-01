@@ -12,10 +12,10 @@ import numpy as np
 # Finer than this cannot be seen, and costs a third of the weight.
 POSITION_STEP = 1 / 1024
 
-FLOAT, UNSIGNED_SHORT, BYTE = 5126, 5123, 5120
+FLOAT, UNSIGNED_SHORT, UNSIGNED_BYTE, BYTE = 5126, 5123, 5121, 5120
 ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER = 34962, 34963
-NUMPY_TYPES = {FLOAT: "<f4", UNSIGNED_SHORT: "<u2", 5125: "<u4"}
-WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+NUMPY_TYPES = {FLOAT: "<f4", UNSIGNED_SHORT: "<u2", UNSIGNED_BYTE: "u1", 5125: "<u4"}
+WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
 def lighter(name, values):
@@ -28,7 +28,20 @@ def lighter(name, values):
     if name == "COLOR_0":
         colours = np.round(values[:, :3].clip(0, 1) * 65535).astype("<u2")
         return pad(colours, 65535), {"componentType": UNSIGNED_SHORT, "normalized": True, "type": "VEC4"}
+    if name == "TEXCOORD_0" and 0 <= values.min() and values.max() <= 1:
+        return np.round(values * 65535).astype("<u2"), {"componentType": UNSIGNED_SHORT, "normalized": True}
+    if name == "WEIGHTS_0":
+        return share_out(values), {"componentType": UNSIGNED_BYTE, "normalized": True}
     return values, {}
+
+
+def share_out(weights):
+    """Whole numbers that add up to 255 for each vertex: what the rounding loses goes to its strongest joint."""
+    rounded = np.round(weights * 255).astype(int)
+    strongest = rounded.argmax(1)[:, None]
+    lost = 255 - rounded.sum(1, keepdims=True)
+    np.put_along_axis(rounded, strongest, np.take_along_axis(rounded, strongest, 1) + lost, 1)
+    return rounded.astype("u1")
 
 
 def pad(values, filler):
@@ -72,6 +85,7 @@ def make_lighter(path):
         for primitive in mesh["primitives"]
         for name, index in (*primitive["attributes"].items(), ("indices", primitive["indices"]))
     }
+    uses |= {skin["inverseBindMatrices"]: "joints" for skin in document.get("skins", [])}
     for index, name in uses.items():
         accessor = document["accessors"][index]
         values, type_of_values = lighter(name, read_values(document, binary, accessor))
@@ -79,10 +93,19 @@ def make_lighter(path):
         accessor.pop("byteOffset", None)
         if name == "POSITION":
             accessor.update(min=values.min(0).tolist(), max=values.max(0).tolist())
-        target = ELEMENT_ARRAY_BUFFER if name == "indices" else ARRAY_BUFFER
-        view = {"buffer": 0, "byteOffset": len(lighter_binary), "byteLength": values.nbytes, "target": target}
+        view = {"buffer": 0, "byteOffset": len(lighter_binary), "byteLength": values.nbytes}
+        # Why: the format refuses a target on what the graphics card never reads.
+        if name != "joints":
+            view["target"] = ELEMENT_ARRAY_BUFFER if name == "indices" else ARRAY_BUFFER
         views.append(view | ({"byteStride": 4} if name == "NORMAL" else {}))
         lighter_binary += values.tobytes() + b"\0" * (-values.nbytes % 4)
+
+    for image in document.get("images", []):
+        picture = document["bufferViews"][image["bufferView"]]
+        start = picture.get("byteOffset", 0)
+        image["bufferView"] = len(views)
+        views.append({"buffer": 0, "byteOffset": len(lighter_binary), "byteLength": picture["byteLength"]})
+        lighter_binary += binary[start : start + picture["byteLength"]] + b"\0" * (-picture["byteLength"] % 4)
 
     document |= {"bufferViews": views, "buffers": [{"byteLength": len(lighter_binary)}]}
     for key in ("extensionsUsed", "extensionsRequired"):

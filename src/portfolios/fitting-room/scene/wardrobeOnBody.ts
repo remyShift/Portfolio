@@ -1,27 +1,39 @@
-import { type BufferGeometry, DoubleSide, Mesh, MeshStandardMaterial, Plane, Vector3 } from 'three';
+import {
+  type BufferGeometry,
+  Color,
+  DoubleSide,
+  type Material,
+  Mesh,
+  MeshStandardMaterial,
+  Plane,
+  Vector3,
+} from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Scan } from '../scanner';
 import { type Stop, STOPS } from '../stops';
 import { type Outfit, outfitAt } from '../wardrobe';
-import { beanie, cap } from './garments/headwear';
+import { beanie } from './garments/headwear';
 import { hoodie } from './garments/hoodie';
 import type { Piece } from './garments/piece';
-import { sneakers } from './garments/shoes';
 import { puffer } from './garments/puffer';
-import { tee } from './garments/tee';
-import { baggy } from './garments/trousers';
+import type { Hanger } from './hangModel';
 import type { JointName, Skeleton } from './skeleton';
 
-type Cut = Outfit[keyof Outfit]['cut'];
+type Garment = Outfit[keyof Outfit];
+type SewnCut = 'beanie' | 'puffer' | 'hoodie';
 
-const PATTERNS: Record<Cut, { cut: () => Piece[]; roughness: number }> = {
+/** Sewn by the code until the model has them: they are those of the mock-up. */
+const PATTERNS: Record<SewnCut, { cut: () => Piece[]; roughness: number }> = {
   beanie: { cut: beanie, roughness: 0.95 },
-  cap: { cut: cap, roughness: 0.8 },
   puffer: { cut: puffer, roughness: 0.38 },
   hoodie: { cut: hoodie, roughness: 0.95 },
-  tee: { cut: tee, roughness: 0.92 },
-  baggy: { cut: baggy, roughness: 0.9 },
-  sneakers: { cut: sneakers, roughness: 0.5 },
+};
+/** The parts of the model, by their names in `models/avatar`. */
+const PARTS_OF_MODEL: Record<Exclude<Garment['cut'], SewnCut>, string> = {
+  cap: 'Cap',
+  tee: 'Tee',
+  baggy: 'Trousers',
+  sneakers: 'Sneakers',
 };
 const TRIM_COLOUR = '#f4f4f2';
 
@@ -31,10 +43,17 @@ const DOWN = new Vector3(0, -1, 0);
 const FAR_AWAY = 100;
 
 /** Every outfit of the visit, on the joints of one avatar. */
-export function createWardrobeOnBody({ joints }: Skeleton) {
+export function createWardrobeOnBody({ joints }: Skeleton, hanger: Hanger) {
   const patterns = createPatterns();
-  const outfits = STOPS.map((stop) => createOutfitOnBody(stop, patterns.partsOf));
-  outfits.forEach(({ meshes }) => meshes.forEach(({ joint, mesh }) => joints[joint].add(mesh)));
+  const sew: Tailor['sew'] = (cut, fabric, trim) =>
+    patterns.partsOf(cut).map(({ joint, stuff, shape }) => {
+      const mesh = new Mesh(shape, stuff === 'trim' ? trim : fabric);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      joints[joint].add(mesh);
+      return mesh;
+    });
+  const outfits = STOPS.map((stop) => createOutfitOnBody(stop, { sew, hang: hanger.hang }));
 
   return {
     /** Dresses the avatar as the scanner says, with its line at a height of the scene. */
@@ -65,10 +84,10 @@ interface Part {
 
 /** The clothes that share a cut share its shapes: only their colour changes. */
 function createPatterns() {
-  const cutOut = new Map<Cut, Part[]>();
+  const cutOut = new Map<SewnCut, Part[]>();
   return {
-    partsOf: (cut: Cut) => {
-      const parts = cutOut.get(cut) ?? sew(PATTERNS[cut].cut());
+    partsOf: (cut: SewnCut) => {
+      const parts = cutOut.get(cut) ?? assemble(PATTERNS[cut].cut());
       cutOut.set(cut, parts);
       return parts;
     },
@@ -77,7 +96,7 @@ function createPatterns() {
 }
 
 /** One shape for all that moves together in the same stuff: the fewer there are, the faster a phone draws them. */
-function sew(pieces: Piece[]): Part[] {
+function assemble(pieces: Piece[]): Part[] {
   // Why not Map.groupBy: Safari has it since 17.4 only.
   const seams = new Map<string, Piece[]>();
   for (const piece of pieces) {
@@ -93,22 +112,26 @@ function sew(pieces: Piece[]): Part[] {
   });
 }
 
-function createOutfitOnBody(stop: Stop, partsOf: (cut: Cut) => Part[]) {
+interface Tailor {
+  sew: (cut: SewnCut, fabric: Material, trim: Material) => Mesh[];
+  hang: Hanger['hang'];
+}
+
+function createOutfitOnBody(stop: Stop, { sew, hang }: Tailor) {
   // Why always one: a material that gains or loses a plane is compiled again, and the scroll would stop there.
   const plane = new Plane(UP.clone(), FAR_AWAY);
-  const stuffOf = (color: string, roughness: number) =>
-    new MeshStandardMaterial({ color, roughness, side: DoubleSide, clippingPlanes: [plane], clipShadows: true });
-  const trim = stuffOf(TRIM_COLOUR, 0.6);
+  const cutByLine = { side: DoubleSide, clippingPlanes: [plane], clipShadows: true };
+  const trim = new MeshStandardMaterial({ color: TRIM_COLOUR, roughness: 0.6, ...cutByLine });
 
-  const { headwear, top, trousers, shoes } = outfitAt(stop);
-  const meshes = [headwear, top, trousers, shoes].flatMap(({ cut, color }) => {
-    const fabric = stuffOf(color, PATTERNS[cut].roughness);
-    return partsOf(cut).map(({ joint, stuff, shape }) => {
-      const mesh = new Mesh(shape, stuff === 'trim' ? trim : fabric);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      return { joint, mesh };
-    });
+  const meshes = Object.values(outfitAt(stop)).flatMap(({ cut, color, isPrinted }: Garment) => {
+    if (isSewn(cut)) {
+      const { roughness } = PATTERNS[cut];
+      return sew(cut, new MeshStandardMaterial({ color, roughness, ...cutByLine }), trim);
+    }
+    return hang(PARTS_OF_MODEL[cut], (stuff) =>
+      // Why a copy: each outfit is cut by its own plane. Its pictures are shared.
+      Object.assign(stuff.clone(), cutByLine, isPrinted ? {} : { map: null, color: new Color(color) }),
+    );
   });
 
   return {
@@ -116,11 +139,16 @@ function createOutfitOnBody(stop: Stop, partsOf: (cut: Cut) => Part[]) {
     meshes,
     show: ({ normal, constant }: Side) => {
       plane.set(normal, constant);
-      for (const { mesh } of meshes) mesh.visible = true;
+      for (const mesh of meshes) mesh.visible = true;
     },
     hide: () => {
-      for (const { mesh } of meshes) mesh.visible = false;
+      for (const mesh of meshes) mesh.visible = false;
     },
-    dispose: () => new Set(meshes.map(({ mesh }) => mesh.material)).forEach((material) => material.dispose()),
+    dispose: () =>
+      new Set([trim, ...meshes.map(({ material }) => material as Material)]).forEach((material) => material.dispose()),
   };
+}
+
+function isSewn(cut: Garment['cut']): cut is SewnCut {
+  return cut in PATTERNS;
 }
