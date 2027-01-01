@@ -18,18 +18,20 @@ sys.path += [str(HERE), str(HERE.parent)]
 import city  # noqa: E402
 import denim  # noqa: E402
 import flowers  # noqa: E402
+import helicopter  # noqa: E402
 import hoodie  # noqa: E402
 import jacket  # noqa: E402
 import prints  # noqa: E402
 import shoes  # noqa: E402
 from jeans import jeans  # noqa: E402
 from lighter import make_lighter  # noqa: E402
+from volvic import volvic  # noqa: E402
 
 MODEL = HERE.parents[1] / "public/models/giant.glb"
 FONTS = Path(bpy.utils.system_resource("DATAFILES")) / "fonts"
 # In units of the scene.
 REACH_OF_THE_SHADE = 0.9
-BEFORE_THEIR_PLACE = {"Hill": 20, "Tower": 40, "Name": 60, "Volvic": 60}
+BEFORE_THEIR_PLACE = {"Hill": 20, "Tower": 40, "Name": 60, "Volvic": 80, "Helicopter": 100}
 
 
 def fabrics():
@@ -62,6 +64,10 @@ def fabrics():
         "ground": {"image": city.streets(), "faded": True, "Roughness": 0.88},
         "water": {"colour": "#6d9fb0", "Roughness": 0.14, "Metallic": 0.2},
         "windows": {"image": city.windows(), "Roughness": 0.7},
+        "fur": {"colour": "#ffffff", "Roughness": 0.9},
+        "shiny": {"colour": "#ffffff", "Roughness": 0.08},
+        "police": {"image": helicopter.paint_of_the_police(FONTS), "Roughness": 0.32, "Coat Weight": 0.5, "Coat Roughness": 0.1},
+        "glass": {"colour": "#141c28", "Roughness": 0.06, "Metallic": 0.5},
         "plain": {"colour": "#ffffff", "Roughness": 0.75},
     }
 
@@ -86,7 +92,7 @@ def clothes(drapes):
     pieces += [*once("hood", jacket.hood), *once("hoodie", hoodie.hoodie), hoodie.plaid_hood(), hoodie.neck()]
     worn, legs = once("jeans", jeans)
     pieces += [worn, denim.seams(legs), flowers.flowers(legs)]
-    return [*pieces, *shoes.shoes(), *city.city()]
+    return [*pieces, *shoes.shoes(), *city.city(), *volvic(), *helicopter.helicopter()]
 
 
 def add_piece(piece):

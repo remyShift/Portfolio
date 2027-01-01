@@ -36,7 +36,7 @@ def _badge(points, on_fabric):
     inside = (np.abs(places - 0.5) < 0.52).all(-1)
     rows, columns = np.flatnonzero(inside.any(1)), np.flatnonzero(inside.any(0))
     part = np.ix_(rows, columns)
-    return grid_piece("Badge", "badge", lifted(points, np.full(points.shape[:2], 0.02))[part], places=places[part], rounded=1)
+    return grid_piece("Badge", "badge", lifted(points, np.full(points.shape[:2], 0.02))[part], places=places[part], rounded=1, sewn=True)
 
 
 def plaid_hood():

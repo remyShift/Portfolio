@@ -4,6 +4,8 @@ import { WIDEST } from './freeSwing';
 import { scrollToStop } from './pageScroll';
 const LAST_STOP = 12;
 const IMAGE = 1 / 60;
+// In pixels, on a screen that is wide.
+const HALF_A_TILE = 52;
 // Flat against the top of the screen.
 const EDGE = Math.PI / 2;
 
@@ -15,12 +17,57 @@ function anglesDuring(seconds: number, swing: Swing): number[] {
   });
 }
 
+/** How long each passage further than this angle lasts, in seconds, on either side. */
+function lengthsAbove(angle: number, angles: number[]): number[] {
+  const sides = angles.map((at) => (Math.abs(at) > angle ? '#' : ' ')).join('');
+  // The last one is cut by the end.
+  const passages = sides.trim().split(/ +/).slice(0, -1);
+  return passages.map((passage) => passage.length * IMAGE);
+}
+
 describe('the rope on the home page', () => {
   it('swings by itself to both sides', () => {
     const angles = anglesDuring(5, createSwing(LAST_STOP));
 
     expect(Math.min(...angles)).toBeLessThan(-0.5);
     expect(Math.max(...angles)).toBeGreaterThan(0.5);
+  });
+
+  it.each([
+    // The widest phrase needs this angle, measured on the page, for nothing of it to be under the rope or the tile.
+    { screen: 'a wide screen', size: { width: 1440, height: 810 }, uncovering: 1.03 },
+    { screen: 'a tablet on its side', size: { width: 1024, height: 768 }, uncovering: 0.92 },
+    { screen: 'a phone', size: { width: 390, height: 664 }, uncovering: 0.59 },
+  ])('leaves each phrase uncovered long enough to be read, on $screen', ({ size, uncovering }) => {
+    const swing = createSwing(LAST_STOP);
+    swing.suit(size);
+
+    const passes = lengthsAbove(uncovering, anglesDuring(20, swing));
+
+    expect(passes.length).toBeGreaterThan(5);
+    expect(Math.min(...passes)).toBeGreaterThan(0.55);
+  });
+
+  it.each([
+    { width: 1024, height: 768 },
+    { width: 1100, height: 850 },
+    { width: 1440, height: 810 },
+  ])('keeps its whole tile in a screen of $width by $height', (size) => {
+    const swing = createSwing(LAST_STOP);
+    swing.suit(size);
+
+    const rope = Math.min(0.68 * size.height, 0.88 * size.width);
+    const furthest = Math.max(...anglesDuring(20, swing).map((angle) => Math.abs(Math.sin(angle)) * rope));
+    expect(furthest + HALF_A_TILE).toBeLessThan(size.width / 2 + 2);
+  });
+
+  it('swings in a window that had no size when the page opened', () => {
+    const swing = createSwing(LAST_STOP);
+    swing.suit({ width: 0, height: 0 });
+    swing.advance(IMAGE);
+    swing.suit({ width: 1440, height: 810 });
+
+    expect(Math.max(...anglesDuring(5, swing))).toBeGreaterThan(1.1);
   });
 
   it('lets a hand take it, and stays where the hand puts it', () => {

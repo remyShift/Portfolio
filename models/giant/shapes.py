@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from body import along
+
 
 @dataclass
 class Piece:
@@ -85,6 +87,20 @@ def turned(profile, sides, centre=(0, 0, 0)):
     radius, height = profile[:, :1], profile[:, 1:2]
     grid = np.stack([radius * np.sin(angle), np.broadcast_to(height, (len(profile), sides + 1)), radius * np.cos(angle)], -1)
     return grid + np.asarray(centre)
+
+
+def rope(points, radius, count=24, sides=7):
+    """A round cord through these points, whatever the way it goes, as a grid that faces out."""
+    path = along(np.array(points, float), count)
+    way = np.gradient(path, axis=0)
+    way /= np.linalg.norm(way, axis=1, keepdims=True)
+    # The axis that it never follows, or its sides would turn over.
+    apart = np.eye(3)[np.abs(way).max(0).argmin()]
+    aside = np.cross(apart, way)
+    aside /= np.linalg.norm(aside, axis=1, keepdims=True)
+    front = np.cross(way, aside)
+    turn = np.linspace(0, 2 * np.pi, sides + 1)[:, None]
+    return path[:, None] + radius * (aside[:, None] * np.cos(turn) - front[:, None] * np.sin(turn))
 
 
 def joined(name, fabric, pieces, **details):

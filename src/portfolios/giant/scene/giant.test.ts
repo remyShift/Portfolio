@@ -1,4 +1,4 @@
-import { type Object3D, PerspectiveCamera } from 'three';
+import { Box3, type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { giantWordsIn } from '../giantWords';
 import type { Box, SpotId } from '../controls/spots';
@@ -49,5 +49,22 @@ describe('what can be pressed on the giant', () => {
     const note = spotsAt(6 + WORDS.jeans.patches.length / 2).get('note');
 
     expect(note!.height).toBeGreaterThan(30);
+  });
+});
+
+describe('Volvic at the end of the way', () => {
+  it('leaves the note free, for it to be read and pressed on a phone', () => {
+    const camera = new PerspectiveCamera(26, PHONE.width / PHONE.height, 0.5, 80);
+    const note: Box[] = [];
+    const giant = createGiant({ model, words: WORDS });
+    const lay = (id: SpotId, box: Box | null) => id === 'note' && box && note.push(box);
+    const place = 6 + WORDS.jeans.patches.length / 2;
+    giant.show({ place, swing: 0, time: 0 }, { camera, screen: PHONE, lifted: null, lay });
+    giant.root.updateMatrixWorld(true);
+
+    const canopy = new Box3().setFromObject(giant.root.getObjectByName('VolvicCanopy')!);
+    const top = new Vector3(canopy.min.x, canopy.max.y, canopy.max.z).project(camera).y;
+
+    expect(((1 - top) / 2) * PHONE.height).toBeGreaterThan(note[0]!.top + note[0]!.height);
   });
 });

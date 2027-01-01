@@ -12,6 +12,7 @@ import { createPatches } from './patches';
 import { LINK_ON_NOTE, LINK_ON_TAG, type Part } from './prints';
 import { createSky } from './sky';
 import { createTags, TAG } from './tags';
+import { createVisitors } from './visitors';
 import { createZipPull, pullAt } from './zipPull';
 
 interface Giant {
@@ -32,7 +33,7 @@ export interface View extends Pick<Spots, 'lay'> {
 export function createGiant({ model, words }: Giant) {
   const steps = words.jeans.patches.map(({ id }) => id);
   const rows = Math.ceil(steps.length / 2);
-  const outfit = createOutfit(model);
+  const [outfit, visitors] = [createOutfit(model), createVisitors(model)];
   const hung = {
     tags: createTags(words.jacket.tags),
     patches: createPatches(steps, model.getObjectByName('Jeans') as Mesh<BufferGeometry>),
@@ -57,14 +58,14 @@ export function createGiant({ model, words }: Giant) {
       outfit.fit(onAPhone);
       outfit.openTo(pullAt(place));
       pull.show(moment);
+      visitors.show(moment, { aspect, rows });
       hung.tags.show(moment, lifted);
       hung.patches.show(lifted);
       hung.note.show(moment, { shoes: words.jacket.tags.length + rows + 1, onAPhone });
       layOver(hung, lay, seen);
     },
     dispose: () => {
-      outfit.dispose();
-      lights.dispose();
+      [outfit, visitors, lights].forEach((part) => part.dispose());
       drawnHere.forEach(freeObject);
     },
   };
