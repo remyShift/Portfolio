@@ -56,5 +56,10 @@
     "title": "You've reached my feet",
     "text": "{availability}, front end or full stack, in Lyon or remote. No need to shout, write to me at {address}.",
     "write": "Write to me"
+  },
+  "controls": {
+    "scroll": "Scroll to open my jacket",
+    "read": "Read more: {title}",
+    "close": "Close"
   }
 }

@@ -21,6 +21,13 @@ describe('a row of patches', () => {
   });
 });
 
+describe('a step of the career', () => {
+  it('is in view at the row that holds its patch', () => {
+    expect(descent.stopOf('mission')).toBe('row-1');
+    expect(descent.stopOf('sales')).toBe('row-3');
+  });
+});
+
 describe('the piece of clothing in view', () => {
   it.each([
     { stop: 'collar', garment: 'collar' },

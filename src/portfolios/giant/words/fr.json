@@ -56,5 +56,10 @@
     "title": "Te voilà à mes pieds",
     "text": "{availability}, côté front ou fullstack, à Lyon ou en télétravail. Pas besoin de crier, écris-moi à {address}.",
     "write": "M'écrire"
+  },
+  "controls": {
+    "scroll": "Défile pour ouvrir ma veste",
+    "read": "En savoir plus : {title}",
+    "close": "Fermer"
   }
 }

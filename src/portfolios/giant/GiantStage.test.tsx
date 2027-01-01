@@ -1,13 +1,13 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { EMAIL_ADDRESS } from '@/content/facts';
 import LanguageProvider from '@/language/LanguageProvider';
 /* eslint-disable no-restricted-imports -- messages/ sits at the root, outside src/ and its @/ alias */
 import en from '../../../messages/en.json';
 import fr from '../../../messages/fr.json';
 /* eslint-enable no-restricted-imports -- only these two imports leave the folder */
-import GiantPage from './GiantPage';
+import GiantStage from './GiantStage';
 import { giantWordsIn } from './giantWords';
 
 const WORDS = {
@@ -15,10 +15,23 @@ const WORDS = {
   en: { ...en.giant, wheel: en.wheel.link, giant: giantWordsIn('en') },
 };
 
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Why: jsdom has no modal dialogs. What the browser does with them, the focus and the Escape key, is checked by hand.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+    this.open = true;
+  });
+  HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  });
+});
+
 describe('the page of the giant', () => {
   const page = (
     <LanguageProvider locale="fr">
-      <GiantPage words={WORDS} />
+      <GiantStage words={WORDS} />
     </LanguageProvider>
   );
   const { jacket, jeans, sneakers } = WORDS.fr.giant;
@@ -27,6 +40,46 @@ describe('the page of the giant', () => {
     regionOf(name)
       .getAllByRole('heading', { level: 3 })
       .map(({ textContent }) => textContent);
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is a page to read in a browser too old to lay its words over the scene', () => {
+    // Before Safari 17, this question about the browser has no meaning, and the answer to it is no.
+    vi.stubGlobal('matchMedia', (query: string) =>
+      Object.assign(new EventTarget(), { matches: !query.includes('scripting') }),
+    );
+
+    const { container } = render(page);
+
+    expect(container.querySelector('[data-stage]')).toBeNull();
+    expect(screen.getByRole('status')).toBeVisible();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('opens the story of a patch, and closes it', async () => {
+    const user = userEvent.setup();
+    render(page);
+    const [first] = jeans.patches;
+
+    await user.click(screen.getByRole('button', { name: new RegExp(escape(first!.title)) }));
+    const sheet = within(screen.getByRole('dialog', { name: first!.title }));
+    expect(sheet.getByText(first!.months)).toBeVisible();
+
+    await user.click(sheet.getByRole('button', { name: WORDS.fr.giant.controls.close }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('brings the page to the patch that takes the focus', async () => {
+    const user = userEvent.setup();
+    const scrollTo = vi.fn();
+    vi.stubGlobal('scrollTo', scrollTo);
+    render(page);
+
+    screen.getByRole('button', { name: new RegExp(escape(jeans.patches[2]!.title)) }).focus();
+    await user.keyboard('{Shift}');
+
+    expect(scrollTo).toHaveBeenCalled();
+  });
 
   it('goes down the clothes: the projects in the jacket, then the career on the jeans', () => {
     render(page);
