@@ -41,6 +41,14 @@ describe.each(routing.locales)('the fitting room told in plain text in %s', (loc
     for (const words of said) expect(container).toHaveTextContent(plain(words));
   });
 
+  it('opens on who he is, without a word on his first outfit', () => {
+    render(<TextVersion room={room} title={TITLE} tour={createTour()} wordsOnScreen={createWordsOnScreen()} />);
+
+    const opening = screen.getByRole('heading', { level: 1 }).closest('section');
+
+    expect(opening?.textContent).toBe(`${TITLE}${room.scroll}`);
+  });
+
   it('links to the work, to the talk and to the address of Rémy, each by its own name', () => {
     render(<TextVersion room={room} title={TITLE} tour={createTour()} wordsOnScreen={createWordsOnScreen()} />);
 

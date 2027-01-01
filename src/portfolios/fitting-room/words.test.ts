@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROJECTS } from '@/content/facts';
 import { routing } from '@/i18n/routing';
-import { STOPS } from './stops';
+import { STOPS_WITH_OUTFIT } from './wardrobe';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -28,9 +28,9 @@ describe('the words of the fitting room', () => {
       expect(placeholdersOf(text), path).toEqual(placeholdersOf(french.get(path)!));
   });
 
-  it('have a text for every project, and an outfit for every stop', () => {
+  it('have a text for every project, and an outfit for every stop but the first, which only says who he is', () => {
     expect(Object.keys(fr.projects).toSorted()).toEqual(Object.keys(PROJECTS).toSorted());
-    expect(Object.keys(fr.outfits)).toEqual([...STOPS]);
+    expect(Object.keys(fr.outfits)).toEqual(STOPS_WITH_OUTFIT);
   });
 });
 

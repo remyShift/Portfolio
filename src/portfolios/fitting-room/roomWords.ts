@@ -6,7 +6,7 @@ import { periodOf, PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
-import type { Stop } from './stops';
+import type { StopWithOutfit } from './wardrobe';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -43,8 +43,6 @@ export interface RoomWords {
   projects: Project[];
   career: { title: string; steps: Step[]; outfit: string };
   contact: { title: string; text: string; write: string; outfit: string };
-  /** What the avatar wears when the page opens. */
-  firstOutfit: string;
   /** Before what the avatar wears. */
   outfitLabel: string;
   /** Of the button that starts the music, and stops it, and of what follows the mouse until then. */
@@ -61,7 +59,7 @@ interface Words {
   availability: AvailabilityWords;
   /** Before what the avatar wears. */
   outfit: string;
-  outfits: Record<Stop, string>;
+  outfits: Record<StopWithOutfit, string>;
   projects: Record<ProjectId, Pick<Project, 'name' | 'line' | 'story'>>;
   links: Partial<Record<ProjectId, string>>;
   career: { title: string; watchTalk: string };
@@ -91,7 +89,6 @@ export function roomWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Roo
       write: contact.write,
       outfit: outfits.contact,
     },
-    firstOutfit: outfits.name,
     outfitLabel: keepMarksWithTheirWord(words.outfit),
     music: words.music,
     rail: words.rail,

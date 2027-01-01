@@ -10,6 +10,7 @@ import { createPictures } from './pictures';
 import { createScanLine, heightOfLine } from './scanLine';
 import { createPixels } from './pixels';
 import { createSkin } from './skin';
+import { createSway } from './sway';
 import { createVolvic } from './volvic';
 import { createWardrobeOnBody } from './wardrobeOnBody';
 
@@ -19,9 +20,9 @@ export interface View extends RoomOnScreen {
   sharpness: number;
 }
 
-// In the units of the avatar, from its feet to its raised hands, and the middle of it from its hips.
-const HEIGHT = 6.6;
-const MIDDLE = 0.45;
+// In the units of the avatar, from its feet to its cap, and the middle of it from its hips.
+const HEIGHT = 5.9;
+const MIDDLE = -0.12;
 /** How far it goes up and down as it floats, and how fast. */
 const BOBBING = { reach: 0.09, pace: 0.8 };
 
@@ -80,6 +81,7 @@ function createAvatar(model: Object3D) {
   const avatar = new Group();
   createSkin(hangFrom(model, avatar));
   const { hangUp, ...wardrobe } = createWardrobeOnBody(avatar, model);
+  const sway = createSway();
   const pixels = createPixels();
   pixels.coverWith(avatar);
 
@@ -96,6 +98,7 @@ function createAvatar(model: Object3D) {
     },
     float: (moment: Moment, { x, y, scale }: { x: number; y: number; scale: number }) => {
       const { tip, turn, lean } = driftAt(moment);
+      wardrobe.pull(sway.pullAt(moment));
       const coming = avatarComingIn(moment.entered);
       avatar.visible = coming.size > 0;
       avatar.rotation.set(tip, turn + coming.turn, lean, 'YXZ');

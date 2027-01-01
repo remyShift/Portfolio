@@ -12,9 +12,11 @@ import numpy as np
 # Finer than this cannot be seen, and costs a third of the weight.
 POSITION_STEP = 1 / 1024
 
-FLOAT, UNSIGNED_SHORT, UNSIGNED_BYTE, BYTE = 5126, 5123, 5121, 5120
+FLOAT, UNSIGNED_SHORT, SHORT, UNSIGNED_BYTE, BYTE = 5126, 5123, 5122, 5121, 5120
 ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER = 34962, 34963
 NUMPY_TYPES = {FLOAT: "<f4", UNSIGNED_SHORT: "<u2", UNSIGNED_BYTE: "u1", 5125: "<u4"}
+# A fourth number that the type of the values does not count.
+BYTES_BETWEEN = {"NORMAL": 4, "MOVE": 8}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
@@ -22,7 +24,11 @@ def lighter(name, values, colours_on=65535):
     """The same values on fewer bits, and the type that says so. A browser reads them as they are."""
     if name == "POSITION":
         return (np.round(values / POSITION_STEP) * POSITION_STEP).astype("<f4"), {}
-    # Each vertex has to start on a multiple of four bytes: both get a fourth number.
+    # How far a shape moves each point: never as much as 1, which is a sixth of the avatar.
+    if name == "MOVE":
+        moved = np.round(values / POSITION_STEP) * POSITION_STEP * 32767
+        return pad(np.round(moved).astype("<i2"), 0), {"componentType": SHORT, "normalized": True}
+    # Each vertex has to start on a multiple of four bytes: these get a fourth number.
     if name == "NORMAL":
         return pad(np.round(values * 127).astype("<i1"), 0), {"componentType": BYTE, "normalized": True}
     if name == "COLOR_0":
@@ -92,19 +98,26 @@ def make_lighter(path, colours_on=65535):
         for primitive in mesh["primitives"]
         for name, index in (*primitive["attributes"].items(), ("indices", primitive["indices"]))
     }
+    uses |= {
+        target["POSITION"]: "MOVE"
+        for mesh in document["meshes"]
+        for primitive in mesh["primitives"]
+        for target in primitive.get("targets", [])
+    }
     uses |= {skin["inverseBindMatrices"]: "joints" for skin in document.get("skins", [])}
     for index, name in uses.items():
         accessor = document["accessors"][index]
         values, type_of_values = lighter(name, read_values(document, binary, accessor), colours_on)
         accessor.update(type_of_values, bufferView=len(views))
         accessor.pop("byteOffset", None)
-        if name == "POSITION":
-            accessor.update(min=values.min(0).tolist(), max=values.max(0).tolist())
+        # Why both: the format asks for the bounds of every place, and of every move.
+        if name in ("POSITION", "MOVE"):
+            accessor.update(min=values[:, :3].min(0).tolist(), max=values[:, :3].max(0).tolist())
         view = {"buffer": 0, "byteOffset": len(lighter_binary), "byteLength": values.nbytes}
         # Why: the format refuses a target on what the graphics card never reads.
         if name != "joints":
             view["target"] = ELEMENT_ARRAY_BUFFER if name == "indices" else ARRAY_BUFFER
-        views.append(view | ({"byteStride": 4} if name == "NORMAL" else {}))
+        views.append(view | ({"byteStride": BYTES_BETWEEN[name]} if name in BYTES_BETWEEN else {}))
         lighter_binary += values.tobytes() + b"\0" * (-values.nbytes % 4)
 
     for image in document.get("images", []):

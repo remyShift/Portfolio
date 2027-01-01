@@ -11,8 +11,8 @@ export interface LookProps {
   heading: ReactNode;
   tour: Tour;
   wordsOnScreen: WordsOnScreen;
-  label: string;
-  outfit: string;
+  /** What the avatar wears there, when it is worth a word. */
+  outfit?: { label: string; text: string };
   /** The classes that place the words over the scene, on a wide screen. */
   place?: string;
   children?: ReactNode;
@@ -31,16 +31,12 @@ const OVER_THE_SCENE = [
 const BESIDE_THE_AVATAR =
   'stage:lying:top-1/2 stage:lying:left-4 stage:lying:w-[min(25rem,34vw)] stage:lying:-translate-y-1/2';
 
-// Why: on a phone, the avatar shows what it wears, and needs the room.
-const ON_THE_AVATAR_ONLY = 'stage:upright:sr-only';
-
 /** What is told at a stop of the visit, and what the avatar wears there. Over the scene, only the one in view shows. */
 export default function Look({
   stop,
   heading,
   tour,
   wordsOnScreen,
-  label,
   outfit,
   place = BESIDE_THE_AVATAR,
   children,
@@ -59,20 +55,19 @@ export default function Look({
     >
       <div className="grid content-start gap-4">
         {heading}
-        <Outfit stop={stop} label={label} outfit={outfit} />
+        {outfit && <Outfit stop={stop} {...outfit} />}
       </div>
       {children && <div className="stage:gap-2.5 grid content-start gap-4">{children}</div>}
     </section>
   );
 }
 
-function Outfit({ stop, label, outfit }: Pick<LookProps, 'stop' | 'label' | 'outfit'>) {
+function Outfit({ stop, label, text }: { stop: Stop; label: string; text: string }) {
   return (
-    <div
-      className={`stage:text-sm stage:short:sr-only grid gap-2.5 text-base ${stop === 'name' ? '' : ON_THE_AVATAR_ONLY}`}
-    >
+    // Why hidden: on a phone, the avatar shows what it wears, and needs the room.
+    <div className="stage:text-sm stage:short:sr-only stage:upright:sr-only grid gap-2.5 text-base">
       <p>
-        <b>{label}</b> {outfit}
+        <b>{label}</b> {text}
       </p>
       <div aria-hidden="true" className="stage:upright:hidden flex">
         {Object.entries(outfitAt(stop)).map(([garment, { color }]) => (
