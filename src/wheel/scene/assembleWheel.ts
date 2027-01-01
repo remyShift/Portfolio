@@ -31,6 +31,8 @@ const LOOKS: Record<PortfolioOnTheWheel, Look> = {
   reel: { miniature: 'Miniature_Reel', entrance: 'Reel_Film', color: '#c3b4ea', pageColor: '#ffb8d9' },
   // Why a deeper blue: it goes with its glass, and the sky blue of the pile is on the other side of the wheel.
   hello: { miniature: 'Miniature_Hello', entrance: 'Hello_Line', color: '#8ea6f0', pageColor: '#14235c' },
+  // Why turquoise: what his red stripes stand out the most on, between the periwinkle and the pink.
+  giant: { miniature: 'Miniature_Giant', entrance: 'Giant_Zip', color: '#86d3cd', pageColor: '#ffc46c' },
 };
 
 export interface Entrance {
@@ -78,6 +80,7 @@ export function assembleWheel(model: Object3D, seats: readonly PortfolioOnTheWhe
       pendulum: entranceOf(model, 'pendulum', seats.length),
       reel: entranceOf(model, 'reel', seats.length),
       hello: entranceOf(model, 'hello', seats.length),
+      giant: entranceOf(model, 'giant', seats.length),
     },
     turnIntoPage: (portfolio, part) => colourSeats(colouredSeats, seats, { portfolio, part }),
     dispose: () => copies.forEach((copy) => copy.removeFromParent().dispose()),

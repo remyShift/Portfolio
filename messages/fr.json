@@ -99,7 +99,7 @@
   "wheel": {
     "title": "Rémy Cassagne, développeur : lance la roue",
     "description": "Une roue de la fortune tire au sort un des portfolios de Rémy Cassagne, développeur. Lance-la, ou triche et choisis ta carte.",
-    "sharingImage": "Rémy Cassagne. Attrape la roue, et lance ! Une roue de la fortune noire, rose, ivoire, bleu ciel, vert menthe, jaune, lilas et bleue sur un tapis vert, avec une GameBoy, un immeuble, une pile de boîtes à baskets, une supérette, un pendule, une bobine de film et le mot « salut » sur ses cases, et un as pour tricher.",
+    "sharingImage": "Rémy Cassagne. Attrape la roue, et lance ! Une roue de la fortune noire, rose, ivoire, bleu ciel, vert menthe, jaune, lilas, bleue et turquoise sur un tapis vert, avec une GameBoy, un immeuble, une pile de boîtes à baskets, une supérette, un pendule, une bobine de film, le mot « salut » et la veste d'un géant sur ses cases, et un as pour tricher.",
     "link": "Relancer la roue",
     "explanation": "Une roue de la fortune tire au sort un de mes portfolios.",
     "hint": "Attrape la roue,\net lance !",
@@ -119,7 +119,8 @@
       "shift24": "La supérette",
       "pendulum": "Le pendule",
       "reel": "La bobine",
-      "hello": "Le salut"
+      "hello": "Le salut",
+      "giant": "Le géant"
     }
   }
 }

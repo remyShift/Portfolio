@@ -9,7 +9,7 @@ from pathlib import Path
 import bpy
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from lighter import make_lighter  # noqa: E402  Why here: Blender runs the script, the folder is not on its path.
+from lighter import compress, make_lighter  # noqa: E402  Why here: Blender runs the script, the folder is not on its path.
 
 OUTPUT = Path(__file__).resolve().parents[2] / "public" / "models" / "wheel.glb"
 # The Preview collection only shows the wheel put together, in Blender: the scene does it again with these parts.
@@ -18,7 +18,8 @@ EXPORTED_COLLECTIONS = ("Wheel", "Miniatures")
 # All that moves with one of these is joined to it: a phone spends most of its time going from one part to the next.
 CARRIERS = ("Wheel", "Pointer", "Stand")
 # A miniature has one material, whose colours are in its vertices, so that it is drawn in one go.
-MINIATURES = {"Miniature_GameBoy": 0.5, "Miniature_DoorToDoor": 0.9, "Miniature_Sneakers": 0.75, "Miniature_Shift24": 0.7, "Miniature_Pendulum": 0.55, "Miniature_Reel": 0.6, "Miniature_Hello": 0.3}
+MINIATURES = {"Miniature_GameBoy": 0.5, "Miniature_DoorToDoor": 0.9, "Miniature_Sneakers": 0.75, "Miniature_Shift24": 0.7, "Miniature_Pendulum": 0.55, "Miniature_Reel": 0.6, "Miniature_Hello": 0.3, "Miniature_Giant": 0.5}
+
 
 def exported_parts():
     return [part for name in EXPORTED_COLLECTIONS for part in bpy.data.collections[name].objects]
@@ -73,7 +74,7 @@ bpy.ops.object.select_all(action="DESELECT")
 for part in exported_parts():
     part.select_set(True)
 
-# No Draco, no Meshopt: the content security policy refuses the WebAssembly of their decoders (ADR 0006).
+# Why not Meshopt here: `compress` does it once the numbers are on fewer bits (ADR 0021).
 bpy.ops.export_scene.gltf(
     filepath=str(OUTPUT),
     export_format="GLB",
@@ -90,3 +91,4 @@ bpy.ops.export_scene.gltf(
     export_use_gltfpack=False,
 )
 make_lighter(OUTPUT)
+compress(OUTPUT)
