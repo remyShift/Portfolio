@@ -18,13 +18,13 @@ export interface Frame {
   above: number;
 }
 
-/** Narrower than this, a screen is framed as a phone held upright: what stands beside him would be out of it. */
+/** Up to this, a screen is framed as a phone held upright: what stands beside him would be out of it. */
 const UPRIGHT = 1.2;
 /** From Fourvière to the Part-Dieu, at his feet. */
 const WHOLE_CITY = 4.7;
 /** On a screen held upright: from his knees to the four letters before his shoes. */
 const DOWN_TO_ITS_NAME = 5.6;
-export const isUpright = (aspect: number) => aspect < UPRIGHT;
+export const isUpright = (aspect: number) => aspect <= UPRIGHT;
 const LAST_PROJECT = PROJECTS_FROM_THE_LATEST.length;
 /** A value at some places of the way down. */
 type Keys = [place: number, value: number][];

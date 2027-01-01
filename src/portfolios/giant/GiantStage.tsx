@@ -2,7 +2,6 @@
 
 import { type CSSProperties, type ReactNode, useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
-import { preload } from 'react-dom';
 import type { Translated } from '@/language/inEveryLanguage';
 import { useWords } from '@/language/useLanguage';
 import { useTitle } from '@/language/useTitle';
@@ -38,8 +37,6 @@ export interface StageWords {
 
 /** The giant, and what he tells: on his clothes, or as a page to read when the browser cannot draw him. */
 export default function GiantStage({ words }: { words: Translated<StageWords> }) {
-  // Why here: the scene would only ask for it once its own code has come, and it is the longest to come.
-  preload(GIANT_MODEL, { as: 'fetch', crossOrigin: 'anonymous' });
   const { title, otherLanguage, wheel, unavailable, giant } = useWords(words);
   useTitle(title);
   const [{ descent, tour, spots }] = useState(() => createVisit(giant));
@@ -141,6 +138,8 @@ function Stage({ tour, spots, descent, giant, onFailure, children }: StageProps)
 
   return (
     <div data-stage="">
+      {/* Why here: the scene would only ask for it once its own code has come, and it is the longest to come. */}
+      <link rel="preload" as="fetch" href={GIANT_MODEL} crossOrigin="anonymous" media="(scripting: enabled)" />
       <div
         ref={pageRef}
         style={{ '--page-length': length } as CSSProperties}
