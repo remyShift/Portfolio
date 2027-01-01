@@ -47,7 +47,10 @@ describe('the page of the giant', () => {
   it('fetches the giant with the page, without waiting for what draws him', () => {
     render(page);
 
-    expect(document.head.querySelector('link[rel="preload"][as="fetch"]')).toHaveAttribute('href', '/models/giant.glb');
+    const model = document.head.querySelector('link[rel="preload"][as="fetch"]');
+    expect(model).toHaveAttribute('href', '/models/giant.glb');
+    // A browser that only shows his words must not load him.
+    expect(model).toHaveAttribute('media', '(scripting: enabled)');
   });
 
   it('shows a picture of him until he comes, framed as he will be on this screen', () => {
@@ -55,7 +58,7 @@ describe('the page of the giant', () => {
 
     expect(container.querySelector('img[src="/assets/img/giant/wide.webp"]')).toHaveAttribute('alt', '');
     const [width, height] = /(\d+)\/(\d+)/.exec(container.querySelector('source')!.media)!.slice(1).map(Number);
-    expect([isUpright(width! / height! - 0.01), isUpright(width! / height! + 0.01)]).toEqual([true, false]);
+    expect([isUpright(width! / height!), isUpright(width! / height! + 0.01)]).toEqual([true, false]);
   });
 
   it('is a page to read in a browser too old to lay its words over the scene', () => {
