@@ -32,6 +32,13 @@ from volvic import volvic  # noqa: E402
 
 MODELS = HERE.parents[1] / "public/models"
 SEEN_AT_THE_COLLAR = re.compile(r"(Left|Right)(Side|Sleeve|Hand|Pocket|Welt|Tape|Teeth)|Hood|HoodLining|Neck|Signs|Hips")
+# Who flies around him, in a file of their own: they come in right after him, before what the page goes down to.
+VISITORS = re.compile(r"Volvic|Helicopter|Rotor|Beacons")
+# Of their triangles.
+KEPT_OF_A_VISITOR = {
+    "Volvic": 0.45, "VolvicEyes": 0.3, "VolvicHarness": 0.5, "VolvicCords": 0.5,
+    "Helicopter": 0.6, "HelicopterGlass": 0.4, "HelicopterFittings": 0.45,
+}
 # A phone shows him down to there before he moves, in units of the scene.
 BOTTOM_OF_THE_COLLAR = -3.4
 FONTS = Path(bpy.utils.system_resource("DATAFILES")) / "fonts"
@@ -250,8 +257,21 @@ def main():
         made[piece.name].data.materials[0] = materials[piece.fabric]
     hips_of(made["Jeans"])
     first = [made for made in scene.objects if SEEN_AT_THE_COLLAR.fullmatch(made.name)]
+    visitors = [made for made in scene.objects if VISITORS.match(made.name)]
+    for visitor in visitors:
+        simplify(visitor)
     write(MODELS / "giant.glb", first)
-    write(MODELS / "giant-rest.glb", [made for made in scene.objects if made not in first])
+    write(MODELS / "giant-visitors.glb", visitors)
+    write(MODELS / "giant-rest.glb", [made for made in scene.objects if made not in first and made not in visitors])
+
+
+def simplify(visitor):
+    """Fewer triangles: who flies around him is never larger than a third of the screen, and has to come early."""
+    modifier = visitor.modifiers.new("fewer", "DECIMATE")
+    modifier.ratio = KEPT_OF_A_VISITOR.get(visitor.name, 1)
+    seen = visitor.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    visitor.data = bpy.data.meshes.new_from_object(seen)
+    visitor.modifiers.clear()
 
 
 def hips_of(jeans):

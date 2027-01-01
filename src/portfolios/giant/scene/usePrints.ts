@@ -6,20 +6,18 @@ import { useThree } from '@react-three/fiber';
 import type { GiantWords } from '../giantWords';
 import { type Lettering, printNote, printPatch, printTag } from './prints';
 import type { createRest } from './rest';
-import { sendTextures } from './sendTextures';
+import { sendOncePrinted } from './sendTextures';
 
 interface Printed {
   words: GiantWords;
   lettering: Lettering;
-  /** Once every picture is printed, and sent to the graphics card. It must stay the same one. */
-  onSent: () => void;
 }
 
 /** In pixels: as wide as a tag is printed. */
 const PICTURE_WIDTH = 860;
 
 /** Prints the tags, the patches and the note in the language of the visitor, and again when it changes. */
-export function usePrints(rest: ReturnType<typeof createRest>, { words, lettering, onSent }: Printed) {
+export function usePrints(rest: ReturnType<typeof createRest>, { words, lettering }: Printed) {
   const get = useThree((state) => state.get);
 
   useEffect(() => {
@@ -44,11 +42,9 @@ export function usePrints(rest: ReturnType<typeof createRest>, { words, letterin
     });
     note.print(printNote(words.sneakers, lettering));
     invalidate();
-    Promise.all(pictures)
-      .then(() => sendTextures(rest.root, { gl, signal }))
-      .then(() => signal.aborted || onSent());
+    void sendOncePrinted(pictures, rest.root, { gl, signal });
     return () => printing.abort();
-  }, [rest, words, lettering, onSent, get]);
+  }, [rest, words, lettering, get]);
 }
 
 async function loadPicture(file: string): Promise<HTMLImageElement> {

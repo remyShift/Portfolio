@@ -8,7 +8,7 @@ import { createLights } from './lights';
 import { createOutfit } from './outfit';
 import type { createRest } from './rest';
 import { createSky } from './sky';
-import { createSearchlight } from './visitors';
+import { createSearchlight, type createVisitors } from './visitors';
 import { createZipPull, pullAt } from './zipPull';
 
 interface Giant {
@@ -33,14 +33,20 @@ export function createGiant({ collar, words }: Giant) {
   const root = new Group();
   root.add(outfit.root, lights.root, searchlight, pull.root, sky.root);
   let rest: ReturnType<typeof createRest> | null = null;
+  let visitors: ReturnType<typeof createVisitors> | null = null;
 
   return {
     root,
+    /** Has Volvic and the police around him, who come before the rest of his clothes. */
+    welcome: (come: ReturnType<typeof createVisitors>) => {
+      visitors = come;
+      root.add(visitors.root);
+      visitors.carry(searchlight);
+    },
     /** Puts on him what the collar did not show. */
     complete: (come: ReturnType<typeof createRest>) => {
       rest = come;
       root.add(rest.root);
-      rest.carry(searchlight);
       const hips = collar.getObjectByName('Hips');
       if (hips) hips.visible = false;
     },
@@ -54,6 +60,7 @@ export function createGiant({ collar, words }: Giant) {
       sky.show({ time, height: frame.height, onAPhone });
       outfit.openTo(pullAt(place));
       pull.show(moment);
+      visitors?.show(moment, { aspect, rows });
       rest?.show(moment, view);
     },
     dispose: () => {

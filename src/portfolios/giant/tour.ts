@@ -23,8 +23,10 @@ export interface Tour extends Omit<Itinerary<Stop>, 'place' | 'scrolledPlace' | 
   lift: (hung: string | null) => void;
   /** Keeps the visitor at the collar, until all that he wears further down has come. */
   holdAtCollar: (isHeld: boolean) => void;
-  /** Lets who flies around him come, once nothing that is still being prepared can stop an image. */
+  /** Lets who flies around him come, once they are ready to be drawn. */
   callVisitors: () => void;
+  /** Whether what he wears further down can be sent to the graphics card, which would make who comes in jerk. */
+  canPrepareTheRest: () => boolean;
   /** Lets some seconds go by. */
   advance: (elapsed: number) => void;
   /** Whether the next image differs from this one. */
@@ -36,8 +38,7 @@ export interface Tour extends Omit<Itinerary<Stop>, 'place' | 'scrolledPlace' | 
 export function createTour({ line }: Pick<Descent, 'line'>): Tour {
   const changes = createListeners<void>();
   const itinerary = createItinerary(line, changes.tell);
-  let place = itinerary.place();
-  let swinging = AT_REST;
+  let [place, swinging] = [itinerary.place(), AT_REST];
   const visitors = createTakeOff();
   let [time, isHeld] = [0, false];
   const destination = () => (isHeld ? 0 : itinerary.place());
@@ -55,6 +56,7 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
       changes.tell();
     },
     callVisitors: visitors.call,
+    canPrepareTheRest: () => visitors.now().arrived === 1 || itinerary.hasScrolled.get(),
     moment: () => ({ place, swing: swinging.angle, time, ...visitors.now() }),
     advance: (elapsed) => {
       if (itinerary.prefersLessMotion()) {
@@ -68,7 +70,7 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
       place = approach(place, destination(), elapsed);
       swinging = swingAfter(swinging, elapsed, (place - was) / elapsed);
       time += elapsed;
-      if (!isHeld) visitors.advance(elapsed, place);
+      visitors.advance(elapsed, place);
     },
     isMoving: () => !itinerary.prefersLessMotion(),
     onChange: changes.listen,

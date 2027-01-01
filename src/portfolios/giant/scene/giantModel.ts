@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Group, type Object3D } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { GIANT_AT_THE_COLLAR, REST_OF_THE_GIANT } from '../model';
+import { GIANT_AT_THE_COLLAR, REST_OF_THE_GIANT, VISITORS_OF_THE_GIANT } from '../model';
 
 const HEADER = 20;
 const CHUNK_HEADER = 8;
@@ -12,7 +12,7 @@ interface Document {
   textures?: unknown;
 }
 
-/** For the tests: all that the site loads of him, in one piece. */
+/** For the tests: all that he wears and the city, in one piece. */
 export async function readGiantModel(): Promise<Object3D> {
   const files = await Promise.all([readCollar(), readRest()]);
   return new Group().add(...files.flatMap(({ children }) => children));
@@ -20,7 +20,9 @@ export async function readGiantModel(): Promise<Object3D> {
 
 /** For the tests: what the site loads of him first. */
 export const readCollar = () => readModel(GIANT_AT_THE_COLLAR);
-/** For the tests: what comes after. */
+/** For the tests: who flies around him. */
+export const readVisitors = () => readModel(VISITORS_OF_THE_GIANT);
+/** For the tests: what comes last. */
 export const readRest = () => readModel(REST_OF_THE_GIANT);
 
 /** Without its images, which only a browser can read. */

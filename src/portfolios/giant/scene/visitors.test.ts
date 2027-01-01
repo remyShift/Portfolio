@@ -1,7 +1,7 @@
 import { Box3, Mesh, type Object3D } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { FLOOR } from './body';
-import { readGiantModel } from './giantModel';
+import { readGiantModel, readVisitors } from './giantModel';
 import { createOutfit } from './outfit';
 import { createVisitors } from './visitors';
 
@@ -11,15 +11,16 @@ const PHONE = 390 / 844;
 const WIDE = 16 / 9;
 
 let model: Object3D;
+let visitorsModel: Object3D;
 beforeAll(async () => {
-  model = await readGiantModel();
+  [model, visitorsModel] = await Promise.all([readGiantModel(), readVisitors()]);
 });
 
 /** The scene at a stop, with who comes to see him. */
 function visitorsAt(place: number, { aspect, time = 0 }: { aspect: number; time?: number }) {
   const outfit = createOutfit(model);
   outfit.fit(aspect < 1);
-  const visitors = createVisitors(model);
+  const visitors = createVisitors(visitorsModel.clone());
   visitors.show({ place, time, flying: time, round: time, arrived: 1 }, { aspect, rows: ROWS });
   visitors.root.updateMatrixWorld(true);
   model.updateMatrixWorld(true);
@@ -63,8 +64,7 @@ it('nobody who flies around him puts a dark spot on his clothes', () => {
 
 it('everything that flies in is drawn from the first image, or it would stop the scene as it comes', () => {
   const culled: Object3D[] = [];
-  const outfit = createOutfit(model);
-  const { root } = createVisitors(outfit.root);
+  const { root } = createVisitors(visitorsModel.clone());
   root.traverse((part) => {
     if (part instanceof Mesh && part.frustumCulled) culled.push(part);
   });

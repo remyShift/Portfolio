@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { type RootState, useFrame, useThree } from '@react-three/fiber';
 import { ACESFilmicToneMapping, type Object3D, PerspectiveCamera } from 'three';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
@@ -9,7 +9,7 @@ import { useModel } from '@/scene/useModel';
 import { useReflections } from '@/scene/useReflections';
 import type { OnTheGiant } from '../controls/Spot';
 import type { GiantWords } from '../giantWords';
-import { GIANT_AT_THE_COLLAR, REST_OF_THE_GIANT } from '../model';
+import { GIANT_AT_THE_COLLAR, REST_OF_THE_GIANT, VISITORS_OF_THE_GIANT } from '../model';
 import type { Tour } from '../tour';
 import { FIELD_OF_VIEW } from './framing';
 import { createGiant } from './giant';
@@ -19,6 +19,7 @@ import { createRest } from './rest';
 import { sendTextures } from './sendTextures';
 import { useLettering } from './useLettering';
 import { usePrints } from './usePrints';
+import { createVisitors } from './visitors';
 
 const SCENE_OPTIONS = {
   camera: { fov: FIELD_OF_VIEW, near: 0.5, far: 80, position: [0, 0, 12] as [number, number, number] },
@@ -59,7 +60,9 @@ function Giant({ collar, onFailure, tour, spots, giant: words }: GiantProps) {
   const invalidate = useThree((state) => state.invalidate);
   // Why once: another language only prints the same tags again.
   const [giant] = useState(() => createGiant({ collar, words }));
+  const visitors = useModel(VISITORS_OF_THE_GIANT, onFailure);
   const rest = useModel(REST_OF_THE_GIANT, onFailure);
+  const [canPrepareTheRest, setCanPrepareTheRest] = useState(false);
   const lettering = useLettering();
   useEffect(() => () => giant.dispose(), [giant]);
   useEffect(() => tour.onChange(invalidate), [tour, invalidate]);
@@ -76,13 +79,15 @@ function Giant({ collar, onFailure, tour, spots, giant: words }: GiantProps) {
     if (!(camera instanceof PerspectiveCamera)) return;
     tour.advance(Math.min(elapsed, LONGEST_FRAME));
     giant.show(tour.moment(), { camera, screen: size, lifted: tour.lifted(), lay: spots.lay });
+    if (tour.canPrepareTheRest()) setCanPrepareTheRest(true);
     if (tour.isMoving()) invalidate();
   });
 
   return (
     <>
       <primitive object={giant.root} />
-      {rest && lettering && (
+      {visitors && <Visitors key={visitors.uuid} giant={giant} model={visitors} tour={tour} />}
+      {canPrepareTheRest && rest && lettering && (
         <Rest key={rest.uuid} giant={giant} model={rest} words={words} lettering={lettering} tour={tour} />
       )}
     </>
@@ -97,26 +102,51 @@ interface RestProps {
   tour: Tour;
 }
 
+/** Who flies around him, called in once they can be drawn without holding the page. */
+function Visitors({ giant, model, tour }: Pick<RestProps, 'giant' | 'model' | 'tour'>) {
+  const get = useThree((state) => state.get);
+  const [visitors] = useState(() => createVisitors(model));
+  useEffect(() => {
+    const visit = new AbortController();
+    prepare(visitors.root, { ...get(), signal: visit.signal }, () => {
+      giant.welcome(visitors);
+      tour.callVisitors();
+    });
+    return () => {
+      visit.abort();
+      visitors.dispose();
+    };
+  }, [get, giant, visitors, tour]);
+  return null;
+}
+
 /** What the collar does not show, which joins him once it can be drawn without holding the page. */
 function Rest({ giant, model, words, lettering, tour }: RestProps) {
   const get = useThree((state) => state.get);
   const [rest] = useState(() => createRest({ model, words }));
-  usePrints(rest, { words, lettering, onSent: tour.callVisitors });
+  usePrints(rest, { words, lettering });
   useEffect(() => {
     const visit = new AbortController();
-    const { signal } = visit;
-    const { gl, camera, scene } = get();
-    const join = () => {
-      if (signal.aborted) return;
+    prepare(rest.root, { ...get(), signal: visit.signal }, () => {
       giant.complete(rest);
       tour.holdAtCollar(false);
-    };
-    // Why after a failure too: see `startDrawing`.
-    Promise.all([gl.compileAsync(rest.root, camera, scene), sendTextures(rest.root, { gl, signal })]).then(join, join);
+    });
     return () => {
       visit.abort();
       rest.dispose();
     };
   }, [get, giant, rest, tour]);
   return null;
+}
+
+type Prepared = Pick<RootState, 'gl' | 'camera' | 'scene'> & { signal: AbortSignal };
+
+/** Gets a part ready for the graphics card, then lets it join, unless the scene has gone away in the meantime. */
+function prepare(part: Object3D, { gl, camera, scene, signal }: Prepared, join: () => void) {
+  const joinUnlessGone = () => signal.aborted || join();
+  // Why after a failure too: see `startDrawing`.
+  Promise.all([gl.compileAsync(part, camera, scene), sendTextures(part, { gl, signal })]).then(
+    joinUnlessGone,
+    joinUnlessGone,
+  );
 }
