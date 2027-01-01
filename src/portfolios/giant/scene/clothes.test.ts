@@ -27,6 +27,21 @@ describe('the hood', () => {
   });
 });
 
+describe('the hoodie', () => {
+  it('is as light under its embroidery as around it', () => {
+    const fabric = fabricOf('Hoodie');
+    const shade = fabric.getAttribute('color') as BufferAttribute;
+    const lightBetween = (low: number, high: number) => {
+      const shades = pointsOf(fabric).flatMap(({ at }, point) =>
+        Math.abs(at.x) < 0.5 && at.y > low && at.y < high ? [shade.getX(point)] : [],
+      );
+      return shades.reduce((sum, one) => sum + one, 0) / shades.length;
+    };
+
+    expect(lightBetween(-0.3, 0.7)).toBeGreaterThan(lightBetween(-1.4, -0.8) * 0.85);
+  });
+});
+
 describe('the jeans', () => {
   it('have no seam down the front of a leg', () => {
     // A point is there twice where the fabric starts and ends.

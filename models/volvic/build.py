@@ -172,8 +172,10 @@ def join(parts):
     return parts[0]
 
 
-def one_surface(cat):
-    """Joins the shapes into one skin, smooths where they meet, and gives it the slight unevenness of fur."""
+def one_surface(cat, kept=0.055):
+    """Joins the shapes into one skin, smooths where they meet, and gives it the slight unevenness of fur.
+
+    `kept` is the part of its faces that stay: more of them for a cat that is seen closer."""
     remesh = cat.modifiers.new("Remesh", "REMESH")
     remesh.mode, remesh.voxel_size = "VOXEL", 0.008
     smooth = cat.modifiers.new("Smooth", "LAPLACIANSMOOTH")
@@ -184,7 +186,7 @@ def one_surface(cat):
     displace = cat.modifiers.new("Fur", "DISPLACE")
     displace.texture, displace.strength, displace.mid_level = fur, 0.006, 0.5
     decimate = cat.modifiers.new("Lighter", "DECIMATE")
-    decimate.ratio = 0.055
+    decimate.ratio = kept
     bpy.context.view_layer.objects.active = cat
     for modifier in list(cat.modifiers):
         bpy.ops.object.modifier_apply(modifier=modifier.name)
@@ -376,9 +378,15 @@ def export(pose):
     make_lighter(OUTPUT)
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-arguments = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-if "--proposals" in arguments:
-    proposals(Path(arguments[arguments.index("--proposals") + 1]).resolve())
-else:
-    export(POSES[CHOSEN])
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    arguments = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if "--proposals" in arguments:
+        proposals(Path(arguments[arguments.index("--proposals") + 1]).resolve())
+    else:
+        export(POSES[CHOSEN])
+
+
+# Why: the giant makes another Volvic with the same shapes, in `models/giant/volvic.py`.
+if __name__ == "__main__":
+    main()

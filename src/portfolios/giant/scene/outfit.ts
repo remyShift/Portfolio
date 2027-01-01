@@ -14,11 +14,13 @@ const HILL: Record<'wide' | 'upright', Place> = {
   upright: { x: -0.95, z: 3, size: 0.74 },
 };
 const TOWERS: typeof HILL = { wide: { x: 2.8, z: -1.7, size: 1.3 }, upright: { x: 1.32, z: 2.7, size: 0.8 } };
-const NAME: typeof HILL = { wide: { x: -1.68, z: 2, size: 0.66 }, upright: { x: 0.1, z: 3.72, size: 0.92 } };
+export const NAME: typeof HILL = { wide: { x: -1.68, z: 2, size: 0.66 }, upright: { x: 0.1, z: 3.72, size: 0.92 } };
 
 const PANEL = /^(Left|Right)(Side|Lining|Facing|Pocket|Welt|Teeth|Tape)$/;
 /** What lies flat, or under something else, and throws no shadow that anyone sees. */
 const WITHOUT_SHADOW = /^(Ground|Rivers|Hoodie|Badge|Neck|Signs|LeftTeeth|RightTeeth)$/;
+/** Who flies around him: a dark spot would cross his clothes, often without anyone in view to explain it. */
+const IN_THE_AIR = /^(Volvic|Helicopter|Rotor|Beacons)/;
 
 /** Everything he wears and the city at his feet, from the model. */
 export function createOutfit(root: Object3D) {
@@ -26,7 +28,9 @@ export function createOutfit(root: Object3D) {
   const laid: Mesh[] = [];
   root.traverse((part) => {
     if (!(part instanceof Mesh)) return;
-    Object.assign(part, { castShadow: !WITHOUT_SHADOW.test(part.name), receiveShadow: true });
+    // Why it receives none either: with the soft shadows of this scene, what receives one throws one.
+    const receiveShadow = !IN_THE_AIR.test(part.name);
+    Object.assign(part, { castShadow: receiveShadow && !WITHOUT_SHADOW.test(part.name), receiveShadow });
     const [, side] = PANEL.exec(part.name) ?? (part.name === 'Signs' ? [part.name, 'Left'] : []);
     if (!side) return;
     layPanel(part, side === 'Right' ? 1 : -1, zip);
@@ -43,8 +47,7 @@ export function createOutfit(root: Object3D) {
       const screen = onAPhone ? 'upright' : 'wide';
       for (const part of root.children) {
         if (part.name === 'Hill') stand(part, HILL[screen]);
-        // The cat sleeps on the letters.
-        if (part.name === 'Name' || part.name === 'Volvic') stand(part, NAME[screen]);
+        if (part.name === 'Name') stand(part, NAME[screen]);
         if (part.name.startsWith('Tower')) stand(part, TOWERS[screen]);
         if (part.name.startsWith('Wide')) part.visible = screen === 'wide';
         if (part.name.startsWith('Upright')) part.visible = screen === 'upright';

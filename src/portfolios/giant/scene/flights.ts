@@ -1,0 +1,87 @@
+import { MathUtils } from 'three';
+import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
+import type { Moment } from '../tour';
+import { FLOOR } from './body';
+import { frameAt, isUpright, type Screen } from './framing';
+import { NAME } from './outfit';
+
+/** Where something flies, and how large it is. */
+export interface Flight {
+  x: number;
+  y: number;
+  z: number;
+  size: number;
+}
+
+type When = Pick<Moment, 'place' | 'time'>;
+
+const LAST_PROJECT = PROJECTS_FROM_THE_LATEST.length;
+
+/** In front of everything that hangs from him. */
+const BEFORE_HIM = 1.6;
+const HIS_PART_OF_THE_SCREEN = 0.36;
+/** Of the canopy, whose height with the cat is 1. */
+const HALF_AS_WIDE = 0.34;
+/** How high the letters of the city are, once as large as the model makes them. */
+const LETTERS = 0.463;
+/** Half of a tag, then of two patches, as they are seen from where he is, with some air around. */
+const TAG = 0.64;
+const ROW = 1.12;
+/** Once he has landed before the shoes of a phone, just under the last words. */
+const UNDER_THE_NOTE = 0.5;
+
+/** Volvic comes down with the page: on one side at a stop, on the other at the next, as a parachute that swings. */
+export function parachuteAt({ place, time }: When, screen: Screen): Flight & { tilt: number; face: number } {
+  const { height, tall } = frameAt(place, screen);
+  const size = Math.min(tall, tall * screen.aspect * 1.2) * HIS_PART_OF_THE_SCREEN;
+  const toRead = MathUtils.lerp(
+    TAG * MathUtils.smoothstep(place, 0, 0.6),
+    ROW,
+    MathUtils.smoothstep(place, LAST_PROJECT, LAST_PROJECT + 1),
+  );
+  const edge = (tall * screen.aspect) / 2;
+  const aside = Math.max(edge * 0.65, toRead + size * HALF_AS_WIDE);
+  const way = Math.PI * place;
+  const lastRow = LAST_PROJECT + screen.rows;
+  const landed = MathUtils.smoothstep(place, lastRow + 0.25, lastRow + 1);
+  const onAPhone = isUpright(screen.aspect);
+  const letters = NAME[onAPhone ? 'upright' : 'wide'];
+  const towards = (air: number, ground: number) => MathUtils.lerp(air, ground, landed);
+  return {
+    x: towards(Math.cos(way) * aside, letters.x),
+    y: towards(
+      height - size * (onAPhone ? 0.4 : 0.6) + Math.sin(time * 0.9) * size * 0.04,
+      FLOOR + LETTERS * letters.size,
+    ),
+    z: towards(BEFORE_HIM, letters.z),
+    size: onAPhone ? towards(size, size * UNDER_THE_NOTE) : size,
+    tilt: (Math.sin(way) * 0.35 + Math.sin(time * 1.3) * 0.06) * (1 - landed * 0.7),
+    // Turned a little towards what there is to read.
+    face: towards(-Math.cos(way) * 0.45, 0) + Math.sin(time * 0.5) * 0.15,
+  };
+}
+
+const HIS_SHOULDERS = 2.3;
+const ROUND = 2.7;
+/** In radians: a turn takes eighteen seconds. */
+const A_SECOND = 0.35;
+/** On his left, a little in front of him. A phone only sees what is right before him. */
+const FIRST_SEEN = { wide: -0.95, upright: -0.5 };
+/** How much it slows down there on a phone, from 0 to 1. */
+const LINGERS = 0.6;
+
+/** The police turns around him, its nose towards him. Lower than his collar, it only comes back from behind. */
+export function helicopterAt({ place, time }: When, screen: Screen): Flight & { turn: number } {
+  const { height, tall } = frameAt(place, screen);
+  const edge = (tall * screen.aspect) / 2;
+  const size = Math.min(tall * 0.3, edge * 0.85);
+  const onAPhone = isUpright(screen.aspect);
+  const turned = FIRST_SEEN[onAPhone ? 'upright' : 'wide'] + time * A_SECOND;
+  const angle = onAPhone ? turned - LINGERS * Math.sin(turned) : turned;
+  const x = Math.sin(angle) * Math.max(HIS_SHOULDERS + size / 2, edge * 0.8);
+  const z = Math.cos(angle) * ROUND;
+  // Why over the screen in front of him: it would fly over what there is to read.
+  const over = Math.max(0, Math.cos(angle)) * MathUtils.smoothstep(place, 0, 0.6) * tall;
+  const y = height + tall * 0.24 + over + Math.sin(time * 1.7) * size * 0.03;
+  return { x, y, z, size, turn: Math.atan2(-x, -z) };
+}
