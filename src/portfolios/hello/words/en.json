@@ -28,8 +28,8 @@
   "colours": {
     "legend": "Colour",
     "silver": "Silver on orange",
-    "red": "Red on lavender blue",
-    "cobalt": "Cobalt on chalk"
+    "sky": "Light blue on navy",
+    "bubble": "Bubble on metal"
   },
   "projects": {
     "kasten": {

@@ -22,6 +22,13 @@
 /* A phone held sideways: the word needs most of it. */
 @custom-variant flat (@media (min-aspect-ratio: 85/100) and (max-height: 500px));
 
+/* How much of the words of a section is there, as `presence.ts` says it. Not for what is inside: a new value at each scroll would be worked out for all of it. */
+@property --presence {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
 @theme inline {
   --font-sans: var(--font-familjen), sans-serif;
 }
@@ -30,17 +37,21 @@
   --color-ground: #f04a12;
   --color-ink: #1c0a02;
   --color-card: #fff3ea;
+  /* Around what has the focus over the waves: seen on the dark ones too. */
+  --color-edge: #1c0a02;
 }
 
 /* With the colours of `looks.ts`. On the root, for the page to have them past its two ends too. */
-:root:has(main[data-colour='red']) {
-  --color-ground: #aebdf2;
-  --color-ink: #10163a;
-  --color-card: #f1f4ff;
+:root:has(main[data-colour='sky']) {
+  --color-ground: #14235c;
+  --color-ink: #0c1538;
+  --color-card: #edf5ff;
+  --color-edge: #edf5ff;
 }
 
-:root:has(main[data-colour='cobalt']) {
-  --color-ground: #dcdbd5;
-  --color-ink: #11152b;
+:root:has(main[data-colour='bubble']) {
+  --color-ground: #6d7178;
+  --color-ink: #14171f;
   --color-card: #ffffff;
+  --color-edge: #ffffff;
 }

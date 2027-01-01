@@ -27,7 +27,7 @@ export default function ColourPicker({ words, picked, onPick }: ColourPickerProp
           />
           <span
             aria-hidden="true"
-            style={{ backgroundColor: LOOKS[colour].line.color }}
+            style={{ background: LOOKS[colour].ball }}
             className="outline-ink size-7 rounded-full shadow-[inset_-3px_-4px_6px_#0004,inset_3px_4px_6px_#fff9] outline-offset-3 peer-checked:outline-3 peer-focus-visible:outline-3 peer-focus-visible:outline-dashed"
           />
         </label>

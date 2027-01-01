@@ -1,4 +1,3 @@
-import { cutAt, type Point } from './cut';
 import { WIDEST } from './freeSwing';
 import type { Swing } from './swing';
 import type { Sides } from './walk';
@@ -6,23 +5,25 @@ import type { Sides } from './walk';
 /** A side of the rope: a stop of the page, or the needs of the home page. */
 export type Side = Sides[keyof Sides];
 
-/** What the two sides cover now. The others are hidden. */
-export function outlinesOf(swing: Swing): Map<Side, string> {
+/** The two sides that the rope cuts now, and at which angle. The others are hidden. */
+export function cutsOf(swing: Swing): Map<Side, number> {
   const { left, right } = swing.sides();
-  const cut = cutAt(swing.angle());
-  return new Map<Side, string>([
-    [left, writeOutline(cut.left)],
-    [right, writeOutline(cut.right)],
+  const angle = swing.angle();
+  return new Map<Side, number>([
+    [left, angle],
+    [right, angle],
   ]);
 }
 
 /** Moves the sides of the page to where the rope hangs now. */
 export function drawSwing(stage: HTMLElement, swing: Swing) {
-  const outlines = new Map([...outlinesOf(swing)].map(([side, outline]) => [String(side), outline]));
+  const cuts = new Map([...cutsOf(swing)].map(([side, angle]) => [String(side), angle]));
   for (const element of stage.querySelectorAll<HTMLElement>('[data-side]')) {
-    const outline = outlines.get(element.dataset.side ?? '');
-    if (outline) element.style.setProperty('--outline', outline);
-    else element.style.removeProperty('--outline');
+    const angle = cuts.get(element.dataset.side ?? '');
+    const upright = element.querySelector<HTMLElement>('[data-upright]');
+    element.dataset.isCut = String(angle !== undefined);
+    element.style.transform = angle === undefined ? '' : turnedBy(angle);
+    if (upright) upright.style.transform = angle === undefined ? '' : turnedBy(-angle);
   }
   const rope = stage.querySelector<HTMLElement>('[data-rope]');
   for (const [property, value] of Object.entries(hangNow(swing))) rope?.style.setProperty(property, value);
@@ -38,7 +39,7 @@ export function hangNow(swing: Swing) {
   const angle = swing.angle();
   const leaving = (Math.abs(angle) - WIDEST) / (GONE - WIDEST);
   return {
-    rotate: `${angle}rad`,
+    transform: turnedBy(angle),
     opacity: String(1 - Math.abs(Math.sin(angle)) ** ALMOST_FLAT),
     // Further down, the page leads the rope: a finger that starts on the tile has to scroll it.
     '--catchable': swing.sides().right === 'needs' ? 'auto' : 'none',
@@ -46,14 +47,7 @@ export function hangNow(swing: Swing) {
   };
 }
 
-/** Without any size of the screen, so that the server can write it and a phone can turn on its side. */
-function writeOutline(points: Point[]): string {
-  return `polygon(${points.map(({ x, y }) => `calc(50% + ${inLongestSides(x)}) ${inLongestSides(y)}`).join(', ')})`;
-}
-
-const HUNDREDTHS = 100;
-const PRECISION = 100 * HUNDREDTHS;
-
-function inLongestSides(length: number): string {
-  return `${Math.round(length * PRECISION) / HUNDREDTHS}vmax`;
+/** Clockwise, in radians. */
+export function turnedBy(angle: number): string {
+  return `rotate(${angle}rad)`;
 }

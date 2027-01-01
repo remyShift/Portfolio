@@ -47,7 +47,7 @@ interface Shape {
 const DRAWINGS: readonly Drawn[] = [...PROJECTS_FROM_THE_LATEST, 'career'];
 
 // The part of the scroll between two sections when the line changes. Before and after, it can be looked at.
-const ON_THE_WAY = { from: 0.2, to: 0.8 };
+export const ON_THE_WAY = { from: 0.2, to: 0.8 };
 // The languages where the greeting also says goodbye, in the order they are written.
 const PARTING: readonly Greeting['language'][] = ['fr', 'it', 'ko'];
 
