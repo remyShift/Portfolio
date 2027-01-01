@@ -14,11 +14,12 @@ interface TextVersionProps {
 
 /** Everything that the fitting room tells, in the order of the visit: who it is, the projects, the career, the contact. */
 export default function TextVersion({ room, title, tour, wordsOnScreen }: TextVersionProps) {
-  const { projects, career, contact, firstOutfit, outfitLabel } = room;
-  const shared = { tour, wordsOnScreen, label: outfitLabel };
+  const { projects, career, contact, outfitLabel } = room;
+  const shared = { tour, wordsOnScreen };
+  const wearing = (text: string) => ({ label: outfitLabel, text });
   return (
     <div className="stage:contents grid gap-20 pt-14 pb-32 text-lg leading-normal md:pt-24">
-      <Look {...shared} stop="name" place={AT_THE_BOTTOM} heading={<Title text={title} />} outfit={firstOutfit}>
+      <Look {...shared} stop="name" place={AT_THE_BOTTOM} heading={<Title text={title} />}>
         <ScrollInvitation text={room.scroll} />
       </Look>
       {projects.map((project) => (
@@ -27,15 +28,21 @@ export default function TextVersion({ room, title, tour, wordsOnScreen }: TextVe
           {...shared}
           stop={project.id}
           heading={<Name text={project.name} />}
-          outfit={project.outfit}
+          outfit={wearing(project.outfit)}
         >
           <ProjectStory project={project} />
         </Look>
       ))}
-      <Look {...shared} stop="career" heading={<Name text={career.title} />} outfit={career.outfit} place={ON_THE_LEFT}>
+      <Look
+        {...shared}
+        stop="career"
+        heading={<Name text={career.title} />}
+        outfit={wearing(career.outfit)}
+        place={ON_THE_LEFT}
+      >
         <Career steps={career.steps} />
       </Look>
-      <Look {...shared} stop="contact" heading={<Name text={contact.title} />} outfit={contact.outfit}>
+      <Look {...shared} stop="contact" heading={<Name text={contact.title} />} outfit={wearing(contact.outfit)}>
         <p>{contact.text}</p>
         <a href={`mailto:${EMAIL_ADDRESS}`} className={`${PILL} justify-self-start`}>
           {contact.write}

@@ -4,9 +4,9 @@ import type { Scan } from '../scanner';
 const LYING = Math.PI / 2;
 const COLOUR = '#ff2f4d';
 // In the units of the avatar: over its raised hands, and under its feet.
-const TOP = 3.75;
+const TOP = 2.9;
 const BOTTOM = -3.1;
-const RADIUS = 1.75;
+const RADIUS = 2.05;
 
 /** Where the line is, in the units of the avatar, from its hips. */
 export function heightOfLine(scan: Scan): number {

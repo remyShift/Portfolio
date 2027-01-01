@@ -18,6 +18,7 @@ from pose import NAMES, matrices, turns  # noqa: E402
 PUBLIC_MODELS = HERE.parents[1] / "public" / "models"
 OUTPUT = PUBLIC_MODELS / Path(bpy.data.filepath).resolve().relative_to(HERE).with_suffix(".glb")
 # The axes of the avatar are those of the page. Those of Blender have z up, and y away from the visitor.
+PULLED = ("pulled_left", "pulled_up", "pulled_front")
 TO_BLENDER = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)
 
 
@@ -32,7 +33,7 @@ def held_by_joints(mesh: bpy.types.Object) -> np.ndarray:
 
 
 def take_pose(mesh: bpy.types.Object, moves: np.ndarray) -> None:
-    """Leaves a mesh in the pose, without joints: nothing bends in the page, so a phone has nothing to compute."""
+    """Leaves a mesh in the pose, without joints: no limb moves in the page, so a phone has nothing to compute."""
     points = np.array([point.co for point in mesh.data.vertices])
     corners = np.array([loop.vertex_index for loop in mesh.data.loops])
     normals = np.array([corner.vector for corner in mesh.data.corner_normals])
@@ -48,6 +49,18 @@ def take_pose(mesh: bpy.types.Object, moves: np.ndarray) -> None:
     mesh.parent = None
 
 
+def give_when_pulled(mesh: bpy.types.Object) -> None:
+    """One shape for each way a garment can be pulled, which the page mixes: they are measured in the pose."""
+    if PULLED[0] not in mesh.data.attributes:
+        return
+    points = np.array([point.co for point in mesh.data.vertices])
+    mesh.shape_key_add(name="fallen")
+    for name in PULLED:
+        moved = np.array([each.vector for each in mesh.data.attributes[name].data])
+        shape = mesh.shape_key_add(name=name)
+        shape.data.foreach_set("co", (points + moved).astype(np.float32).ravel())
+
+
 joints = next(each for each in bpy.data.objects if each.type == "ARMATURE")
 places = {bone.name: TO_BLENDER.T @ np.array(bone.head_local) for bone in joints.data.bones}
 found = matrices(places, turns(places))
@@ -56,6 +69,7 @@ axes[:3, :3] = TO_BLENDER
 moves = np.stack([axes @ found[name] @ axes.T for name in NAMES])
 for each in [each for each in bpy.data.objects if each.type == "MESH"]:
     take_pose(each, moves)
+    give_when_pulled(each)
 bpy.data.objects.remove(joints)
 
 bpy.ops.export_scene.gltf(
@@ -65,6 +79,8 @@ bpy.ops.export_scene.gltf(
     export_image_quality=76,
     export_animations=False,
     export_skins=False,
+    export_morph_normal=False,
+    export_try_sparse_sk=False,
 )
 make_lighter(OUTPUT)
 print(f"{OUTPUT.name}: {OUTPUT.stat().st_size / 1000:.0f} KB")

@@ -3,7 +3,7 @@ import { type Group, type Material, Mesh, type Object3D } from 'three';
 /** Hangs a part of a model on the body of the avatar: one mesh for each stuff it is made of. */
 export type Hang = (part: string, stuffOf: (stuff: Material) => Material) => Mesh[];
 
-/** The models are already in the pose of the avatar: nothing bends here, and a phone has nothing to compute. */
+/** The models are already in the pose of the avatar: no joint bends here, and a phone has nothing to compute. */
 export function hangFrom(model: Object3D, body: Group): Hang {
   return (part, stuffOf) =>
     meshesIn(model.getObjectByName(part)).map((held) => {

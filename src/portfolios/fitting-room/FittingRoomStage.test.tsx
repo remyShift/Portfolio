@@ -71,11 +71,10 @@ describe('the page of the fitting room', () => {
     expect(first).toHaveAttribute('href', '/fr');
   });
 
-  it('opens on its title and on the first outfit', () => {
-    const { container } = render(page);
+  it('opens on its title', () => {
+    render(page);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(WORDS.fr.title);
-    expect(container).toHaveTextContent(WORDS.fr.room.firstOutfit);
   });
 
   it('changes its language in place', async () => {

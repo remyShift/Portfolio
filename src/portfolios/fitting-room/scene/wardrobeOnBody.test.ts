@@ -3,7 +3,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { scanAt } from '../scanner';
 import { type Stop, STOPS } from '../stops';
 import { modelOfOutfit, STOPS_WITH_OUTFIT, type StopWithOutfit } from '../wardrobe';
+import { AT_REST } from '../tour';
 import { readAvatarModel, readModel } from './avatarModel';
+import { createSway, type Pulls } from './sway';
 import { createWardrobeOnBody } from './wardrobeOnBody';
 
 const HIPS = 0;
@@ -73,6 +75,52 @@ function reachOfTop(stop: StopWithOutfit, height: number) {
   return reach;
 }
 
+const UP = { left: 0, up: 1, front: 0 };
+const STILL = { left: 0, up: 0, front: 0 };
+
+/** How far the points of a garment go, the furthest ones first, when the clothes are pulled. */
+function movesOf(part: string, stop: StopWithOutfit, pulls: Pulls) {
+  const body = new Group();
+  const wardrobe = createWardrobeOnBody(body, avatar);
+  wardrobe.hangUp(stop, outfits.get(stop) as Object3D);
+  wardrobe.wear(scanAt(STOPS.indexOf(stop)), HIPS);
+  const moves: { from: Vector3; far: number }[] = [];
+  body.traverseVisible((node) => {
+    if (!(node instanceof Mesh) || partOf(node) !== part) return;
+    wardrobe.pull({ top: STILL, trousers: STILL });
+    const places = Array.from({ length: node.geometry.getAttribute('position').count }, (_, index) =>
+      node.getVertexPosition(index, new Vector3()),
+    );
+    wardrobe.pull(pulls);
+    places.forEach((from, index) =>
+      moves.push({ from, far: node.getVertexPosition(index, new Vector3()).distanceTo(from) }),
+    );
+  });
+  return moves.toSorted((one, other) => other.far - one.far);
+}
+
+/** How the clothes are pulled when they are the highest, as the page jumps from its first stop to its last one. */
+function hardestFall(): Pulls {
+  const sway = createSway();
+  const pulls = Array.from({ length: 120 }, (_, image) =>
+    sway.pullAt({ ...AT_REST, floating: image / 60, place: Math.max(0, Math.min(image - 30, 60)) / 10 }),
+  );
+  return pulls.reduce((highest, pull) => (pull.trousers.up > highest.trousers.up ? pull : highest));
+}
+
+/** From where to where a part goes, on a side of the avatar. */
+function heightsOf(body: Group, part: string, side: number) {
+  const heights: number[] = [];
+  body.traverseVisible((node) => {
+    if (!(node instanceof Mesh) || partOf(node) !== part) return;
+    for (let index = 0; index < node.geometry.getAttribute('position').count; index += 1) {
+      const { x, y } = node.getVertexPosition(index, new Vector3());
+      if (x * side > 0) heights.push(y);
+    }
+  });
+  return { bottom: Math.min(...heights), top: Math.max(...heights) };
+}
+
 describe('the clothes of the avatar', () => {
   beforeAll(async () => {
     avatar = await readAvatarModel();
@@ -90,6 +138,38 @@ describe('the clothes of the avatar', () => {
       expect((waist ?? Infinity) - (chest ?? 0)).toBeLessThan(0.15);
     },
   );
+
+  it.each(STOPS_WITH_OUTFIT)('give when they are pulled, at the bottom of the trousers the most: %s', (stop) => {
+    const moves = movesOf('Trousers', stop, { top: STILL, trousers: UP });
+    const [most] = moves;
+    const atTheBelt = moves.filter(({ from }) => from.y > 0.3);
+
+    expect(most?.far).toBeGreaterThan(0.15);
+    expect(most?.from.y).toBeLessThan(-1);
+    expect(Math.max(...atTheBelt.map(({ far }) => far))).toBeLessThan(0.005);
+  });
+
+  it.each(STOPS_WITH_OUTFIT)('never leave a gap over the sneakers, however fast the page goes down: %s', (stop) => {
+    const body = new Group();
+    const wardrobe = createWardrobeOnBody(body, avatar);
+    wardrobe.hangUp(stop, outfits.get(stop) as Object3D);
+    wardrobe.wear(scanAt(STOPS.indexOf(stop)), HIPS);
+
+    wardrobe.pull(hardestFall());
+
+    for (const side of [-1, 1]) {
+      const [hem, sneaker] = ['Trousers', 'Sneakers'].map((part) => heightsOf(body, part, side));
+      expect(hem?.bottom).toBeLessThan((sneaker?.top ?? -Infinity) - 0.12);
+    }
+  });
+
+  it.each(STOPS_WITH_OUTFIT)('give at the sleeves and at the bottom of the top, and hold at the collar: %s', (stop) => {
+    const moves = movesOf('Top', stop, { top: UP, trousers: STILL });
+    const onTheSleeves = moves.filter(({ from }) => Math.abs(from.x) > 0.7);
+
+    expect(onTheSleeves[0]?.far).toBeGreaterThan(0.02);
+    expect(Math.max(...moves.filter(({ from }) => from.y > 1.5).map(({ far }) => far))).toBeLessThan(0.03);
+  });
 
   it.each(STOPS)('are those of the stop, from head to toe: %s', (stop) => {
     const { bring, wearAt, parts, over, under } = setUp();

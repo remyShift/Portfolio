@@ -26,6 +26,18 @@ describe('the trail of the pointer', () => {
     expect(heatAt(100, 5)).toBe(0);
   });
 
+  it('lights the square under the pointer on a screen that the squares do not fill', () => {
+    const { cover, touch, grid } = trailOnScreen();
+    cover({ width: 200, height: 91 });
+
+    touch({ x: 5, y: 86 });
+
+    // A graphics card counts from the bottom: this point is five pixels over it.
+    const { columns, rows, heat } = grid();
+    const inFirstColumn = Array.from({ length: rows }, (_, row) => heat[row * columns] ?? 0);
+    expect(inFirstColumn.indexOf(Math.max(...inFirstColumn))).toBe(0);
+  });
+
   it('goes out little by little', () => {
     const { touch, cool, heatAt } = trailOnScreen();
     touch({ x: 50, y: 50 });

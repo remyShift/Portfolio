@@ -19,8 +19,8 @@ class Limb:
 
 
 # Seen by the visitor: its right arm is on the left of the screen.
-LEFT_ARM = Limb(upper=(0.86, 0.5, 0.06), lower=(0.3, 0.94, 0.16))
-RIGHT_ARM = Limb(upper=(-0.9, 0.36, 0.22), lower=(-0.62, 0.76, 0.2))
+LEFT_ARM = Limb(upper=(0.8, -0.56, 0.15), lower=(0.55, 0.62, 0.45))
+RIGHT_ARM = Limb(upper=(-0.8, -0.55, 0.18), lower=(-0.72, 0.05, 0.6))
 LEFT_LEG = Limb(upper=(0.66, -0.5, 0.56), lower=(0.06, -0.88, -0.46))
 RIGHT_LEG = Limb(upper=(-0.3, -0.88, 0.36), lower=(-0.06, -0.72, -0.69))
 # In radians, around x, y and z.
