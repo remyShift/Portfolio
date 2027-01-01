@@ -30,6 +30,8 @@ export default function ShuffledText({ text }: { text: string }) {
     pressed.addEventListener('pointerenter', shuffle);
     return () => {
       window.clearInterval(timer);
+      // Why: the name can change on the press itself, and its new letters must not wait for another shuffle.
+      setShuffled(undefined);
       pressed.removeEventListener('pointerenter', shuffle);
     };
   }, [text]);

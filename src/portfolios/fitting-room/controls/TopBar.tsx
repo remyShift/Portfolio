@@ -22,14 +22,14 @@ export default function TopBar({ tour, wheel, otherLanguage, room }: TopBarProps
       <div className="upright:order-2 upright:ml-auto text-xs leading-none font-bold tracking-wide uppercase">
         <WorldClock cities={room.cities} />
       </div>
+      <div className="upright:ml-auto">
+        <LanguageLink label={otherLanguage} />
+      </div>
       {tour && (
         <nav aria-label={room.menu.label} className="stage:block lying:ml-auto upright:order-1 hidden">
           <SectionMenu tour={tour} menu={room.menu} />
         </nav>
       )}
-      <div className="upright:ml-auto">
-        <LanguageLink label={otherLanguage} />
-      </div>
     </header>
   );
 }

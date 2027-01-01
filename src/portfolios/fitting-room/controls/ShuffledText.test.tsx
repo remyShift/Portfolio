@@ -26,6 +26,22 @@ it('shuffles under the pointer, settles, and keeps its name all along', async ()
   expect(shown(button)).toBeUndefined();
 });
 
+it('shows its new name at once when it changes under the pointer', async () => {
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  const buttonSaying = (text: string) => (
+    <button type="button">
+      <ShuffledText text={text} />
+    </button>
+  );
+  const { rerender } = render(buttonSaying('Mettre le son'));
+  await user.hover(screen.getByRole('button'));
+
+  rerender(buttonSaying('Couper le son'));
+
+  const button = screen.getByRole('button', { name: 'Couper le son' });
+  expect(shown(button)).toBeUndefined();
+});
+
 it('stays still for who prefers less motion', async () => {
   vi.stubGlobal('matchMedia', (query: string) =>
     Object.assign(new EventTarget(), { matches: query.includes('reduced-motion') }),
