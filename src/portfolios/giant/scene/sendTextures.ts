@@ -24,4 +24,10 @@ export async function sendTextures(object: Object3D, { gl, signal, nextImage = n
   }
 }
 
+/** The same once every picture is printed: the ones that come after the rest would be sent as they come into view. */
+export async function sendOncePrinted(pictures: Promise<void>[], object: Object3D, sending: Sending) {
+  await Promise.all(pictures);
+  await sendTextures(object, sending);
+}
+
 const nextImageOfTheScreen = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));

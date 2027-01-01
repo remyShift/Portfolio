@@ -1,6 +1,6 @@
 import { Group, Mesh, MeshStandardMaterial, Texture } from 'three';
 import { expect, it } from 'vitest';
-import { sendTextures } from './sendTextures';
+import { sendOncePrinted, sendTextures } from './sendTextures';
 
 it('sends each texture to the graphics card once, a few at each image, for the page to keep moving', async () => {
   const shared = new Texture();
@@ -31,4 +31,19 @@ it('leaves out a print that another one replaced in the meantime, and sends the 
 
   expect(sent).not.toContain(former);
   expect(sent).toContain(latter);
+});
+
+it('sends the pictures that are printed late, for the scroll not to stop as they come into view', async () => {
+  const [blank, printed] = [new Texture(), new Texture()];
+  const paper = new MeshStandardMaterial({ map: blank });
+  const tag = new Group().add(new Mesh(undefined, paper));
+  const sent: Texture[] = [];
+  const picture = Promise.resolve().then(() => void (paper.map = printed));
+
+  await sendOncePrinted([picture], tag, {
+    gl: { initTexture: (texture) => void sent.push(texture) },
+    nextImage: () => Promise.resolve(),
+  });
+
+  expect(sent).toEqual([printed]);
 });

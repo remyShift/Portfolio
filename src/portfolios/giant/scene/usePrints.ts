@@ -6,6 +6,7 @@ import { useThree } from '@react-three/fiber';
 import type { GiantWords } from '../giantWords';
 import { type Lettering, printNote, printPatch, printTag } from './prints';
 import type { createRest } from './rest';
+import { sendOncePrinted } from './sendTextures';
 
 interface Printed {
   words: GiantWords;
@@ -22,9 +23,9 @@ export function usePrints(rest: ReturnType<typeof createRest>, { words, letterin
   useEffect(() => {
     const printing = new AbortController();
     const { signal } = printing;
-    const { invalidate } = get();
+    const { gl, invalidate } = get();
     const { tags, patches, note } = rest;
-    words.jacket.tags.forEach(async (tag, number) => {
+    const pictures = words.jacket.tags.map(async (tag, number) => {
       const card = tags.all[number];
       card?.print(printTag(tag, lettering));
       if (!tag.image) return;
@@ -41,6 +42,7 @@ export function usePrints(rest: ReturnType<typeof createRest>, { words, letterin
     });
     note.print(printNote(words.sneakers, lettering));
     invalidate();
+    void sendOncePrinted(pictures, rest.root, { gl, signal });
     return () => printing.abort();
   }, [rest, words, lettering, get]);
 }
