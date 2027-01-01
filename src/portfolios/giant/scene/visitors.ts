@@ -32,7 +32,7 @@ export function createVisitors(model: Object3D) {
 
   return {
     root,
-    show: (moment: Pick<Moment, 'place' | 'time'>, screen: Screen) => {
+    show: (moment: Pick<Moment, 'place' | 'time' | 'arrived'>, screen: Screen) => {
       const falling = parachuteAt(moment, screen);
       place(volvic, falling);
       volvic.rotation.set(0, falling.face, falling.tilt);
@@ -61,7 +61,7 @@ function createPolice(model: Object3D) {
 
   return {
     group,
-    show: (moment: Pick<Moment, 'place' | 'time'>, screen: Screen) => {
+    show: (moment: Pick<Moment, 'place' | 'time' | 'arrived'>, screen: Screen) => {
       const { turn, ...flight } = helicopterAt(moment, screen);
       const { time } = moment;
       place(group, flight);
@@ -83,6 +83,8 @@ function gather(model: Object3D, names: RegExp): Group {
   model.traverse((piece) => {
     if (piece instanceof Mesh && names.test(piece.name)) pieces.push(piece);
   });
+  // Why: they come from out of the screen, and sending them to the graphics card only then would stop the image.
+  pieces.forEach((piece) => Object.assign(piece, { frustumCulled: false }));
   return new Group().add(...pieces);
 }
 
