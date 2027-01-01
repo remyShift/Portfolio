@@ -34,7 +34,18 @@ export interface Patch {
   title: string;
   months: string;
   text: string;
+  /** The same, told at length, once the patch is open. */
+  story: string;
   link: Link | undefined;
+}
+
+/** What the visitor can do on him. */
+interface Controls {
+  /** Invites to open the jacket, until the page is scrolled. */
+  scroll: string;
+  /** Opens what a tag or a patch tells. */
+  read: string;
+  close: string;
 }
 
 /** What the giant tells, from the collar to the shoes. */
@@ -44,6 +55,7 @@ export interface GiantWords {
   jacket: { title: string; line: string; tags: Tag[] };
   jeans: { title: string; line: string; patches: Patch[] };
   sneakers: { title: string; text: string; write: string };
+  controls: Controls;
 }
 
 interface Words {
@@ -57,6 +69,7 @@ interface Words {
   };
   jeans: { title: string; line: string; talk: string };
   sneakers: { title: string; text: string; write: string };
+  controls: Controls;
 }
 
 /** Where a step leads, when it can be seen somewhere. */
@@ -66,7 +79,7 @@ const WORDS: Record<Locale, Words> = { en, fr };
 
 /** The words of the giant joined with the facts that every portfolio shares (ADR 0003). */
 export function giantWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): GiantWords {
-  const { availability, welcome, jacket, jeans, sneakers } = WORDS[locale];
+  const { availability, welcome, jacket, jeans, sneakers, controls } = WORDS[locale];
   const start = sayAvailability(availability, { locale, availableFrom }).text;
   return {
     welcome: keepMarksWithTheirWord(welcome),
@@ -76,6 +89,7 @@ export function giantWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Gi
       ...sneakers,
       text: keepMarksWithTheirWord(sneakers.text.replace('{availability}', start).replace('{address}', EMAIL_ADDRESS)),
     },
+    controls,
   };
 }
 
@@ -107,13 +121,14 @@ function jeansIn({ title, line, talk }: Words['jeans'], locale: Locale): GiantWo
     line,
     patches: careerIn(EXPERIENCES).map((experience) => {
       const { id } = experience;
-      const { title, text } = wordsOf(experience, { locale, portfolio: 'giant' });
+      const { title, text, story } = wordsOf(experience, { locale, portfolio: 'giant' });
       const url = STEP_LINKS[id];
       return {
         id,
         title: keepMarksWithTheirWord(title),
         months: writePeriods(locale, [periodOfExperience(experience)]),
         text: keepMarksWithTheirWord(text),
+        story: keepMarksWithTheirWord(story),
         link: url ? { url, label: talk } : undefined,
       };
     }),

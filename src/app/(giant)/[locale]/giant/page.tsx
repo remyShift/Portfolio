@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { portfolioMetadata } from '@/app/metadata';
 import { inEveryLanguage } from '@/language/inEveryLanguage';
-import GiantPage, { type PageWords } from '@/portfolios/giant/GiantPage';
+import GiantStage, { type StageWords } from '@/portfolios/giant/GiantStage';
 import { giantWordsIn } from '@/portfolios/giant/giantWords';
 import type { Locale } from '@/types/locale';
 
@@ -16,16 +16,17 @@ export default async function GiantRoute({ params }: { params: Params }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <GiantPage words={await inEveryLanguage(pageWordsIn)} />;
+  return <GiantStage words={await inEveryLanguage(stageWordsIn)} />;
 }
 
-async function pageWordsIn(locale: Locale): Promise<PageWords> {
+async function stageWordsIn(locale: Locale): Promise<StageWords> {
   const t = await getTranslations({ locale, namespace: 'giant' });
   const tWheel = await getTranslations({ locale, namespace: 'wheel' });
   return {
     title: t('title'),
     otherLanguage: t('otherLanguage'),
     wheel: tWheel('link'),
+    unavailable: t('unavailable'),
     giant: giantWordsIn(locale),
   };
 }

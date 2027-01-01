@@ -3,18 +3,32 @@
 @source '.';
 @source '../../app/(giant)';
 
+/* The giant wears the words. Without him, or without JavaScript, they are a page to read. */
+@custom-variant stage {
+  @media (scripting: enabled) {
+    [data-stage] & {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-figtree), sans-serif;
   --font-display: var(--font-dela-gothic-one), Impact, sans-serif;
 }
 
 @theme {
-  --color-ground: #ffcf3f;
-  --color-ink: #1b1030;
+  /* The sky at sunset, which shows until the scene comes. */
+  --color-ground: #f79a52;
+  --color-ink: #1a1230;
   --color-cream: #fff4dc;
-  --color-jacket: #2f5cf2;
+  --color-jacket: #3b3e40;
   /* What the jacket shows once open. */
-  --color-lining: #ff7fb2;
-  --color-denim: #37528f;
-  --color-sole: #ff9d63;
+  --color-lining: #17171c;
+  --color-denim: #303238;
+  --color-sole: #ee9a6a;
+  /* The patches, and the thread that sews them. */
+  --color-linen: #f5e9cf;
+  --color-thread: #c8162a;
+  --color-wine: #a3122b;
 }

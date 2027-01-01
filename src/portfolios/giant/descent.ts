@@ -11,6 +11,8 @@ export type Garment = 'collar' | 'jacket' | 'jeans' | 'shoes';
 
 const PATCHES_IN_A_ROW = 2;
 
+export type Descent = ReturnType<typeof createDescent>;
+
 /** The way down the giant, from his collar to his shoes, which gets longer with the steps of the career. */
 export function createDescent(steps: readonly string[]) {
   const rows = new Map<Stop, readonly string[]>(rowsOf(steps).map((patches, row) => [`row-${row + 1}`, patches]));
@@ -27,6 +29,8 @@ export function createDescent(steps: readonly string[]) {
     garmentAt: (place: number) => garmentOf(line.closestTo(place)),
     /** The steps of the career in view at a stop. */
     patchesAt: (stop: Stop) => rows.get(stop) ?? [],
+    /** Where a step of the career is in view. */
+    stopOf: (step: string): Stop => [...rows].find(([, patches]) => patches.includes(step))?.[0] ?? 'collar',
   };
 }
 

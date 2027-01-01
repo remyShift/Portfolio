@@ -18,7 +18,7 @@ NUMPY_TYPES = {FLOAT: "<f4", UNSIGNED_SHORT: "<u2", UNSIGNED_BYTE: "u1", 5125: "
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
-def lighter(name, values):
+def lighter(name, values, colours_on=65535):
     """The same values on fewer bits, and the type that says so. A browser reads them as they are."""
     if name == "POSITION":
         return (np.round(values / POSITION_STEP) * POSITION_STEP).astype("<f4"), {}
@@ -26,9 +26,11 @@ def lighter(name, values):
     if name == "NORMAL":
         return pad(np.round(values * 127).astype("<i1"), 0), {"componentType": BYTE, "normalized": True}
     if name == "COLOR_0":
-        colours = np.round(values[:, :3].clip(0, 1) * 65535).astype("<u2")
-        return pad(colours, 65535), {"componentType": UNSIGNED_SHORT, "normalized": True, "type": "VEC4"}
-    if name == "TEXCOORD_0" and 0 <= values.min() and values.max() <= 1:
+        number, stored = (UNSIGNED_BYTE, "<u1") if colours_on == 255 else (UNSIGNED_SHORT, "<u2")
+        colours = np.round(values[:, :3].clip(0, 1) * colours_on).astype(stored)
+        return pad(colours, colours_on), {"componentType": number, "normalized": True, "type": "VEC4"}
+    # Why not outside of 0 to 1: a place there repeats its image, which these numbers cannot say.
+    if name == "TEXCOORD_0" and values.min() >= 0 and values.max() <= 1:
         return np.round(values * 65535).astype("<u2"), {"componentType": UNSIGNED_SHORT, "normalized": True}
     if name == "WEIGHTS_0":
         return share_out(values), {"componentType": UNSIGNED_BYTE, "normalized": True}
@@ -72,11 +74,16 @@ def read_values(document, binary, accessor):
     width = WIDTHS[accessor["type"]]
     start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
     number = NUMPY_TYPES[accessor["componentType"]]
-    return np.frombuffer(binary, number, accessor["count"] * width, start).reshape(-1, width)
+    values = np.frombuffer(binary, number, accessor["count"] * width, start).reshape(-1, width)
+    # Blender writes some colours on whole numbers already, which stand for 0 to 1.
+    return values / np.iinfo(values.dtype).max if accessor.get("normalized") else values
 
 
-def make_lighter(path):
-    """Writes the model again with its numbers on fewer bits. Nothing to decode: it takes no Draco, no Meshopt."""
+def make_lighter(path, colours_on=65535):
+    """Writes the model again with its numbers on fewer bits. Nothing to decode: it takes no Draco, no Meshopt.
+
+    `colours_on=255` is enough where a colour only darkens an image. Alone on a dark surface, it would show its steps.
+    """
     document, binary = read_glb(path)
     lighter_binary, views = bytearray(), []
     uses = {
@@ -88,7 +95,7 @@ def make_lighter(path):
     uses |= {skin["inverseBindMatrices"]: "joints" for skin in document.get("skins", [])}
     for index, name in uses.items():
         accessor = document["accessors"][index]
-        values, type_of_values = lighter(name, read_values(document, binary, accessor))
+        values, type_of_values = lighter(name, read_values(document, binary, accessor), colours_on)
         accessor.update(type_of_values, bufferView=len(views))
         accessor.pop("byteOffset", None)
         if name == "POSITION":

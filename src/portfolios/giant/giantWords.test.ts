@@ -22,6 +22,13 @@ describe.each(routing.locales)('the jeans of the giant in %s', (locale) => {
     expect(patches.map(({ id }) => id)).toEqual(careerIn(EXPERIENCES).map(({ id }) => id));
   });
 
+  it('tell each step at length, for who opens its patch', () => {
+    const steps = careerIn(EXPERIENCES);
+
+    expect(patches.map(({ story }) => story.length > 0)).toEqual(steps.map(() => true));
+    expect(patches.some(({ story, text }) => story.length > text.length)).toBe(true);
+  });
+
   it('lead to the video of the talk, and nowhere else', () => {
     expect(patches.flatMap(({ link }) => link?.url ?? [])).toEqual([TALK_VIDEO_URL]);
   });
