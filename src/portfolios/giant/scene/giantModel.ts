@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { Group, type Object3D } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { createModelLoader } from '@/scene/modelLoader';
 import { GIANT_AT_THE_COLLAR, REST_OF_THE_GIANT, VISITORS_OF_THE_GIANT } from '../model';
 
 const HEADER = 20;
 const CHUNK_HEADER = 8;
 
 interface Document {
+  buffers: object[];
   materials: Record<string, unknown>[];
   images?: unknown;
   textures?: unknown;
@@ -35,7 +36,8 @@ async function readModel(address: string): Promise<Object3D> {
   document.materials = document.materials.map(({ name, doubleSided }) => ({ name, doubleSided }));
   const binary = file.subarray(HEADER + length + CHUNK_HEADER);
   const uri = `data:application/octet-stream;base64,${binary.toString('base64')}`;
-  const whole = { ...document, buffers: [{ byteLength: binary.length, uri }] };
-  const { scene } = await new GLTFLoader().parseAsync(JSON.stringify(whole), '');
+  // The second buffer stands for what is decoded: no file holds it.
+  const whole = { ...document, buffers: [{ byteLength: binary.length, uri }, ...document.buffers.slice(1)] };
+  const { scene } = await createModelLoader().parseAsync(JSON.stringify(whole), '');
   return scene;
 }

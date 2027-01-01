@@ -16,4 +16,4 @@ A scene opens its own root with `createRoot` and registers only the three.js cla
 - A scene is loaded after the text of the page. The home page measured on the same day has its largest paint at 3.6 s on a simulated phone, 0.7 s on a computer: a scene is compared with that.
 - React Three Fiber 9.8 accepts React up to 19.3. A later React waits for it.
 - Objects passed through `<primitive>`, such as a loaded model, are not freed automatically: the scene that loads them disposes of them.
-- The content security policy does not allow WebAssembly, which the usual decoders of compressed models need. Models stay light enough to do without, or the policy is changed on purpose.
+- The content security policy allows WebAssembly for the decoder of compressed models only since ADR 0021.
