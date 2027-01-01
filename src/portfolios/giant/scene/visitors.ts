@@ -22,7 +22,7 @@ const BEAM = { long: 1.5, wide: 0.22 };
 const ROTOR = 21;
 const NOSE_DOWN = 0.14;
 
-/** Who comes to see him: Volvic under his parachute, and the police. Both are in the model of the giant. */
+/** Who comes to see him: Volvic under his parachute, and the police. They have a model of their own, which comes before all that he wears further down. */
 export function createVisitors(model: Object3D) {
   const volvic = gather(model, /^Volvic/);
   const police = createPolice(model);
@@ -33,7 +33,7 @@ export function createVisitors(model: Object3D) {
   root.traverse((part) => Object.assign(part, { frustumCulled: false }));
 
   return {
-    root,
+    root: model,
     show: (moment: Pick<Moment, 'place' | 'time' | 'arrived' | 'flying' | 'round'>, screen: Screen) => {
       const falling = parachuteAt(moment, screen);
       place(volvic, falling);

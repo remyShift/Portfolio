@@ -11,7 +11,6 @@ import { createOutfit } from './outfit';
 import { createPatches } from './patches';
 import { LINK_ON_NOTE, LINK_ON_TAG, type Part } from './prints';
 import { createTags, TAG } from './tags';
-import { createVisitors } from './visitors';
 import { pullAt } from './zipPull';
 
 interface Rest {
@@ -24,7 +23,7 @@ interface Rest {
 export function createRest({ model, words }: Rest) {
   const steps = words.jeans.patches.map(({ id }) => id);
   const rows = Math.ceil(steps.length / 2);
-  const [outfit, visitors] = [createOutfit(model), createVisitors(model)];
+  const outfit = createOutfit(model);
   const hung = {
     tags: createTags(words.jacket.tags),
     patches: createPatches(steps, model.getObjectByName('Jeans') as Mesh<BufferGeometry>),
@@ -37,20 +36,18 @@ export function createRest({ model, words }: Rest) {
   return {
     root,
     ...hung,
-    carry: visitors.carry,
     show: (moment: Moment, { lifted, lay, ...seen }: View) => {
       const aspect = seen.screen.width / seen.screen.height;
       const onAPhone = isUpright(aspect);
       outfit.fit(onAPhone);
       outfit.openTo(pullAt(moment.place));
-      visitors.show(moment, { aspect, rows });
       hung.tags.show(moment, lifted);
       hung.patches.show(lifted);
       hung.note.show(moment, { shoes: words.jacket.tags.length + rows + 1, onAPhone });
       layOver(hung, lay, seen);
     },
     dispose: () => {
-      [outfit, visitors].forEach((part) => part.dispose());
+      outfit.dispose();
       drawnHere.forEach(freeObject);
     },
   };

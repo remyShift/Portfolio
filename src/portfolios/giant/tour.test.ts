@@ -93,6 +93,33 @@ describe('the way down the giant', () => {
       expect(tour.moment().arrived).toBe(0);
     });
 
+    it('comes while the visitor is held at the collar: it does not wait for what he wears further down', () => {
+      const tour = called();
+      tour.holdAtCollar(true);
+
+      goOn(tour, 1);
+
+      expect(tour.moment().arrived).toBeGreaterThan(0);
+    });
+
+    it('leaves the rest of him unprepared as it comes, which would make it jerk', () => {
+      const tour = called();
+      goOn(tour, 1);
+      expect(tour.canPrepareTheRest()).toBe(false);
+
+      goOn(tour, LONG_ENOUGH);
+      expect(tour.canPrepareTheRest()).toBe(true);
+    });
+
+    it('has the rest of him prepared at once when the visitor scrolls, held at the collar or not', () => {
+      const tour = called();
+      tour.holdAtCollar(true);
+
+      tour.followScroll(0.5);
+
+      expect(tour.canPrepareTheRest()).toBe(true);
+    });
+
     it('comes all the same on a phone that never gets faster', () => {
       const tour = called();
 
@@ -129,16 +156,14 @@ describe('the way down the giant', () => {
   it('stays at the collar until all he wears has come, then goes where the visitor scrolled', () => {
     const tour = createTour(DESCENT);
     tour.startAt(0);
-    tour.callVisitors();
     tour.holdAtCollar(true);
     tour.followScroll(0.9);
     for (let image = 0; image < 120; image++) tour.advance(ONE_IMAGE);
-    expect(tour.moment()).toMatchObject({ place: 0, arrived: 0 });
+    expect(tour.moment()).toMatchObject({ place: 0 });
 
     tour.holdAtCollar(false);
     for (let image = 0; image < 120; image++) tour.advance(ONE_IMAGE);
     expect(tour.moment().place).toBeGreaterThan(0.5);
-    expect(tour.moment().arrived).toBeGreaterThan(0);
   });
 
   it('lifts what the visitor points at, and tells the scene', () => {

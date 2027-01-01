@@ -16,7 +16,7 @@ const LONG_IMAGE = 0.04;
 /** In seconds. Why wait: the first images after something is added are long, and they would come in by jerks. */
 const SMOOTH_FOR = 0.3;
 /** In seconds: some phones never draw any faster. */
-const PATIENCE = 2.5;
+const PATIENCE = 1.5;
 
 export function createTakeOff() {
   let [smoothFor, waited, flying] = [0, 0, 0];

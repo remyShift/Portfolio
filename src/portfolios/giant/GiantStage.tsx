@@ -17,7 +17,7 @@ import StorySheet, { type Story } from './controls/StorySheet';
 import WheelLink from './controls/WheelLink';
 import { createDescent, type Descent } from './descent';
 import type { GiantWords } from './giantWords';
-import { GIANT_AT_THE_COLLAR } from './model';
+import { GIANT_AT_THE_COLLAR, VISITORS_OF_THE_GIANT } from './model';
 import Poster from './Poster';
 import TextVersion from './TextVersion';
 import { createTour, type Tour } from './tour';
@@ -140,14 +140,7 @@ function Stage({ tour, spots, descent, giant, onFailure, children }: StageProps)
 
   return (
     <div data-stage="">
-      {/* Why here: the scene would only ask for it once its own code has come, and it is the longest to come. */}
-      <link
-        rel="preload"
-        as="fetch"
-        href={modelAddress(GIANT_AT_THE_COLLAR)}
-        crossOrigin="anonymous"
-        media="(scripting: enabled)"
-      />
+      <ModelsOfTheFirstImage />
       <div
         ref={pageRef}
         style={{ '--page-length': length } as CSSProperties}
@@ -169,4 +162,18 @@ function Stage({ tour, spots, descent, giant, onFailure, children }: StageProps)
       </div>
     </div>
   );
+}
+
+/** Why here: the scene would only ask for them once its own code has come, and they are the longest to come. */
+function ModelsOfTheFirstImage() {
+  return [GIANT_AT_THE_COLLAR, VISITORS_OF_THE_GIANT].map((model) => (
+    <link
+      key={model}
+      rel="preload"
+      as="fetch"
+      href={modelAddress(model)}
+      crossOrigin="anonymous"
+      media="(scripting: enabled)"
+    />
+  ));
 }

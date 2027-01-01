@@ -6,28 +6,25 @@ import { useThree } from '@react-three/fiber';
 import type { GiantWords } from '../giantWords';
 import { type Lettering, printNote, printPatch, printTag } from './prints';
 import type { createRest } from './rest';
-import { sendTextures } from './sendTextures';
 
 interface Printed {
   words: GiantWords;
   lettering: Lettering;
-  /** Once every picture is printed, and sent to the graphics card. It must stay the same one. */
-  onSent: () => void;
 }
 
 /** In pixels: as wide as a tag is printed. */
 const PICTURE_WIDTH = 860;
 
 /** Prints the tags, the patches and the note in the language of the visitor, and again when it changes. */
-export function usePrints(rest: ReturnType<typeof createRest>, { words, lettering, onSent }: Printed) {
+export function usePrints(rest: ReturnType<typeof createRest>, { words, lettering }: Printed) {
   const get = useThree((state) => state.get);
 
   useEffect(() => {
     const printing = new AbortController();
     const { signal } = printing;
-    const { gl, invalidate } = get();
+    const { invalidate } = get();
     const { tags, patches, note } = rest;
-    const pictures = words.jacket.tags.map(async (tag, number) => {
+    words.jacket.tags.forEach(async (tag, number) => {
       const card = tags.all[number];
       card?.print(printTag(tag, lettering));
       if (!tag.image) return;
@@ -44,11 +41,8 @@ export function usePrints(rest: ReturnType<typeof createRest>, { words, letterin
     });
     note.print(printNote(words.sneakers, lettering));
     invalidate();
-    Promise.all(pictures)
-      .then(() => sendTextures(rest.root, { gl, signal }))
-      .then(() => signal.aborted || onSent());
     return () => printing.abort();
-  }, [rest, words, lettering, onSent, get]);
+  }, [rest, words, lettering, get]);
 }
 
 async function loadPicture(file: string): Promise<HTMLImageElement> {

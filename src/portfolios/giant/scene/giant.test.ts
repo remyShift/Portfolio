@@ -3,21 +3,24 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { giantWordsIn } from '../giantWords';
 import type { Box, SpotId } from '../controls/spots';
 import { createGiant } from './giant';
-import { readCollar, readRest } from './giantModel';
+import { readCollar, readRest, readVisitors } from './giantModel';
 import { createRest } from './rest';
+import { createVisitors } from './visitors';
 
 const WORDS = giantWordsIn('fr');
 const PHONE = { width: 390, height: 844 };
 
 let collar: Object3D;
 let rest: Object3D;
+let visitors: Object3D;
 beforeAll(async () => {
-  [collar, rest] = await Promise.all([readCollar(), readRest()]);
+  [collar, rest, visitors] = await Promise.all([readCollar(), readRest(), readVisitors()]);
 });
 
 /** Him once all of it has come. */
 function createWholeGiant() {
   const giant = createGiantAtTheCollar();
+  giant.welcome(createVisitors(visitors.clone()));
   giant.complete(createRest({ model: rest.clone(), words: WORDS }));
   return giant;
 }
@@ -103,15 +106,27 @@ describe('the giant at the collar, before the rest of him has come', () => {
     expect(giant.root.getObjectByName('Jeans')).toBeDefined();
   });
 
+  it('has who flies around him before the rest of him', () => {
+    const giant = createGiantAtTheCollar();
+
+    giant.welcome(createVisitors(visitors.clone()));
+
+    expect(giant.root.getObjectByName('Volvic')).toBeDefined();
+    expect(giant.root.getObjectByName('Helicopter')).toBeDefined();
+  });
+
   it('has all his lights: one more would prepare every shader again, and stop the image', () => {
     const giant = createGiantAtTheCollar();
     const atTheCollar = lightsOf(giant);
 
-    // He is drawn several times while the rest gets ready.
-    const ready = createRest({ model: rest.clone(), words: WORDS });
+    // He is drawn several times while each of them gets ready.
+    const ready = createVisitors(visitors.clone());
     expect(lightsOf(giant)).toBe(atTheCollar);
 
-    giant.complete(ready);
+    giant.welcome(ready);
+    expect(lightsOf(giant)).toBe(atTheCollar);
+
+    giant.complete(createRest({ model: rest.clone(), words: WORDS }));
     expect(lightsOf(giant)).toBe(atTheCollar);
   });
 });
