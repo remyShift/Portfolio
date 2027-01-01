@@ -12,6 +12,8 @@ export interface Moment {
   swing: number;
   /** For how many seconds he has been breathing, among clouds that drift. */
   time: number;
+  /** How far who flies around him has come: 0 out of the screen, 1 beside him. They load with him, and would pop up. */
+  arrived: number;
 }
 
 /** Where the visitor is on the giant. */
@@ -28,13 +30,15 @@ export interface Tour extends Omit<Itinerary<Stop>, 'place' | 'scrolledPlace' | 
   onChange: (listener: () => void) => () => void;
 }
 
+const SECONDS_TO_ARRIVE = 3.2;
+
 export function createTour({ line }: Pick<Descent, 'line'>): Tour {
   const changes = createListeners<void>();
   const itinerary = createItinerary(line, changes.tell);
   const { prefersLessMotion } = itinerary;
   let place = itinerary.place();
   let swinging = AT_REST;
-  let time = 0;
+  let [time, arrived] = [0, 0];
   let lifted: string | null = null;
 
   return {
@@ -43,11 +47,12 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
       itinerary.startAt(scrolled);
       place = itinerary.place();
     },
-    moment: () => ({ place, swing: swinging.angle, time }),
+    moment: () => ({ place, swing: swinging.angle, time, arrived }),
     advance: (elapsed) => {
       if (prefersLessMotion()) {
         place = itinerary.place();
         swinging = AT_REST;
+        arrived = 1;
         return;
       }
       if (elapsed <= 0) return;
@@ -55,6 +60,7 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
       place = approach(place, itinerary.place(), elapsed);
       swinging = swingAfter(swinging, elapsed, (place - was) / elapsed);
       time += elapsed;
+      arrived = Math.min(arrived + elapsed / SECONDS_TO_ARRIVE, 1);
     },
     lifted: () => lifted,
     lift: (hung) => {
