@@ -1,5 +1,7 @@
 """Lyon at his feet: two rivers that meet, Fourvière on its hill, the towers of the Part-Dieu, and roofs of red tiles."""
 
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
 
@@ -13,17 +15,19 @@ RIVERS = ((SAONE, 0.27, (-1.6, -0.6, 0.4, 1.3, 2.3, 3.2)), (RHONE, 0.4, (-1.9, -
 GROUND_WIDTH, GROUND_DEPTH, GROUND_START = 16, 14, -5.2
 # Where the hill and the towers stand, x, z and their size: behind him on a wide screen, before his feet on a phone.
 # The scene of the site moves them there too.
-HILL = {"wide": (-2.85, -1.9, 1.05), "upright": (-1.02, 3.05, 0.62)}
-TOWERS = {"wide": (2.98, -1.9, 1.15), "upright": (1.3, 2.75, 0.68)}
+HILL = {"wide": (-2.72, -1.7, 1.35), "upright": (-0.95, 3.0, 0.74)}
+TOWERS = {"wide": (2.8, -1.7, 1.3), "upright": (1.32, 2.7, 0.8)}
+NAME = {"wide": (-1.68, 2.0, 0.66), "upright": (0.1, 3.72, 0.92)}
 
 WALLS = ("#f0d9b0", "#e8b98d", "#f1c9b2", "#e3a07c", "#f5e6cc", "#dcb27c", "#efd0c2")
 TILES = ("#b4583c", "#a94f38", "#c0694a", "#9e4a37")
 STONE, WHITE, LEAD, GOLD, IRON = "#e9dcc6", "#f6eedf", "#8fa79d", "#e8bb48", "#7d5b4e"
-GRASS, LEAVES, SLATE, BRICK = "#6f8048", "#5f7440", "#4b4a5e", "#b9694a"
+RED = "#ee2c3c"
+GRASS, LEAVES, SLATE, BRICK = "#8a9a55", "#6f8748", "#4b4a5e", "#b9694a"
 
 
 def city():
-    return [ground(), *rivers(), hill(), *towers(), *houses()]
+    return [ground(), *rivers(), hill(), *towers(), name_of_the_city(), *houses()]
 
 
 def _colour(value):
@@ -200,24 +204,50 @@ def _storeys(part, across, up):
     return points, faces, places * [across, up]
 
 
+def name_of_the_city():
+    """Its four letters, red and as high as its houses, as those that stand on a square of the real one."""
+    import bpy
+
+    text = bpy.data.curves.new("name", "FONT")
+    text.body, text.align_x, text.size, text.extrude = "LYON", "CENTER", 0.72, 0.075
+    text.font = bpy.data.fonts.load(str(Path(bpy.utils.system_resource("DATAFILES")) / "fonts" / "Inter.woff2"))
+    text.resolution_u, text.offset = 4, 0.022
+    made = bpy.data.objects.new("name", text)
+    bpy.context.scene.collection.objects.link(made)
+    mesh = made.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    points = np.array([point.co for point in mesh.vertices]) + [0, 0.07, 0]
+    # Each face keeps its own corners, so that the edges of the letters stay sharp.
+    corners, faces = [], []
+    for face in mesh.polygons:
+        faces.append(list(range(len(corners), len(corners) + len(face.vertices))))
+        corners += list(face.vertices)
+    letters = (points[corners], faces, np.zeros((len(corners), 2)))
+    wide = np.ptp(points[:, 0]) + 0.16
+    return _coloured("Name", [(letters, RED), (boxes([(0, 0.035, 0)], (wide, 0.07, 0.3)), STONE)])
+
+
 def houses():
-    """Those that stand whatever the screen, then those that take the room left by the hill and the towers."""
-    spots = {"Houses": [], "WideHouses": [], "UprightHouses": []}
-    for z in np.arange(-4.8, 6.6, 0.21):
-        for x in np.arange(-5.2, 5.2, 0.18):
-            place = np.array([x, z]) + (rng.random(2) - 0.5) * 0.03
-            if rng.random() > 0.86 or not _is_free(*place):
+    """Those that stand whatever the screen, then those that take the room left by what stands out of the roofs."""
+    lots = {"Houses": [], "WideHouses": [], "UprightHouses": []}
+    for z in np.arange(-4.8, 6.6, 0.33):
+        x = -5.2 + rng.random() * 0.2
+        while x < 5.2:
+            size = np.array([rng.uniform(0.17, 0.34), rng.uniform(0.2, 0.34), rng.uniform(0.17, 0.21)])
+            lot = np.array([x + size[0] / 2, z, *size])
+            # They share their walls, until a street goes through.
+            x += size[0] + (0.1 if rng.random() > 0.72 else 0.004)
+            if not all(_is_free(lot[0] + side * size[0] / 2, z) for side in (-1, 0, 1)):
                 continue
-            wide, upright = (_is_beside(*place, screen) for screen in ("wide", "upright"))
+            wide, upright = (_is_beside(lot[0], z, screen) for screen in ("wide", "upright"))
             if wide and upright:
-                spots["Houses"].append(place)
+                lots["Houses"].append(lot)
             elif wide:
-                spots["WideHouses"].append(place)
+                lots["WideHouses"].append(lot)
             elif upright:
-                spots["UprightHouses"].append(place)
+                lots["UprightHouses"].append(lot)
     pieces = []
-    for name, places in spots.items():
-        pieces += _street(name, np.array(places))
+    for name, some in lots.items():
+        pieces += _street(name, np.array(some))
     return pieces
 
 
@@ -234,44 +264,50 @@ def _is_beside(x, z, screen):
     hill_x, hill_z, hill_size = HILL[screen]
     towers_x, towers_z, towers_size = TOWERS[screen]
     off_the_hill = np.hypot((x - hill_x) / 0.9, (z - hill_z) / 0.85) > hill_size
-    return off_the_hill and np.hypot(x - towers_x, z - towers_z) > 0.62 * towers_size
+    name_x, name_z, name_size = NAME[screen]
+    # Nothing in front of the letters either, for a while.
+    hides_the_name = abs(x - name_x) < 1.15 * name_size and -0.3 < z - name_z < 0.75
+    return off_the_hill and not hides_the_name and np.hypot(x - towers_x, z - towers_z) > 0.62 * towers_size
 
 
-def _street(name, places):
-    count = len(places)
-    sizes = np.stack([0.125 + rng.random(count) * 0.045, 0.1 + rng.random(count) * 0.09, 0.13 + rng.random(count) * 0.05], 1)
-    turns = (rng.random(count) - 0.5) * 0.12
-    centres = np.stack([places[:, 0], FLOOR + sizes[:, 1] / 2, places[:, 1]], 1)
+def _street(name, lots):
+    count, sizes = len(lots), lots[:, 2:]
+    turns = np.zeros(count)
+    centres = np.stack([lots[:, 0], FLOOR + sizes[:, 1] / 2, lots[:, 1]], 1)
     points, faces, fronts = boxes(centres, sizes, turns)
     # Only the front and the two sides are seen: the visitor never goes behind.
     walls = np.isin(np.arange(len(faces)) % len(BOX_FACES), (0, 2, 3))
     corners = np.array(faces)[walls].ravel()
     painted = np.array([_colour(WALLS[number]) for number in rng.integers(len(WALLS), size=count)])
-    painted = painted * (0.8 + 0.2 * rng.random((count, 1)))
+    painted = painted * (0.85 + 0.15 * rng.random((count, 1)))
+    # The image holds five windows on four floors.
+    across = np.stack([sizes[:, 0], sizes[:, 2], sizes[:, 2]], 1).repeat(4, 1).ravel()
+    repeats = np.stack([np.maximum(2, np.round(across / 0.062)) / 5, np.round(sizes[:, 1] / 0.066).repeat(12) / 4], 1)
     return [
         Piece(
             f"{name}Walls",
             "windows",
             points[corners],
             np.arange(len(corners)).reshape(-1, 4).tolist(),
-            fronts[corners],
+            fronts[corners] * repeats,
             colours=painted.repeat(12, 0),
             smooth=False,
         ),
-        _roofs(f"{name}Roofs", centres, sizes, turns),
+        _roofs(f"{name}Roofs", centres, sizes),
     ]
 
 
-def _roofs(name, centres, sizes, turns):
+def _roofs(name, centres, sizes):
+    """Low and with four slopes, as in the Presqu'île, and a row of chimneys on each."""
     parts = []
-    for centre, size, turn in zip(centres, sizes, turns):
-        half = size * [0.56, 0, 0.56]
-        corners = np.array([(-1, 0, 1), (1, 0, 1), (1, 0, -1), (-1, 0, -1)]) * half
-        cos, sin = np.cos(turn), np.sin(turn)
-        corners = corners @ np.array([(cos, 0, -sin), (0, 1, 0), (sin, 0, cos)])
-        eaves = corners + centre + [0, size[1] / 2, 0]
-        top = centre + [0, size[1] / 2 + 0.045 + rng.random() * 0.02, 0]
-        slopes = np.concatenate([[eaves[side], eaves[(side + 1) % 4], top] for side in (0, 1, 3)])
-        colour = TILES[rng.integers(len(TILES))]
-        parts.append(((slopes, np.arange(9).reshape(-1, 3).tolist(), np.zeros((9, 2))), colour))
+    for centre, size in zip(centres, sizes):
+        half = size * [0.52, 0, 0.56]
+        eaves = np.array([(-1, 0, 1), (1, 0, 1), (1, 0, -1), (-1, 0, -1)]) * half + centre + [0, size[1] / 2, 0]
+        ridge = centre + np.array([(-1, 0, 0), (1, 0, 0)]) * max(0.01, half[0] - half[2] * 0.75) + [0, size[1] / 2 + 0.055, 0]
+        slopes = [(eaves[0], eaves[1], ridge[1], ridge[0]), (eaves[1], eaves[2], ridge[1], ridge[1]), (eaves[3], eaves[0], ridge[0], ridge[0])]
+        corners = np.concatenate(slopes)
+        faces = [[0, 1, 2, 3], [4, 5, 6], [8, 9, 10]]
+        parts.append(((corners, faces, np.zeros((12, 2))), TILES[rng.integers(len(TILES))]))
+        stack = centre + [rng.uniform(-0.3, 0.3) * size[0], size[1] / 2 + 0.05, -0.02]
+        parts.append((boxes([stack], (0.05, 0.07, 0.022)), WALLS[rng.integers(len(WALLS))]))
     return _coloured(name, parts)

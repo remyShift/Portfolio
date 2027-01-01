@@ -37,7 +37,7 @@ def jeans():
         corners.tolist(),
         places.reshape(-1, 2),
         rounded=1,
-        kept=0.3,
+        kept=0.2,
     )
 
 

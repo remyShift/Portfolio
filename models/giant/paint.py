@@ -50,7 +50,7 @@ class Print:
 
     def mottle(self, size, low, high, grain=0.0):
         """Darkens and lightens what is already painted, as a worn material."""
-        self._multiply(self._bumps(size) * (high - low) / 2 + (high + low) / 2 + self._grain(grain))
+        self.multiply(self._bumps(size) * (high - low) / 2 + (high + low) / 2 + self._grain(grain))
 
     def fade(self, centre, radii, colour, strength):
         """A soft stain, strong in its middle."""
@@ -69,7 +69,7 @@ class Print:
         grain = (rng.random((self.height, self.width)) - 0.5) * amount
         return grain.repeat(FINER, 0).repeat(FINER, 1)
 
-    def _multiply(self, by):
+    def multiply(self, by):
         self._replace(np.asarray(self.image, float) * by[..., None])
 
     def _replace(self, painted):

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from body import ARM, COLLAR, HALF_ROUND, HEM, along, around, chest, mix, smooth, through
+from body import ARM, COLLAR, HALF_ROUND, HEM, SLEEVE, along, around, chest, mix, smooth, through
 from drape import Fabric, drape
 from paint import noise
 from shapes import boxes, close, grid_faces, grid_piece, joined, lifted
@@ -12,6 +12,12 @@ METRE = 6.5
 RIBS = -1.84
 # The thickness of the leather, off the chest.
 LEATHER = 0.05
+# How far down a sleeve its cuff starts.
+CUFF = 0.91
+# How far from the zip the leather goes on the inside.
+FACING = 0.3
+# The opening of a pocket, from its top to its bottom: how far from the zip, and how high.
+SLIT = ((1.02, -0.86), (1.3, -1.78))
 AROUND, DOWN = 150, 80
 
 
@@ -23,9 +29,9 @@ def to_scene(points, shape):
     return (np.stack([points[:, 0], points[:, 2], -points[:, 1]], -1) * METRE).reshape(shape)
 
 
-def drop(grid, cut, held, solid, **stiffness):
-    """A closed grid of fabric, dropped on another one."""
-    faces = grid_faces(*grid.shape[:2], closed=True)
+def drop(grid, cut, held, solid, *, closed=True, **stiffness):
+    """A grid of fabric, dropped on a closed one."""
+    faces = grid_faces(*grid.shape[:2], closed=closed)
     fabric = Fabric(to_metres(grid).reshape(-1, 3), faces, held, to_metres(cut).reshape(-1, 3), **stiffness)
     return to_scene(drape(fabric, [to_metres(solid)], frames=40), grid.shape)
 
@@ -84,13 +90,19 @@ def _turn_of(points):
 
 
 def side_pieces(side, grid, places):
-    name = "Right" if side > 0 else "Left"
+    name = _side_of(side)
     flat = {"shaded": False}
-    s, y = np.meshgrid(np.linspace(0, HALF_ROUND, 30), np.linspace(COLLAR, HEM, 40))
-    lining = np.stack([s, y, np.full_like(s, -0.05)], -1)
+    s, y = np.meshgrid(np.linspace(0, HALF_ROUND, 50), np.linspace(COLLAR, HEM, 54))
+    # Cotton that hangs loose: soft folds from top to bottom, none where it is sewn to the leather of the front.
+    loose = smooth(FACING, FACING + 0.25, s)
+    folds = (0.5 + 0.5 * noise(s * 5 + y * 0.9, y * 0.8 + 3)) * 0.07 + (0.5 + 0.5 * noise(s * 11, y * 1.9 - s * 2)) * 0.03
+    lining = np.stack([s, y, -0.05 - folds * loose], -1)
+    facing = np.stack([s * FACING / HALF_ROUND, y, -0.064 + 0.012 * smooth(0.9, 1, s / HALF_ROUND)], -1)
     return [
         grid_piece(f"{name}Side", "leather", grid, places=places, flipped=side < 0, **flat),
-        grid_piece(f"{name}Lining", "lining", lining, places=lining[..., :2] * 1.3, flipped=side > 0, **flat),
+        grid_piece(f"{name}Lining", "lining", lining, places=lining[..., :2] * 0.95, flipped=side > 0, **flat),
+        grid_piece(f"{name}Facing", "facing", facing[:, ::7], flipped=side > 0, **flat),
+        *pocket(side, grid, places),
         _teeth(f"{name}Teeth", side),
         _tape(f"{name}Tape", side),
     ]
@@ -142,37 +154,100 @@ def _read(grid, on_fabric, point):
 
 
 def sleeve(side):
-    """An arm with its hand in the pocket, and leather that is longer than it."""
-    rows, columns = 78, 44
-    path, down = along(ARM, rows), np.linspace(0, 1, rows)
+    """An arm with its hand in the pocket, and leather that is wider and longer than it, gathered by the cuff."""
+    rows, columns = 112, 64
+    path, down = along(ARM, 400)[: int(400 * SLEEVE)], np.linspace(0, 1, rows)
+    path = path[np.linspace(0, len(path) - 1, rows).astype(int)]
     turns = np.arange(columns) / columns
-    radius = mix(0.52, 0.37, smooth(0.1, 0.95, down)) * mix(0.72, 1, smooth(0, 0.2, down))
-    radius *= 1 - 0.26 * smooth(0.87, 0.92, down)
-    worn = uneven(around(path, radius, turns), 20 + side)
+    cuff = smooth(CUFF - 0.03, CUFF + 0.01, down)
+    arm = through([(0, 0.36), (0.16, 0.5), (0.5, 0.42), (0.8, 0.34), (1, 0.2)], down)
+    worn = uneven(around(path, mix(arm * 1.08, 0.25 - 0.02 * down, cuff), turns), 20 + side, 0.012)
     step = np.linalg.norm(path[1] - path[0])
-    wide = radius * 1.12
+    wide = mix(arm * 1.2, 0.25, cuff)
     angle = turns * 2 * np.pi
-    length = np.broadcast_to(-np.arange(rows)[:, None] * step * 1.4, (rows, columns))
+    length = np.broadcast_to(-np.arange(rows)[:, None] * step * 1.17, (rows, columns))
     cut = np.stack([wide[:, None] * np.sin(angle), length, wide[:, None] * np.cos(angle)], -1)
     held = np.zeros((rows, columns))
-    held[:3] = held[int(rows * 0.9) :] = 1
-    fallen = drop(worn, cut, held, around(path, radius * 0.86, np.arange(24) / 24), bending=12)
-    return grid_piece(
-        "RightSleeve" if side > 0 else "LeftSleeve", "sleeve", close(fallen) * [side, 1, 1], flipped=side > 0, rounded=1, kept=0.4
-    )
+    held[:3] = held[down > CUFF] = 1
+    fallen = drop(worn, cut, held, around(path, np.minimum(arm * 0.86, 0.4), np.arange(24) / 24), bending=40)
+    return grid_piece(f"{_side_of(side)}Sleeve", "sleeve", close(calm(fallen)) * [side, 1, 1], flipped=side < 0, rounded=1, kept=0.16)
+
+
+def calm(grid, times=2):
+    """The large folds of a closed grid without its small ones: thick leather does not crumple as paper does."""
+    for _ in range(times):
+        around_it = (np.roll(grid, 1, 1) + np.roll(grid, -1, 1)) / 2
+        grid = mix(grid, around_it, 0.5)
+        grid[1:-1] = mix(grid[1:-1], (grid[:-2] + grid[2:]) / 2, 0.5)
+    return grid
+
+
+def hand(side):
+    """What shows of it between the cuff and the pocket, and the palm that fills the leather."""
+    path = along(ARM, 400)[int(400 * (SLEEVE - 0.05)) :: 5]
+    down = np.linspace(0, 1, len(path))
+    grid = close(around(path, through([(0, 0.17), (0.35, 0.18), (0.8, 0.24), (1, 0.14)], down), np.arange(28) / 28))
+    middle = path[:, None]
+    flat = (grid - middle) * [1, 1, 0.72] + middle
+    return grid_piece(f"{_side_of(side)}Hand", "skin", flat * [side, 1, 1], flipped=side < 0)
+
+
+def _side_of(side):
+    return "Right" if side > 0 else "Left"
+
+
+def pocket(side, grid, places):
+    """The front of a pocket, that the hand pushes away from the jacket, and the band sewn along its opening."""
+    along_slit, inwards = np.meshgrid(np.linspace(0, 1, 34), np.linspace(0, 1, 26), indexing="ij")
+    top, bottom = np.array(SLIT)
+    s, y = (mix(top[i], bottom[i], along_slit) for i in (0, 1))
+    s = s - inwards * 0.86
+    y = y - inwards * 0.12
+    flat = _on_the_jacket(grid, places, s, y)
+    swollen = np.sin(np.pi * along_slit) ** 0.8 * smooth(0.95, 0.1, inwards)
+    folds = noise(along_slit * 7 + 3, inwards * 3) * 0.02 * swollen
+    flat[..., 2] += 0.33 * swollen + folds + mix(0.012, -0.035, smooth(0.8, 1, inwards))
+    on_fabric = (np.stack([s, y], -1) - [0, HEM]) / [HALF_ROUND, COLLAR - HEM]
+    # The band goes over the edge, and back behind it.
+    edge = flat[:, :1]
+    across = np.array([(0.1, 0.0), (0.095, 0.014), (0.05, 0.018), (0.0, 0.016), (-0.01, 0.004), (-0.008, -0.04), (0.03, -0.12)])
+    band = np.concatenate([edge - [inside, 0, -out] for inside, out in across], 1)
+    flat_ = {"shaded": False}
+    name = _side_of(side)
+    return [
+        grid_piece(f"{name}Pocket", "leather", flat, places=on_fabric, flipped=side > 0, **flat_),
+        grid_piece(f"{name}Welt", "welt", band, flipped=side > 0, **flat_),
+    ]
+
+
+def _on_the_jacket(grid, places, s, y):
+    """Points of the jacket side, as the site wants them, at these places of its fabric."""
+    on_fabric = places * [HALF_ROUND, COLLAR - HEM] + [0, HEM]
+    return np.array([[_read(grid, on_fabric, point) for point in zip(*row)] for row in zip(s, y)])
 
 
 def hood():
-    """Lying behind the neck."""
-    outline = along(
-        np.array([(0.72, 1.56, 0), (0.98, 1.62, 0), (1.13, 1.86, 0), (1.08, 2.16, 0), (0.95, 2.36, 0), (0.84, 2.34, 0), (0.79, 2.05, 0), (0.7, 1.7, 0)]),
-        36,
-    )
-    across = np.linspace(0, 1, 90)
-    turn = (across - 0.5) * np.pi * 1.36
-    end = np.abs(across * 2 - 1) ** 2.4
-    radius = mix(outline[:, :1], 0.7, end) * (1 + 0.03 * np.sin(across * 21))
-    height = mix(outline[:, 1:2], 1.62, end * 0.95)
-    grid = np.stack([-radius * np.sin(turn), height, -radius * 0.9 * np.cos(turn)], -1)
-    bumps = noise(*np.meshgrid(across * 9, np.linspace(0, 4, 36))) * 0.03
-    return grid_piece("Hood", "hood", lifted(grid, bumps)[::-1])
+    """Lying behind the neck: it opens around it, higher than the shoulders, and its lining shows inside."""
+    up, across = np.meshgrid(np.linspace(0, 1, 26), np.linspace(-1, 1, 76), indexing="ij")
+    turn = across * np.pi * 0.84
+    # 1 at the back, 0 where it starts beside the collar.
+    behind = smooth(0.02, 0.34, 1 - np.abs(across))
+    slouch = through([(0, 0), (0.35, 1), (0.7, 0.55), (1, 0)], up) * behind
+    wide = mix(mix(0.46, 0.86, behind), mix(0.5, 1.06, behind), up) + 0.34 * slouch
+    deep = mix(mix(0.44, 0.82, behind), mix(0.46, 1.24, behind), up) + 0.26 * slouch
+    height = 1.58 + mix(0.6, 0.84, behind) * up - 0.2 * slouch + 0.34 * up * smooth(0.3, 0.9, 1 - np.abs(across))
+    worn = np.stack([-wide * np.sin(turn), height, -deep * np.cos(turn)], -1)
+    worn = lifted(worn, (noise(across * 6 + 2, up * 2.2 + across * 4) * 0.09 + noise(across * 14, up * 3 - across * 9) * 0.04) * behind * np.sin(np.pi * up))
+    middle = np.array([0, 1.6, 0])
+    cut = (worn - middle) * [1.07, 1.14, 1.07] + middle
+    held = np.maximum(up < 0.05, np.maximum((up > 0.97) * 0.85, smooth(0.55, 0.75, np.abs(across))))
+    neck = np.linspace(0, 2 * np.pi, 41)[:-1]
+    collar = np.stack([[0.68 * np.sin(neck), np.full(40, y), 0.62 * np.cos(neck)] for y in (2.4, 2, 1.6, 1.2)]).transpose(0, 2, 1)
+    fallen = drop(worn, cut, held, collar, closed=False, bending=60, meets_itself=False)
+    inside = lifted(fallen, np.full(up.shape, 0.045))
+    rim = np.stack([fallen[-1] * 0.5 + inside[-1] * 0.5 + [0, 0.03, 0], inside[-2], inside[-3]])
+    outside = np.concatenate([fallen, rim])[::-1]
+    return [
+        grid_piece("Hood", "hood", outside, rounded=1, kept=0.3),
+        grid_piece("HoodLining", "lining", inside[:-2], places=np.stack([across * 1.6 + 1.6, up], -1)[:-2]),
+    ]

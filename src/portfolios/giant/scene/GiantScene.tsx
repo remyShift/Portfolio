@@ -9,6 +9,7 @@ import { useModel } from '@/scene/useModel';
 import { useReflections } from '@/scene/useReflections';
 import type { OnTheGiant } from '../controls/Spot';
 import type { GiantWords } from '../giantWords';
+import { GIANT_MODEL } from '../model';
 import { createGiant } from './giant';
 import { createSunsetRoom } from './lights';
 import type { Lettering } from './prints';
@@ -31,7 +32,7 @@ interface GiantSceneProps extends OnTheGiant {
 
 /** The giant, whose jacket opens and whose clothes go by as the page scrolls. */
 export default function GiantScene({ onFailure, ...visit }: GiantSceneProps) {
-  const model = useModel('/models/giant.glb', onFailure);
+  const model = useModel(GIANT_MODEL, onFailure);
   const lettering = useLettering();
   return (
     <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
