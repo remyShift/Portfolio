@@ -7,6 +7,7 @@ import type { PendulumWords } from './pendulumWords';
 import Rope from './Rope';
 import SideOfTheRope from './SideOfTheRope';
 import type { Swing } from './swing';
+import Volvic from './Volvic';
 
 interface StageProps {
   title: string;
@@ -30,6 +31,7 @@ export default function Stage({ title, words: { home, controls, exchanges }, swi
         <Needs needs={home.hooks} turns={swing.turns} />
         <ScrollInvitation text={controls.scroll} />
       </SideOfTheRope>
+      <Volvic name={home.volvic} swing={swing} />
       {exchanges.map((exchange) => (
         <Exchange key={exchange.id} exchange={exchange} cuts={cuts} onReached={swing.goTo} />
       ))}

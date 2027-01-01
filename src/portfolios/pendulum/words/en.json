@@ -11,7 +11,8 @@
   },
   "home": {
     "call": "Ask Rémy.",
-    "hooks": ["A site to rebuild?", "An app to ship?", "A team to strengthen?", "An idea to launch?"]
+    "hooks": ["A site to rebuild?", "An app to ship?", "A team to strengthen?", "An idea to launch?"],
+    "volvic": "Volvic, my cat, has his eye on the pendulum."
   },
   "controls": {
     "open": "Questions",
