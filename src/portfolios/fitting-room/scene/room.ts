@@ -9,6 +9,7 @@ import { poseAt } from './poses';
 import { createScanLine, heightOfLine } from './scanLine';
 import { createSkeleton } from './skeleton';
 import { createSkin } from './skin';
+import { createVolvic } from './volvic';
 import { createWardrobeOnBody } from './wardrobeOnBody';
 
 export interface View extends RoomOnScreen {
@@ -32,14 +33,14 @@ export function createRoom({ model, onPicture }: Furniture) {
   const skeleton = createSkeleton();
   const hanger = createHanger(skeleton, model);
   createSkin(hanger);
-  const wardrobe = createWardrobeOnBody(skeleton, model);
+  const { around, pictures, volvic } = createSurroundings(onPicture);
+  const wardrobe = createWardrobeOnBody(skeleton, model, volvic.hat);
   const scanLine = createScanLine();
   const lighting = createLights();
-  const pictures = createPictures({ onPicture });
   const { line } = scanLine;
   const root = new Group();
   let shownAt = 0;
-  root.add(skeleton.root, pictures.group, line, lighting.lights);
+  root.add(skeleton.root, around.group, line, lighting.lights);
 
   return {
     root,
@@ -47,6 +48,7 @@ export function createRoom({ model, onPicture }: Furniture) {
     line,
     hangUp: wardrobe.hangUp,
     isWorn: wardrobe.isWorn,
+    welcomeVolvic: volvic.arrive,
     /** The pictures of the projects, in the order of the visit. */
     pictures: pictures.hits,
     show: (moment: Moment, view: View) => {
@@ -60,9 +62,9 @@ export function createRoom({ model, onPicture }: Furniture) {
       wardrobe.flutter({ gravity: 1 - moment.adrift, time: floating }, floating - shownAt);
       shownAt = floating;
 
-      pictures.group.position.set(x, y, 0);
-      pictures.group.scale.setScalar(scale);
-      pictures.show(moment, halfWidth);
+      around.group.position.set(x, y, 0);
+      around.group.scale.setScalar(scale);
+      around.show(moment, halfWidth);
 
       const scan = scanAt(place);
       const height = y + scale * heightOfLine(scan);
@@ -75,6 +77,19 @@ export function createRoom({ model, onPicture }: Furniture) {
 }
 
 export type Room = ReturnType<typeof createRoom>;
+
+/** What floats around the avatar: the pictures of the projects, and Volvic. */
+function createSurroundings(onPicture: () => void) {
+  const pictures = createPictures({ onPicture });
+  const volvic = createVolvic();
+  const group = new Group();
+  group.add(pictures.group, volvic.cat);
+  const show = (moment: Moment, halfWidth: number) => {
+    pictures.show(moment, halfWidth);
+    volvic.float(moment, halfWidth);
+  };
+  return { around: { group, show }, pictures, volvic };
+}
 
 /** Where the hips of the avatar are in the scene, for it to fill a frame of the screen. */
 function standIn({ x, y, height }: Frame, { camera, screen }: View) {

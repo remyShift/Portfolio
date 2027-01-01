@@ -1,4 +1,4 @@
-import { DoubleSide, type Material, type Object3D, Plane, Vector3 } from 'three';
+import { DoubleSide, type Group, type Material, Mesh, type Object3D, Plane, Vector3 } from 'three';
 import { type Scan, scanWith } from '../scanner';
 import type { Stop } from '../stops';
 import { COMES_WITH_THE_AVATAR, type StopWithOutfit } from '../wardrobe';
@@ -6,8 +6,6 @@ import { createHanger } from './hangModel';
 import { type Air, createLooseCloth } from './looseCloth';
 import type { Skeleton } from './skeleton';
 
-/** The parts of an outfit that keep their shape, by their names in `models/avatar`. */
-const STIFF_PARTS = ['Cap', 'Sneakers'];
 /** What covers the rest is drawn a little closer than it is: an elbow, a leg or a heel that moves would come through. */
 const CLOSER = { Top: -12000, Trousers: -6000 };
 const PARTS_OF_CLOTH = ['Top', 'Trousers'] as const;
@@ -18,8 +16,8 @@ const DOWN = new Vector3(0, -1, 0);
 const FAR_AWAY = 100;
 
 /** The outfits that are there, on the joints of the avatar, which comes dressed in its first one. */
-export function createWardrobeOnBody(skeleton: Skeleton, avatar: Object3D) {
-  const dress = (stop: Stop, model: Object3D) => createOutfitOnBody({ skeleton, stop }, model);
+export function createWardrobeOnBody(skeleton: Skeleton, avatar: Object3D, hatOfVolvic: Group) {
+  const dress = (stop: Stop, model: Object3D) => createOutfitOnBody({ skeleton, stop, hatOfVolvic }, model);
   const outfits = new Map<Stop, OutfitOnBody>([[COMES_WITH_THE_AVATAR, dress(COMES_WITH_THE_AVATAR, avatar)]]);
   let dressedFor: Stop = COMES_WITH_THE_AVATAR;
 
@@ -63,17 +61,23 @@ interface Tailor {
   skeleton: Skeleton;
   /** Where the outfit is worn. */
   stop: Stop;
+  hatOfVolvic: Group;
 }
 
-function createOutfitOnBody({ skeleton, stop }: Tailor, model: Object3D) {
+function createOutfitOnBody({ skeleton, stop, hatOfVolvic }: Tailor, model: Object3D) {
   const cloth = createLooseCloth(skeleton, stop);
   const hanger = createHanger(skeleton, model);
   // Why always one: a material that gains or loses a plane is compiled again, and the scroll would stop there.
   const plane = new Plane(UP.clone(), FAR_AWAY);
   const cutByLine = (stuff: Material) =>
     Object.assign(stuff, { side: DoubleSide, clippingPlanes: [plane], clipShadows: true });
-  const meshes = [
-    ...STIFF_PARTS.flatMap((part) => hanger.hang(part, cutByLine)),
+  const caps = hanger.hang('Cap', cutByLine);
+  const smallCaps = caps.map((cap) => capForACat(cap, cutByLine));
+  hatOfVolvic.add(...smallCaps);
+  const meshes: Mesh[] = [
+    ...caps,
+    ...smallCaps,
+    ...hanger.hang('Sneakers', cutByLine),
     ...PARTS_OF_CLOTH.flatMap((part) => {
       const sewn = hanger.hang(part, (stuff) =>
         Object.assign(cutByLine(stuff), { polygonOffset: true, polygonOffsetUnits: CLOSER[part] }),
@@ -96,7 +100,21 @@ function createOutfitOnBody({ skeleton, stop }: Tailor, model: Object3D) {
     flutter: cloth.follow,
     dispose: () => {
       for (const mesh of meshes) mesh.removeFromParent();
+      for (const { material } of smallCaps) [material].flat().forEach((stuff) => stuff.dispose());
       hanger.dispose();
     },
   };
+}
+
+/** Where the cap of the avatar sits on its head, before any pose, and how much smaller it is between the ears of a cat. */
+const SEAT = new Vector3(0, 2.0, 0.2);
+const FOR_A_CAT = 0.6;
+
+/** Its stuff is its own: three.js would make it ready again at each image if one cap bent and not the other. */
+function capForACat({ geometry, material }: Mesh, cutByLine: (stuff: Material) => Material): Mesh {
+  const cap = new Mesh(geometry, cutByLine([material].flat()[0]!.clone()));
+  cap.scale.setScalar(FOR_A_CAT);
+  cap.position.copy(SEAT).multiplyScalar(-FOR_A_CAT);
+  cap.castShadow = true;
+  return cap;
 }
