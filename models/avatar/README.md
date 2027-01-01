@@ -27,7 +27,7 @@ Volvic has his own folder, `volvic/`, where a script makes him.
 - **The parts, by their names**: `Skin`, `Features` (the eyes, the brows and the hair), `Top`, `Trousers`, `Cap` and `Sneakers`. `scene/skin.ts` and `scene/wardrobeOnBody.ts` ask for them. A file of `outfits/` has the last four only.
 - **One pose**, that of `pose.py`. `export.py` puts each part in it, by how much each point follows the joints of the `Joints` armature, then leaves the joints out: no limb moves in the page.
 - **Each garment fell in that pose**, which was then taken back from it: it looks odd in Blender, and right once exported. A change in `pose.py` asks for all the clothes to fall again.
-- **How each garment gives**: the attributes `pulled_left`, `pulled_up` and `pulled_front` of its points, in the pose. `export.py` makes a shape of each, and `scene/wardrobeOnBody.ts` mixes them in this order.
+- **How each garment gives**: the attributes `pulled_left`, `pulled_up` and `pulled_front` of its points, in the pose. `export.py` makes a shape of each, and `scene/wardrobeOnBody.ts` mixes them in this order. A point that lies on the body or on the trousers does not move, and no mix of the three takes the cloth through him.
 - **No skin under the clothes**: it would come through as they bend. What a garment leaves bare has to be there, so a tank top would need the shoulders back.
 - **A garment has two pictures**: its colours, darker where a fold hides the light, and the way its folds and its fabric face. Nothing of it is drawn by the page.
 - **The arms have their own picture**: both unrolled, the left one then the right one, with the tattoos in the colour of the skin.

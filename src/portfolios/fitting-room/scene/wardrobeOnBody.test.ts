@@ -76,6 +76,7 @@ function reachOfTop(stop: StopWithOutfit, height: number) {
 }
 
 const UP = { left: 0, up: 1, front: 0 };
+const ASIDE = { left: 1, up: 0, front: 0 };
 const STILL = { left: 0, up: 0, front: 0 };
 
 /** How far the points of a garment go, the furthest ones first, when the clothes are pulled. */
@@ -121,6 +122,28 @@ function heightsOf(body: Group, part: string, side: number) {
   return { bottom: Math.min(...heights), top: Math.max(...heights) };
 }
 
+/** How far the points of a sneaker are from its middle, the furthest ones first, each place once. */
+function reachOfSneaker(body: Group, side: number) {
+  const points = new Map<string, Vector3>();
+  body.traverseVisible((node) => {
+    if (!(node instanceof Mesh) || partOf(node) !== 'Sneakers') return;
+    for (let index = 0; index < node.geometry.getAttribute('position').count; index += 1) {
+      const point = node.getVertexPosition(index, new Vector3());
+      if (point.x * side > 0)
+        points.set(
+          point
+            .toArray()
+            .map((at) => at.toFixed(2))
+            .join(),
+          point,
+        );
+    }
+  });
+  const all = [...points.values()];
+  const middle = all.reduce((sum, point) => sum.add(point), new Vector3()).divideScalar(all.length);
+  return all.map((point) => point.distanceTo(middle)).toSorted((one, other) => other - one);
+}
+
 describe('the clothes of the avatar', () => {
   beforeAll(async () => {
     avatar = await readAvatarModel();
@@ -140,13 +163,33 @@ describe('the clothes of the avatar', () => {
   );
 
   it.each(STOPS_WITH_OUTFIT)('give when they are pulled, at the bottom of the trousers the most: %s', (stop) => {
-    const moves = movesOf('Trousers', stop, { top: STILL, trousers: UP });
+    const moves = movesOf('Trousers', stop, { top: STILL, trousers: ASIDE });
     const [most] = moves;
     const atTheBelt = moves.filter(({ from }) => from.y > 0.3);
 
     expect(most?.far).toBeGreaterThan(0.15);
     expect(most?.from.y).toBeLessThan(-1);
     expect(Math.max(...atTheBelt.map(({ far }) => far))).toBeLessThan(0.005);
+  });
+
+  it.each(STOPS_WITH_OUTFIT)('do not stretch as rubber when they are lifted: %s', (stop) => {
+    const [top] = movesOf('Top', stop, { top: UP, trousers: STILL });
+    const [trousers] = movesOf('Trousers', stop, { top: STILL, trousers: UP });
+
+    expect(top?.far).toBeLessThan(0.08);
+    expect(trousers?.far).toBeLessThan(0.08);
+  });
+
+  it.each(STOPS_WITH_OUTFIT)('have sneakers with nothing that sticks out past their toes: %s', (stop) => {
+    const body = new Group();
+    const wardrobe = createWardrobeOnBody(body, avatar);
+    wardrobe.hangUp(stop, outfits.get(stop) as Object3D);
+    wardrobe.wear(scanAt(STOPS.indexOf(stop)), HIPS);
+
+    for (const side of [-1, 1]) {
+      const [tip, next] = reachOfSneaker(body, side);
+      expect((tip ?? Infinity) - (next ?? 0)).toBeLessThan(0.015);
+    }
   });
 
   it.each(STOPS_WITH_OUTFIT)('never leave a gap over the sneakers, however fast the page goes down: %s', (stop) => {
