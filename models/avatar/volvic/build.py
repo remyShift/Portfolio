@@ -217,7 +217,8 @@ def add_eyes(rings=7, sides=16):
         points.append(place + ahead * EYE)
         dots.append((0.5, 0.5))
         for ring in range(1, rings + 1):
-            bend = ring / rings * 1.45
+            # No further than his eyelids: behind them, it would come through his brow.
+            bend = ring / rings * 1.0
             for side in range(sides):
                 turn = 2 * np.pi * side / sides
                 way = np.cos(turn) * aside + np.sin(turn) * above
@@ -245,15 +246,6 @@ def add_bones(meshes):
         # Straight up: in three.js, each bone has the axes of the cat.
         bone.tail = (bone.head[0], bone.head[1], bone.head[2] + 0.1)
         bone.parent = bones[holder] if holder else None
-    # What a hat hangs on, in the axes of his head.
-    hat = bones.new("hat")
-    hat.length = 0.1
-    swap = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])
-    placed = Matrix((swap @ TURNED).tolist()).to_4x4()
-    placed.translation = to_blender(on_head(0, 0.17, -0.01)[None])[0].tolist()
-    hat.tail = (0, 0, 0.1)
-    hat.matrix = placed
-    hat.parent = bones["head"]
     bpy.ops.object.mode_set(mode="OBJECT")
     for mesh in meshes:
         mesh.parent = rig

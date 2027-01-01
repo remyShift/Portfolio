@@ -11,8 +11,8 @@ const IMAGES_AT_ONCE = 50;
 /** How many of them must be slow: an outfit that comes in stops a few. */
 const TOO_MANY = 25;
 
-/** How sharp the scene is drawn: less on a phone that cannot follow, where a fluid movement is worth more than fine dots. */
-export function createSharpness(screenRatio: number) {
+/** How sharp the scene is drawn: less on a phone that cannot follow, where a fluid movement is worth more than fine dots. `isMoving` says whether it is drawn without a stop: otherwise, the time between two images says nothing. */
+export function createSharpness(screenRatio: number, isMoving: () => boolean) {
   let ratio = Math.min(screenRatio, SHARP);
   let images = 0;
   let slowImages = 0;
@@ -21,7 +21,7 @@ export function createSharpness(screenRatio: number) {
     ratio: () => ratio,
     /** Counts an image, `elapsed` seconds after the one before. */
     follow: (elapsed: number) => {
-      if (elapsed > ABSENCE) return;
+      if (!isMoving() || elapsed > ABSENCE) return;
       images += 1;
       if (elapsed > SLOW_IMAGE) slowImages += 1;
       if (images < IMAGES_AT_ONCE) return;

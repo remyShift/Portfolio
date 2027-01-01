@@ -2,7 +2,7 @@
 import numpy as np
 from shape import A, EYES, measure, opening
 
-GINGER, LIGHT, DARK = A(.76, .43, .2), A(.9, .66, .42), A(.5, .22, .08)
+GINGER, LIGHT, DARK = A(.76, .43, .2), A(.9, .66, .42), A(.56, .27, .1)
 WHITE, PINK, INSIDE = A(.95, .93, .89), A(.83, .5, .46), A(.85, .62, .55)
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 
@@ -50,19 +50,23 @@ def strands(p, flow):
 def coat(p, q, normal, of, hair):
     x, y, z = p.T
     wave = .05 * noise(p * 4, 8) + .02 * noise(p * 13, 9)
+    # no stripe of a cat is straight, whole or as dark as the next one
+    stray = .11 * noise(p * 3.1, 11) + .05 * noise(p * 7, 12)
+    broken = smooth(-.55, .35, noise(p * A(4.5, 2.6, 2.6), 13) + .5 * noise(p * 9, 14))
     head = of('skull', 'cheek', 'muzzle', 'bridge', 'ear', 'nose')
     tail = of('tail')
     legs = of('frontLeft', 'frontRight', 'backLeft', 'backRight')
     # bands across his back and his flanks, rings on his legs and his tail
-    band = np.sin(24 * (x + wave * 1.3 + .1 * y)) * smooth(-.2, .06, y + wave)
-    ring = np.sin(30 * (np.where(tail > .5, x * .9 + y * 1.2, y) + wave * .5))
+    band = np.sin(24 * (x + wave * 1.3 + stray + .1 * y)) * smooth(-.2, .06, y + wave)
+    ring = np.sin(30 * (np.where(tail > .5, x * .9 + y * 1.2, y) + wave * .5 + stray * .5))
     brow = np.sin(62 * np.abs(q[:, 0]) + 1.5 + wave * 8) * smooth(.06, .13, q[:, 1]) * smooth(.02, .1, q[:, 2])
     side = np.sin(44 * (q[:, 1] + .45 * np.abs(q[:, 0])) + wave * 6) * smooth(.13, .2, np.abs(q[:, 0])) * smooth(.02, -.03, q[:, 1]) * .8
     stripe = (1 - head) * ((1 - np.maximum(tail, legs)) * band + np.maximum(tail, legs) * ring) + head * np.maximum(brow, side)
-    stripe = smooth(.1, .75, stripe + .25 * hair)
+    # the dark hairs lie among the ginger ones: a stripe has no edge
+    stripe = smooth(-.35, 1.15, stripe + .5 * hair + .25 * noise(p * 22, 15)) * (head + (1 - head) * (.25 + .75 * broken))
     light = np.clip(.35 * smooth(.1, -.25, y) + .18 * noise(p * 3, 4) + .2, 0, 1)
     color = GINGER + (LIGHT - GINGER) * light[:, None]
-    color = color + (DARK - color) * (.85 * stripe)[:, None]
+    color = color + (DARK - color) * (.72 * stripe)[:, None]
     # white: under him, his socks, his bib, his muzzle and a blaze up his brow, the tip of his tail
     edge = wave * .9 + .035 * hair
     under = smooth(-.1, -.19, y + edge + .05 * normal[:, 1]) * (1 - legs * .85)

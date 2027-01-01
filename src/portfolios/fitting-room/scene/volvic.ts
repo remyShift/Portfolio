@@ -1,16 +1,15 @@
 import { Group, MathUtils, type Object3D, SkinnedMesh, Sphere, Vector3 } from 'three';
-import { STOPS } from '../stops';
 import type { Moment } from '../tour';
 
 /** Next to the size of the avatar: a little smaller than he is, for his tail to stay on a phone. */
 const SIZE = 0.68;
 /** From the hips of the avatar: by its legs, in front of them, on the side that the projects leave free. */
 const PLACE = new Vector3(-1.95, -1.75, 1.2);
-/** How much closer he comes at the career, whose words take the rest of a wide screen. */
-const CLOSER = 0.55;
-// Half of him, from his nose to his tail, and a little air.
-const HALF_OF_HIM = 1.42;
-const CAREER = STOPS.indexOf('career');
+/** Where he has gone on the way to the first project, in stops, and how far that is: out of the widest screen. */
+const GONE = 0.6;
+const AWAY = 7;
+// Half of him, from his nose to his tail, and the air he needs for being closer than the avatar.
+const HALF_OF_HIM = 1.7;
 const ALL_OF_HIM = new Sphere(new Vector3(), 3);
 
 /** How a bone goes back and forth. In radians, and in radians by second. */
@@ -36,35 +35,31 @@ const PANIC = 1.6;
 // In seconds. As the avatar, he has already turned over when he starts.
 const ALREADY_ADRIFT = 5;
 
-/** Volvic, the cat of Rémy, who floats beside him and wears the same cap. */
+/** Volvic, the cat of Rémy, who floats beside him at the start of the visit. */
 export function createVolvic() {
   const cat = new Group();
-  const hat = new Group();
   let bones: [Object3D, Swing][] = [];
 
   return {
     cat,
-    /** What he has on his head. */
-    hat,
     /** Comes in, once his model is there. Returns what takes him away. */
     arrive: (model: Object3D) => {
       bones = bonesOf(model);
       prepare(model);
-      model.getObjectByName('hat')?.add(hat);
       cat.add(model);
       return () => {
         bones = [];
-        hat.removeFromParent();
         cat.remove(model);
       };
     },
-    /** `halfWidth` is that of the screen, in the units of the avatar. */
-    float: ({ place, floating, adrift }: Moment, halfWidth: number) => {
+    /** `left` is how far the left side of the screen is, in the units of the avatar. */
+    float: ({ place, floating, adrift }: Moment, left: number) => {
       const astray = (pace: number) => adrift * Math.sin(pace * (floating + ALREADY_ADRIFT));
+      cat.visible = place < GONE;
       cat.scale.setScalar(SIZE);
       cat.position.copy(PLACE);
-      cat.position.x += CLOSER * MathUtils.smoothstep(1 - Math.abs(place - CAREER), 0, 1);
-      cat.position.x = Math.max(cat.position.x, HALF_OF_HIM * SIZE - halfWidth);
+      cat.position.x = Math.max(cat.position.x, HALF_OF_HIM * SIZE - left);
+      cat.position.x -= AWAY * MathUtils.smoothstep(place, 0, GONE);
       cat.position.y += 0.1 * Math.sin(0.9 * floating + 2) + 0.35 * astray(0.5);
       cat.rotation.set(
         0.7 * astray(0.36),

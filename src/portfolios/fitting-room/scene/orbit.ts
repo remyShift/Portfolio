@@ -29,11 +29,11 @@ const ASTRAY = { y: 0.6, tip: 0.3, roll: 0.6 };
 const OUT_OF_REACH = 1.5;
 
 /** The projects go around on a ring that leans: high behind the avatar, and under its feet in front, never over it. */
-export function orbitAt(project: number, { place, floating, adrift }: Moment, halfWidth: number): Orbiting {
+export function orbitAt(project: number, { place, floating, adrift }: Moment, right: number): Orbiting {
   const ahead = project + 1 - place;
   const angle = BESIDE + ahead * FROM_ONE_TO_THE_NEXT;
   const [side, front] = [Math.sin(angle), Math.cos(angle)];
-  const reach = Math.min(RADIUS.wide, (halfWidth - HALF_A_PICTURE) / Math.sin(BESIDE));
+  const reach = Math.min(RADIUS.wide, (right - HALF_A_PICTURE) / Math.sin(BESIDE));
   const height = front > 0 ? -4.9 * front * front : -1.5 * front;
   const astray = (pace: number) => adrift * Math.sin(floating * pace + project * 2 + 1);
   return {

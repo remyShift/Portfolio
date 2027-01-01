@@ -12,7 +12,7 @@
   "outfit": "The outfit:",
   "outfits": {
     "name": "Arte cap, Arte tee, pinstripe cargo trousers and Air Max Plus",
-    "kasten": "Arte cap, black Nike fleece with a cream band, black jeans and white and gold Air Max 98",
+    "kasten": "Arte cap, black Nike windbreaker with a cream band, black jeans and white and gold Air Max 98",
     "e-commerce": "blue cap, white Arte tee, jeans embroidered with swallows and sky blue Air Max 180",
     "kicksfolio": "Arte cap, pink sweatshirt, tiger jeans and pink and blue Air Max Plus",
     "drumn-learn": "Arte cap, grey sweatshirt with a gingham hood, black jeans embroidered with flowers and multicolour Air Max 90",
@@ -59,7 +59,7 @@
   },
   "contact": {
     "title": "Shall we meet?",
-    "text": "{availability}, front end or full stack, in Lyon or remote. Write to me, I'm getting dressed. Volvic, my cat, already has his cap on.",
+    "text": "{availability}, front end or full stack, in Lyon or remote. Write to me, I'm getting dressed.",
     "write": "Write to me"
   },
   "music": {

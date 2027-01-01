@@ -70,7 +70,7 @@ const WARDROBE: Record<Stop, Outfit> = {
 };
 
 const MODELS: Record<StopWithOutfit, string> = {
-  kasten: 'fleece',
+  kasten: 'shell',
   'e-commerce': 'white',
   kicksfolio: 'pink',
   'drumn-learn': 'plaid',

@@ -12,7 +12,7 @@
   "outfit": "La tenue :",
   "outfits": {
     "name": "casquette Arte, t-shirt Arte, pantalon cargo à fines rayures et Air Max Plus",
-    "kasten": "casquette Arte, polaire Nike noire à bande crème, jean noir et Air Max 98 blanche et or",
+    "kasten": "casquette Arte, coupe-vent Nike noir à bande crème, jean noir et Air Max 98 blanche et or",
     "e-commerce": "casquette bleue, t-shirt Arte blanc, jean brodé d'hirondelles et Air Max 180 bleu ciel",
     "kicksfolio": "casquette Arte, sweat rose, jean tigré et Air Max Plus rose et bleue",
     "drumn-learn": "casquette Arte, sweat gris à capuche vichy, jean noir brodé de fleurs et Air Max 90 multicolore",
@@ -59,7 +59,7 @@
   },
   "contact": {
     "title": "On se voit ?",
-    "text": "{availability}, côté front ou fullstack, à Lyon ou en télétravail. Écris-moi, je m'habille. Volvic, mon chat, a déjà mis sa casquette.",
+    "text": "{availability}, côté front ou fullstack, à Lyon ou en télétravail. Écris-moi, je m'habille.",
     "write": "M'écrire"
   },
   "music": {

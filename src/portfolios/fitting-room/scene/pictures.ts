@@ -28,10 +28,10 @@ export function createPictures({ onPicture }: { onPicture: () => void }) {
     group,
     /** In the order of the visit, to know which one is pressed. */
     hits,
-    /** `halfWidth`: how far the screen reaches on each side of the avatar, in its units. */
-    show: (moment: Moment, halfWidth: number) => {
+    /** `right` is how far the right side of the screen is, in the units of the avatar. */
+    show: (moment: Moment, right: number) => {
       for (const [index, picture] of hits.entries()) {
-        const { x, y, z, turn, tip, roll, size } = orbitAt(index, moment, halfWidth);
+        const { x, y, z, turn, tip, roll, size } = orbitAt(index, moment, right);
         picture.visible = size > 0;
         picture.position.set(x, y, z);
         picture.rotation.set(tip, turn, roll);
