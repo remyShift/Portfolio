@@ -34,6 +34,18 @@ describe('the way down the giant', () => {
     expect(Math.abs(tour.moment().swing)).toBeLessThan(0.001);
   });
 
+  // Why: some browsers round the clock so much that two images come at the same time.
+  it('goes on as before after an image that comes at the same time as the last one', () => {
+    const tour = createTour(DESCENT);
+    tour.startAt(0);
+    tour.followScroll(1);
+
+    tour.advance(0);
+    tour.advance(ONE_IMAGE);
+
+    expect(tour.moment().swing).toBeGreaterThan(0);
+  });
+
   it('goes from stop to stop at once, and holds still, for who prefers less motion', () => {
     const tour = createTour(DESCENT);
     tour.startAt(0);

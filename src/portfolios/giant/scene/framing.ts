@@ -18,7 +18,7 @@ export interface Frame {
   above: number;
 }
 
-/** Narrower than this, the screen is a phone held upright. The style sheet says the same. */
+/** Narrower than this, the screen is a phone held upright. */
 const UPRIGHT = 0.85;
 export const isUpright = (aspect: number) => aspect < UPRIGHT;
 const LAST_PROJECT = PROJECTS_FROM_THE_LATEST.length;

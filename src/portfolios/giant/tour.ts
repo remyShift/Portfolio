@@ -50,6 +50,7 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
         swinging = AT_REST;
         return;
       }
+      if (elapsed <= 0) return;
       const was = place;
       place = approach(place, itinerary.place(), elapsed);
       swinging = swingAfter(swinging, elapsed, (place - was) / elapsed);
