@@ -23,9 +23,9 @@ const ROTOR = 21;
 const NOSE_DOWN = 0.14;
 
 /** Who comes to see him: Volvic under his parachute, and the police. Both are in the model of the giant. */
-export function createVisitors(model: Object3D) {
+export function createVisitors(model: Object3D, searchlight: SpotLight) {
   const volvic = gather(model, /^Volvic/);
-  const police = createPolice(model);
+  const police = createPolice(model, searchlight);
   const root = new Group();
   root.add(volvic, police.group);
   model.add(root);
@@ -44,7 +44,7 @@ export function createVisitors(model: Object3D) {
   };
 }
 
-function createPolice(model: Object3D) {
+function createPolice(model: Object3D, light: SpotLight) {
   const group = gather(model, /^(Helicopter|Beacons)/);
   const rotor = gather(model, /^Rotor$/);
   rotor.name = 'Rotor';
@@ -57,7 +57,9 @@ function createPolice(model: Object3D) {
   const beacons = new MeshStandardMaterial({ color: '#2f6bff', emissive: '#2f7dff', roughness: 0.3 });
   const lit = group.getObjectByName('Beacons');
   if (lit instanceof Mesh) lit.material = beacons;
-  const [beam, light] = [createBeam(), createLight()];
+  const beam = createBeam();
+  light.position.set(...LAMP);
+  light.target.position.set(LAMP[0], LAMP[1], LAMP[2] + 1);
   group.add(rotor, beam, light, light.target);
   group.rotation.order = 'YXZ';
 
@@ -74,7 +76,7 @@ function createPolice(model: Object3D) {
     },
     dispose: () => {
       for (const { geometry, material } of [blur, beam]) [geometry, material].forEach((used) => used.dispose());
-      [beacons, light].forEach((used) => used.dispose());
+      beacons.dispose();
     },
   };
 }
@@ -115,9 +117,10 @@ function createBeam() {
   return beam;
 }
 
-function createLight() {
+/** The light of the helicopter. It waits far over him: a light that comes late would prepare every shader again. */
+export function createSearchlight() {
   const light = new SpotLight('#fff1d6', 9, 0, 0.16, 0.7);
-  light.position.set(...LAMP);
-  light.target.position.set(LAMP[0], LAMP[1], LAMP[2] + 1);
+  light.position.y = 50;
+  light.target.position.y = 51;
   return light;
 }

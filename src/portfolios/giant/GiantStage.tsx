@@ -16,7 +16,7 @@ import StorySheet, { type Story } from './controls/StorySheet';
 import WheelLink from './controls/WheelLink';
 import { createDescent, type Descent } from './descent';
 import type { GiantWords } from './giantWords';
-import { GIANT_MODEL } from './model';
+import { GIANT_AT_THE_COLLAR } from './model';
 import Poster from './Poster';
 import TextVersion from './TextVersion';
 import { createTour, type Tour } from './tour';
@@ -139,7 +139,7 @@ function Stage({ tour, spots, descent, giant, onFailure, children }: StageProps)
   return (
     <div data-stage="">
       {/* Why here: the scene would only ask for it once its own code has come, and it is the longest to come. */}
-      <link rel="preload" as="fetch" href={GIANT_MODEL} crossOrigin="anonymous" media="(scripting: enabled)" />
+      <link rel="preload" as="fetch" href={GIANT_AT_THE_COLLAR} crossOrigin="anonymous" media="(scripting: enabled)" />
       <div
         ref={pageRef}
         style={{ '--page-length': length } as CSSProperties}

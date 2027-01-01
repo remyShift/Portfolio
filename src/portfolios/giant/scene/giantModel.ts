@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
-import type { Object3D } from 'three';
+import { Group, type Object3D } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GIANT_AT_THE_COLLAR, REST_OF_THE_GIANT } from '../model';
 
 const HEADER = 20;
 const CHUNK_HEADER = 8;
@@ -11,9 +12,20 @@ interface Document {
   textures?: unknown;
 }
 
-/** For the tests: the model that the site loads, without its images, which only a browser can read. */
+/** For the tests: all that the site loads of him, in one piece. */
 export async function readGiantModel(): Promise<Object3D> {
-  const file = readFileSync('public/models/giant.glb');
+  const files = await Promise.all([readCollar(), readRest()]);
+  return new Group().add(...files.flatMap(({ children }) => children));
+}
+
+/** For the tests: what the site loads of him first. */
+export const readCollar = () => readModel(GIANT_AT_THE_COLLAR);
+/** For the tests: what comes after. */
+export const readRest = () => readModel(REST_OF_THE_GIANT);
+
+/** Without its images, which only a browser can read. */
+async function readModel(address: string): Promise<Object3D> {
+  const file = readFileSync(`public${address.split('?')[0]}`);
   const length = file.readUInt32LE(12);
   const document = JSON.parse(file.toString('utf8', HEADER, HEADER + length)) as Document;
   delete document.images;

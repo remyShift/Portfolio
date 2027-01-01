@@ -6,7 +6,7 @@ Rémy as a giant, from his collar to the city at his feet, without his head (ADR
 
 ![The helicopter of the police turns around him, and Volvic comes down under his parachute until Lyon](visitors.webp)
 
-`build.py` makes it all in Blender and writes `public/models/giant.glb`. There is no `.blend` to edit: change the scripts, run them, and commit the `.glb` with them.
+`build.py` makes it all in Blender and writes `public/models/giant.glb`, what the collar shows, and `public/models/giant-rest.glb`. It prints a version for each one, to copy in `src/portfolios/giant/model.ts`. There is no `.blend` to edit: change the scripts, run them, and commit both `.glb` with them.
 
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P models/giant/build.py -- --drapes /tmp/drapes

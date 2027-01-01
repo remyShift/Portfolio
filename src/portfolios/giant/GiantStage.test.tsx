@@ -8,6 +8,7 @@ import en from '../../../messages/en.json';
 import fr from '../../../messages/fr.json';
 /* eslint-enable no-restricted-imports -- only these two imports leave the folder */
 import GiantStage from './GiantStage';
+import { GIANT_AT_THE_COLLAR } from './model';
 import { giantWordsIn } from './giantWords';
 import { isUpright } from './scene/framing';
 
@@ -44,11 +45,11 @@ describe('the page of the giant', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it('fetches the giant with the page, without waiting for what draws him', () => {
+  it('fetches what the collar shows of the giant with the page, without waiting for what draws him', () => {
     render(page);
 
     const model = document.head.querySelector('link[rel="preload"][as="fetch"]');
-    expect(model).toHaveAttribute('href', '/models/giant.glb');
+    expect(model).toHaveAttribute('href', GIANT_AT_THE_COLLAR);
     // A browser that only shows his words must not load him.
     expect(model).toHaveAttribute('media', '(scripting: enabled)');
   });
