@@ -18,10 +18,11 @@ const REACH = 2.4;
 /** The squares of the screen that the pointer has just crossed, from the bottom left, as a graphics card counts them. */
 export function createTrail(cell: number) {
   let grid = { columns: 0, rows: 0, heat: new Uint8Array() };
+  let bottom = 0;
   let last: Point | undefined;
 
   const light = ({ x, y }: Point) => {
-    const [column, row] = [x / cell, grid.rows - y / cell];
+    const [column, row] = [x / cell, (bottom - y) / cell];
     for (let up = Math.floor(row - REACH); up <= row + REACH; up++)
       for (let across = Math.floor(column - REACH); across <= column + REACH; across++)
         warm(grid, { across, up }, 1 - Math.hypot(across + HALF - column, up + HALF - row) / REACH);
@@ -31,6 +32,7 @@ export function createTrail(cell: number) {
     grid: () => grid,
     /** Fits the screen. What was lit goes out when its size changes. */
     cover: ({ width, height }: Size) => {
+      bottom = height;
       const [columns, rows] = [Math.ceil(width / cell), Math.ceil(height / cell)];
       if (columns !== grid.columns || rows !== grid.rows)
         grid = { columns, rows, heat: new Uint8Array(columns * rows) };

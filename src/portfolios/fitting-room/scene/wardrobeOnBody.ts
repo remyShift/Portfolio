@@ -3,10 +3,10 @@ import { type Scan, scanWith } from '../scanner';
 import type { Stop } from '../stops';
 import { COMES_WITH_THE_AVATAR, type StopWithOutfit } from '../wardrobe';
 import { hangFrom } from './hangModel';
+import type { Pull, Pulls } from './sway';
 
 /** What covers the rest is drawn a little closer than it is: a leg or a heel that touches the cloth would come through. */
-const CLOSER = { Top: -12000, Trousers: -6000 };
-const PARTS_OF_CLOTH = ['Top', 'Trousers'] as const;
+const CLOSER = { Top: -18000, Trousers: -6000 };
 
 const UP = new Vector3(0, 1, 0);
 const DOWN = new Vector3(0, -1, 0);
@@ -40,8 +40,17 @@ export function createWardrobeOnBody(body: Group, avatar: Object3D) {
       }
       return scan;
     },
+    /** Pulls on the clothes that are seen. */
+    pull: (pulls: Pulls) => {
+      for (const outfit of outfits.values()) outfit.give(pulls);
+    },
     isWorn: (stop: Stop) => stop === dressedFor,
   };
+}
+
+/** The model holds a shape for each way that the cloth can be pulled, in this order: `export.py` writes them. */
+function giveTo({ morphTargetInfluences: shapes }: Mesh, { left, up, front }: Pull) {
+  shapes?.splice(0, shapes.length, left, up, front);
 }
 
 /** What can be seen of an outfit: the side of a plane. */
@@ -57,12 +66,10 @@ function createOutfitOnBody(body: Group, model: Object3D) {
   const plane = new Plane(UP.clone(), FAR_AWAY);
   const cutByLine = (stuff: Material) =>
     Object.assign(stuff, { side: DoubleSide, clippingPlanes: [plane], clipShadows: true });
-  const meshes: Mesh[] = [
-    ...['Cap', 'Sneakers'].flatMap((part) => hang(part, cutByLine)),
-    ...PARTS_OF_CLOTH.flatMap((part) =>
-      hang(part, (stuff) => Object.assign(cutByLine(stuff), { polygonOffset: true, polygonOffsetUnits: CLOSER[part] })),
-    ),
-  ];
+  const ofCloth = (part: keyof typeof CLOSER) =>
+    hang(part, (stuff) => Object.assign(cutByLine(stuff), { polygonOffset: true, polygonOffsetUnits: CLOSER[part] }));
+  const [top, trousers] = [ofCloth('Top'), ofCloth('Trousers')];
+  const meshes: Mesh[] = [...['Cap', 'Sneakers'].flatMap((part) => hang(part, cutByLine)), ...top, ...trousers];
   const hide = () => {
     for (const mesh of meshes) mesh.visible = false;
   };
@@ -74,6 +81,10 @@ function createOutfitOnBody(body: Group, model: Object3D) {
       for (const mesh of meshes) mesh.visible = true;
     },
     hide,
+    give: (pulls: Pulls) => {
+      for (const mesh of top) giveTo(mesh, pulls.top);
+      for (const mesh of trousers) giveTo(mesh, pulls.trousers);
+    },
     takeOff: () => {
       for (const mesh of meshes) mesh.removeFromParent();
     },
