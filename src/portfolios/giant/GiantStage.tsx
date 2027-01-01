@@ -16,6 +16,8 @@ import StorySheet, { type Story } from './controls/StorySheet';
 import WheelLink from './controls/WheelLink';
 import { createDescent, type Descent } from './descent';
 import type { GiantWords } from './giantWords';
+import { GIANT_MODEL } from './model';
+import Poster from './Poster';
 import TextVersion from './TextVersion';
 import { createTour, type Tour } from './tour';
 
@@ -136,6 +138,8 @@ function Stage({ tour, spots, descent, giant, onFailure, children }: StageProps)
 
   return (
     <div data-stage="">
+      {/* Why here: the scene would only ask for it once its own code has come, and it is the longest to come. */}
+      <link rel="preload" as="fetch" href={GIANT_MODEL} crossOrigin="anonymous" media="(scripting: enabled)" />
       <div
         ref={pageRef}
         style={{ '--page-length': length } as CSSProperties}
@@ -143,7 +147,8 @@ function Stage({ tour, spots, descent, giant, onFailure, children }: StageProps)
       >
         {/* As high as the screen without the bars of the browser, so that nothing shows under the giant when they go. */}
         <div ref={stageRef} className="stage:sticky stage:top-0 stage:h-lvh stage:overflow-clip">
-          <div aria-hidden="true" className="stage:absolute stage:inset-0 stage:block hidden select-none">
+          <div aria-hidden="true" className="stage:absolute stage:inset-0 stage:block isolate hidden select-none">
+            <Poster />
             <SceneBoundary onFailure={onFailure}>
               <GiantScene tour={tour} spots={spots} giant={giant} onFailure={onFailure} />
             </SceneBoundary>

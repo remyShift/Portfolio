@@ -61,23 +61,49 @@ def sleeve():
 
 
 def hood():
-    print_ = Print(512, 256, LEATHER)
-    print_.mottle(60, 0.5, 1.3, 0.1)
-    print_.box(0, 160, 512, 96, "#17171c")
+    """Three panels, and the hem around its opening, at the top."""
+    width, height = 1024, 384
+    print_ = Print(width, height, LEATHER)
+    print_.mottle(60, 0.5, 1.35, 0.1)
+    for x in (0.3, 0.7):
+        print_.line([(x * width, 0), (x * width, height)], 4, "#141413")
+        for aside in (-7, 7):
+            print_.line([(x * width + aside, 0), (x * width + aside, height)], 1.6, "#6b6a61", dash=(7, 4))
+    hem = height * 0.2
+    print_.line([(0, hem), (width, hem)], 3, "#1a1a19")
+    print_.line([(0, hem - 6), (width, hem - 6)], 1.6, "#77766c", dash=(7, 4))
+    return print_.kept()
+
+
+def facing():
+    """The band of leather inside, along the zip, with the stitches that hold the lining."""
+    print_ = Print(128, 1024, LEATHER)
+    print_.mottle(60, 0.5, 1.2, 0.1)
+    print_.line([(116, 0), (116, 1024)], 1.8, "#77766c", dash=(8, 5))
     return print_.kept()
 
 
 def lining():
-    """Fine white shapes on black, drawn again and again."""
-    print_ = Print(512, 512, "#17171c")
-    for i in range(-1, 3):
-        for j in range(-1, 3):
-            x, y = i * 256 + (j % 2) * 128, j * 256
-            for centre, radii, turn in (((60, 70), (92, 46), 0.6), ((150, 170), (78, 30), -0.8)):
-                outline = oval_points((x + centre[0], y + centre[1]), radii, turn)
-                print_.line(outline, 5, "#6c6c78")
-            print_.line([(x + 20, y + 200), (x + 70, y + 128)], 5, "#6c6c78")
+    """Matte black cotton, covered with pale blades and crescents like those of its signs."""
+    size = 512
+    print_ = Print(size, size, "#1c1c20")
+    for row in range(4):
+        for column in range(4):
+            centre = np.array([(column + (row % 2) * 0.5) * 128, row * 128.0])
+            turn = (row * 7 + column * 3) % 8 * np.pi / 4 + 0.35
+            shape = _spark((0, 0), 30, 58, 58) if (row + column) % 2 else _crescent(40)
+            for across in (-size, 0, size):
+                for down in (-size, 0, size):
+                    print_.area(_turned(shape, turn) + centre + [across, down], "#8f8f95")
+                    print_.line(_turned(oval_points((0, 0), (52, 20), 0.8), turn) + centre + [across + 62, down + 20], 2.4, "#5d5d64")
+    print_.mottle(9, 0.82, 1.1, 0.12)
     return print_.kept()
+
+
+def _crescent(radius):
+    outside = oval_points((0, 0), (radius, radius), start=0.7, end=2 * np.pi - 0.7)
+    inside = oval_points((radius * 0.36, 0), (radius * 0.75, radius * 0.75), start=2 * np.pi - 1.02, end=1.02)
+    return np.concatenate([outside, inside])
 
 
 def signs():
@@ -229,6 +255,15 @@ def knit():
     y, x = np.mgrid[:size, :size]
     height = np.abs(np.sin(x * np.pi / 8)) * (0.6 + 0.4 * np.sin((y + np.where(x // 8 % 2, 4, 0)) * np.pi / 4))
     return _relief_of(height * 1.6)
+
+
+def weave():
+    """Threads that go over and under each other."""
+    size = 128
+    y, x = np.mgrid[:size, :size]
+    over = (x // 8 + y // 8) % 2
+    across, up = np.abs(np.sin(x * np.pi / 8)), np.abs(np.sin(y * np.pi / 8))
+    return _relief_of(np.where(over, across * (0.55 + 0.45 * up), up * (0.55 + 0.45 * across)) * 1.5)
 
 
 def twill():

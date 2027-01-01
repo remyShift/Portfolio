@@ -28,7 +28,9 @@ The words come first: the page is its text version, in the order of the clothes.
 
 - The clothes are those of Rémy, from photographs that he gives. They stay out of the repository, which is public.
 - What the visitor sees of the giant is decided by the domain, from the scroll: which piece of clothing is in view, how far the zip is open. It is plain TypeScript, built with tests (ADR 0004).
-- The model weighs 4.9 MB, 3 MB once compressed, most of it in the images of the fabrics. It comes after the page, whose words are there at once. How long it takes, and how smooth the scene is, has yet to be measured on a real iPhone.
+- The model weighs 4.5 MB, 2.6 MB once compressed. The page asks for it before the code of the scene, and shows a picture of him from the same place until he comes, half a second after the page on a slow connection: without it, Rémy found him long to appear. The picture has to be taken again when the jacket changes.
+- The city is read from any screen: a screen that is nearly square is framed as a phone, and the name of Lyon stands in red letters where each one sees it. Rémy did not recognise it from Fourvière and the towers alone.
+- How long the model takes, and how smooth the scene is, has yet to be measured on a real iPhone.
 - A change to a fabric needs Blender: change the scripts, run them, and commit the model with them.
 - An experience added to `experiences.json` is one more patch, so the jeans get longer with the career.
 - The giant joins the wheel once it is finished (ADR 0011).

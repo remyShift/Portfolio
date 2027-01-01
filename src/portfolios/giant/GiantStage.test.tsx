@@ -9,6 +9,7 @@ import fr from '../../../messages/fr.json';
 /* eslint-enable no-restricted-imports -- only these two imports leave the folder */
 import GiantStage from './GiantStage';
 import { giantWordsIn } from './giantWords';
+import { isUpright } from './scene/framing';
 
 const WORDS = {
   fr: { ...fr.giant, wheel: fr.wheel.link, giant: giantWordsIn('fr') },
@@ -42,6 +43,23 @@ describe('the page of the giant', () => {
       .map(({ textContent }) => textContent);
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it('fetches the giant with the page, without waiting for what draws him', () => {
+    render(page);
+
+    const model = document.head.querySelector('link[rel="preload"][as="fetch"]');
+    expect(model).toHaveAttribute('href', '/models/giant.glb');
+    // A browser that only shows his words must not load him.
+    expect(model).toHaveAttribute('media', '(scripting: enabled)');
+  });
+
+  it('shows a picture of him until he comes, framed as he will be on this screen', () => {
+    const { container } = render(page);
+
+    expect(container.querySelector('img[src="/assets/img/giant/wide.webp"]')).toHaveAttribute('alt', '');
+    const [width, height] = /(\d+)\/(\d+)/.exec(container.querySelector('source')!.media)!.slice(1).map(Number);
+    expect([isUpright(width! / height!), isUpright(width! / height! + 0.01)]).toEqual([true, false]);
+  });
 
   it('is a page to read in a browser too old to lay its words over the scene', () => {
     // Before Safari 17, this question about the browser has no meaning, and the answer to it is no.

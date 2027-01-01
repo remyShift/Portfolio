@@ -42,18 +42,23 @@ def chest(s, y):
     return np.stack(np.broadcast_arrays(wide * np.sin(turn), y, deep * np.cos(turn)), -1)
 
 
+# From the shoulder to the hand, which goes under the leather at the pocket.
 ARM = np.array(
     [
         (0.5, 1.4, -0.1),
-        (1.0, 1.26, -0.12),
-        (1.5, 0.98, -0.12),
-        (1.93, 0.3, -0.1),
-        (2.1, -0.42, 0.0),
-        (1.92, -1.0, 0.36),
-        (1.46, -1.36, 0.6),
-        (0.92, -1.56, 0.42),
+        (1.0, 1.28, -0.12),
+        (1.48, 1.0, -0.14),
+        (1.8, 0.4, -0.16),
+        (1.98, -0.24, -0.12),
+        (1.97, -0.68, 0.14),
+        (1.74, -0.98, 0.52),
+        (1.45, -1.13, 0.78),
+        (1.16, -1.24, 0.85),
+        (0.8, -1.33, 0.87),
     ]
 )
+# How much of it the sleeve covers, up to the wrist.
+SLEEVE = 0.86
 
 
 def along(points, count):

@@ -1,11 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { FLOOR, rowAt } from './body';
-import { frameAt } from './framing';
+import { frameAt, isUpright } from './framing';
 
 const ROWS = 4;
 const PHONE = { aspect: 390 / 844, rows: ROWS };
 const WIDE = { aspect: 16 / 9, rows: ROWS };
 const SHOES = 10;
+
+describe('the city at his feet', () => {
+  it.each([
+    ['a tablet on its side', 1180 / 820],
+    ['a laptop', 16 / 10],
+    ['a wide screen', 21 / 9],
+  ])('shows from Fourvière to the Part-Dieu on %s', (_, aspect) => {
+    expect(frameAt(SHOES, { aspect, rows: ROWS }).tall * aspect).toBeGreaterThan(4.6);
+  });
+
+  it.each([
+    ['a long phone', 390 / 844],
+    ['a short phone', 360 / 640],
+    ['a tablet', 820 / 1180],
+    ['a square screen', 1],
+  ])('shows down to the name of the city on %s', (_, aspect) => {
+    expect(frameAt(SHOES, { aspect, rows: ROWS }).tall).toBeGreaterThan(5.5);
+  });
+
+  it('is laid out as on a phone when the screen is nearly square', () => {
+    expect(isUpright(1)).toBe(true);
+    expect(isUpright(4 / 3)).toBe(false);
+  });
+});
 
 describe.each([
   ['a phone', PHONE],
