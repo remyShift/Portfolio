@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { scrollToStop } from './pageScroll';
 import { createSwing } from './swing';
-import { volvicBefore } from './volvic';
+import { volvicBefore } from './volvicPose';
 
 const LAST_STOP = 12;
 
