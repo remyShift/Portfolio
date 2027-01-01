@@ -9,23 +9,25 @@ interface Size {
   height: number;
 }
 
-const HOTTEST = 255;
+/** What is kept of a square: its heat, then which way the pointer went, across and up. */
+export const MARK = { size: 4, hottest: 255, still: 128, farthest: 127 };
 /** How long a square stays lit, in seconds. */
-const COOLING = 0.9;
+const COOLING = 1.1;
 /** How far from the pointer a square is lit, in squares. */
-const REACH = 2.4;
+const REACH = 4;
 
 /** The squares of the screen that the pointer has just crossed, from the bottom left, as a graphics card counts them. */
 export function createTrail(cell: number) {
-  let grid = { columns: 0, rows: 0, heat: new Uint8Array() };
+  let grid = { columns: 0, rows: 0, marks: new Uint8Array() };
   let bottom = 0;
   let last: Point | undefined;
+  let secondsLit = 0;
 
-  const light = ({ x, y }: Point) => {
+  const light = ({ x, y }: Point, way: Way) => {
     const [column, row] = [x / cell, (bottom - y) / cell];
     for (let up = Math.floor(row - REACH); up <= row + REACH; up++)
       for (let across = Math.floor(column - REACH); across <= column + REACH; across++)
-        warm(grid, { across, up }, 1 - Math.hypot(across + HALF - column, up + HALF - row) / REACH);
+        warm(grid, { across, up }, { ...way, warmth: 1 - Math.hypot(across + HALF - column, up + HALF - row) / REACH });
   };
 
   return {
@@ -35,21 +37,27 @@ export function createTrail(cell: number) {
       bottom = height;
       const [columns, rows] = [Math.ceil(width / cell), Math.ceil(height / cell)];
       if (columns !== grid.columns || rows !== grid.rows)
-        grid = { columns, rows, heat: new Uint8Array(columns * rows) };
+        grid = { columns, rows, marks: new Uint8Array(columns * rows * MARK.size) };
     },
     /** The pointer is there, and came straight from where it was. */
     touch: (point: Point) => {
-      for (const step of stepsBetween(last ?? point, point, cell)) light(step);
+      const way = wayFrom(last ?? point, point);
+      for (const step of stepsBetween(last ?? point, point, cell)) light(step, way);
       last = point;
+      secondsLit = COOLING;
     },
     /** The pointer has left the screen. */
     lift: () => {
       last = undefined;
     },
     cool: (elapsed: number) => {
-      const lost = Math.ceil((elapsed / COOLING) * HOTTEST);
-      for (const [index, heat] of grid.heat.entries()) grid.heat[index] = Math.max(0, heat - lost);
+      if (secondsLit <= 0) return;
+      secondsLit -= elapsed;
+      const lost = Math.ceil((elapsed / COOLING) * MARK.hottest);
+      const { marks } = grid;
+      for (let at = 0; at < marks.length; at += MARK.size) marks[at] = Math.max(0, (marks[at] ?? 0) - lost);
     },
+    isLit: () => secondsLit > 0,
   };
 }
 
@@ -58,13 +66,27 @@ const HALF = 0.5;
 interface Grid {
   columns: number;
   rows: number;
-  heat: Uint8Array;
+  /** As many numbers for each square as `MARK` says, for the graphics card to read them as a picture. */
+  marks: Uint8Array;
 }
 
-function warm({ columns, rows, heat }: Grid, { across, up }: { across: number; up: number }, warmth: number) {
+/** From -1 to 1 on each side, as a graphics card counts: up is over zero. */
+interface Way {
+  across: number;
+  up: number;
+}
+
+function warm({ columns, rows, marks }: Grid, { across, up }: Way, mark: Way & { warmth: number }) {
   if (across < 0 || across >= columns || up < 0 || up >= rows) return;
-  const index = up * columns + across;
-  heat.set([Math.max(heat[index] ?? 0, warmth * HOTTEST)], index);
+  const at = (up * columns + across) * MARK.size;
+  const heat = mark.warmth * MARK.hottest;
+  if (heat <= (marks[at] ?? 0)) return;
+  marks.set([heat, MARK.still + mark.across * MARK.farthest, MARK.still + mark.up * MARK.farthest], at);
+}
+
+function wayFrom(from: Point, to: Point): Way {
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  return { across: (to.x - from.x) / length, up: (from.y - to.y) / length };
 }
 
 function stepsBetween(from: Point, to: Point, length: number): Point[] {

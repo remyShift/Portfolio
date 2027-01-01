@@ -1,4 +1,4 @@
-import { Box3, Material, Mesh, Object3D, PerspectiveCamera } from 'three';
+import { Box3, Object3D, PerspectiveCamera } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { STOPS } from '../stops';
 import { modelOfOutfit } from '../wardrobe';
@@ -24,9 +24,10 @@ function showRoom(place: number, { screen = LAPTOP, ...moment }: Partial<Moment>
   const room = createRoom({ model, onPicture: () => undefined });
   room.hangUp('e-commerce', outfitAfterKasten);
   room.welcomeVolvic(cat);
-  room.show({ ...AT_REST, place, ...moment }, { camera, screen, sharpness: 1, topOfWords: () => 0 });
+  const show = () => room.show({ ...AT_REST, place, ...moment }, { camera, screen, sharpness: 1, topOfWords: () => 0 });
+  show();
   room.root.updateMatrixWorld(true);
-  return { room, camera };
+  return { room, camera, show };
 }
 
 /** From -1, at the bottom of the screen, to 1, at its top. */
@@ -52,13 +53,15 @@ describe('the room', () => {
     expect(top - bottom).toBeGreaterThan(1);
   });
 
-  it('lets the pointer leave its trail on the avatar, and on the outfits that come later', () => {
-    const { room } = showRoom(0);
-    const stuffs: Material[] = [];
-    room.avatar.traverse((part) => part instanceof Mesh && stuffs.push(part.material as Material));
+  it('is cut where the pointer crosses it, and whole the rest of the time', () => {
+    const { room, show } = showRoom(0);
+    const sheet = room.root.children.at(-1);
+    expect(sheet?.visible).toBe(false);
 
-    const plain = new Material().onBeforeCompile;
-    expect(stuffs.filter(({ onBeforeCompile }) => onBeforeCompile === plain)).toEqual([]);
+    room.trail.touch({ x: 720, y: 450 });
+    show();
+
+    expect(sheet?.visible).toBe(true);
   });
 
   it('has nobody yet when the page opens', () => {

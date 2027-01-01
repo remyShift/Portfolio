@@ -57,6 +57,18 @@ describe('the tour of the fitting room', () => {
     expect(tour.isMoving()).toBe(true);
   });
 
+  it('has the projects turn around the avatar for as long as the visitor stays', () => {
+    const tour = createTour();
+    tour.startAt(scrollOf('kasten'));
+
+    tour.advance(ONE_IMAGE);
+    const { turned } = tour.moment();
+    tour.advance(ONE_IMAGE);
+
+    expect(turned).toBeGreaterThan(0);
+    expect(tour.moment().turned).toBeGreaterThan(turned);
+  });
+
   it('goes from stop to stop at once, without floating, for who prefers less motion', () => {
     const tour = createTour();
     tour.preferLessMotion(true);
@@ -65,7 +77,7 @@ describe('the tour of the fitting room', () => {
     tour.followScroll(scrollOf('kasten') - 0.4);
     tour.advance(ONE_IMAGE);
 
-    expect(tour.moment()).toMatchObject({ place: STOPS.indexOf('kasten'), floating: 0 });
+    expect(tour.moment()).toMatchObject({ place: STOPS.indexOf('kasten'), floating: 0, turned: 0 });
     expect(tour.isMoving()).toBe(false);
   });
 

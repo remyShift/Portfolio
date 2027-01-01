@@ -11,12 +11,11 @@ function setUp() {
   const trail = createTrail(10);
   trail.cover({ width: window.innerWidth, height: window.innerHeight });
   followPointer({ tour, trail, signal: listening.signal });
-  const isLit = () => trail.grid().heat.some((heat) => heat > 0);
   const gaze = () => {
     tour.advance(LONG_ENOUGH);
     return tour.moment().gaze;
   };
-  return { tour, isLit, gaze };
+  return { tour, isLit: trail.isLit, gaze };
 }
 
 const move = (pointerType: string) =>
