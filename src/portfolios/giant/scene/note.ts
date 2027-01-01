@@ -31,7 +31,7 @@ export function createNote() {
       // Why not before: it would hide the last patches, just over it.
       const arrival = MathUtils.smoothstep(place, shoes - 0.75, shoes - 0.2);
       group.visible = arrival > 0;
-      group.position.set(0, FLOOR + (onAPhone ? 2.05 : 1.45), 1.75);
+      group.position.set(0, FLOOR + (onAPhone ? 2.3 : 1.45), 1.75);
       // Larger on a phone, for its button to be as large as a finger.
       group.scale.setScalar(arrival * (onAPhone ? 1.5 : 1));
       group.rotation.set(-0.45, 0, Math.sin(time * 1.1) * 0.02 + swing * 0.15);

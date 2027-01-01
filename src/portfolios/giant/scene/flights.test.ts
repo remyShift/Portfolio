@@ -19,22 +19,8 @@ const ROW_OF_PATCHES = 1.1;
 describe.each(SCREENS)('Volvic under his parachute, on %s', (_, aspect) => {
   const at = (place: number, arrived = 1) => parachuteAt({ place, time: 0, arrived }, { aspect, rows: ROWS });
 
-  it('hangs beside what there is to read at each stop', () => {
-    for (const [stops, half] of [
-      [TAGS, TAG],
-      [PATCHES, ROW_OF_PATCHES],
-    ] as const) {
-      for (const stop of stops) {
-        const { x, size } = at(stop);
-
-        // His canopy is two thirds as wide as he is high with it.
-        expect(Math.abs(x) - size / 3).toBeGreaterThan(half);
-      }
-    }
-  });
-
-  it('shows him whole at the collar, and at each stop of a wide screen', () => {
-    for (const stop of aspect > 1 ? [0, ...TAGS, ...PATCHES] : [0]) {
+  it('shows him whole at each stop', () => {
+    for (const stop of [0, ...TAGS, ...PATCHES]) {
       const { x, z, size } = at(stop);
       const { tall } = frameAt(stop, { aspect, rows: ROWS });
       // The frame is measured at a depth of 1. He is closer, so he has a little less room.
@@ -54,7 +40,8 @@ describe.each(SCREENS)('Volvic under his parachute, on %s', (_, aspect) => {
   });
 
   it('comes across the screen each time the page goes to the next stop', () => {
-    for (const stop of [...TAGS, ...PATCHES].slice(0, -1)) {
+    // On a phone, he comes down between both legs.
+    for (const stop of aspect > 1 ? [...TAGS, ...PATCHES].slice(0, -1) : TAGS.slice(0, -1)) {
       expect(Math.sign(at(stop + 1).x)).toBe(-Math.sign(at(stop).x));
       expect(Math.abs(at(stop + 0.5).x)).toBeLessThan(0.3);
     }
@@ -71,13 +58,6 @@ describe.each(SCREENS)('the helicopter of the police, on %s', (_, aspect) => {
   const TIMES = Array.from({ length: 60 }, (_, step) => step * 0.5);
   const flightsAt = (place: number) =>
     TIMES.map((time) => helicopterAt({ place, time, arrived: 1 }, { aspect, rows: ROWS }));
-
-  it('goes all around his neck, where his head should be', () => {
-    const flights = flightsAt(0);
-
-    expect(Math.max(...flights.map(({ z }) => z))).toBeGreaterThan(1.5);
-    expect(Math.min(...flights.map(({ z }) => z))).toBeLessThan(-1.5);
-  });
 
   it('comes from the left of the screen, without a jump', () => {
     const at = (arrived: number) => helicopterAt({ place: 0, time: 0, arrived }, { aspect, rows: ROWS });
@@ -101,8 +81,83 @@ describe.each(SCREENS)('the helicopter of the police, on %s', (_, aspect) => {
   });
 });
 
-it('the helicopter is already there when a phone opens the page', () => {
-  const { x, size } = helicopterAt({ place: 0, time: 0, arrived: 1 }, { aspect: 390 / 844, rows: ROWS });
+describe('a wide screen', () => {
+  const WIDE = { aspect: 16 / 9, rows: ROWS };
 
-  expect(Math.abs(x) + size / 4).toBeLessThan(1);
+  it('has Volvic beside what there is to read at each stop', () => {
+    for (const [stops, half] of [
+      [TAGS, TAG],
+      [PATCHES, ROW_OF_PATCHES],
+    ] as const) {
+      for (const stop of stops) {
+        const { x, size } = parachuteAt({ place: stop, time: 0, arrived: 1 }, WIDE);
+
+        // His canopy is two thirds as wide as he is high with it.
+        expect(Math.abs(x) - size / 3).toBeGreaterThan(half);
+      }
+    }
+  });
+
+  it('sees the helicopter go all around his neck, where his head should be', () => {
+    const flights = Array.from({ length: 60 }, (_, step) =>
+      helicopterAt({ place: 0, time: step * 0.5, arrived: 1 }, WIDE),
+    );
+
+    expect(Math.max(...flights.map(({ z }) => z))).toBeGreaterThan(1.5);
+    expect(Math.min(...flights.map(({ z }) => z))).toBeLessThan(-1.5);
+  });
+});
+
+/** Who flies around him has nowhere to be on his sides on a phone: where they are seen there, in parts of the screen. */
+describe('who flies around him on a phone', () => {
+  const aspect = 393 / 741;
+  const screen = { aspect, rows: ROWS };
+  /** From its bottom left corner, 0 to 1 each way. */
+  const onScreen = (place: number, { x, y, z }: { x: number; y: number; z: number }) => {
+    const { height, tall } = frameAt(place, screen);
+    const seen = tall - 2 * (z - 1) * Math.tan(MathUtils.degToRad(13));
+    return { across: 0.5 + x / (seen * aspect), up: 0.5 + (y - height) / seen, seen };
+  };
+  // Safari hides this much of the page under its bar when it is open.
+  const BAR = 0.05;
+
+  it('shows Volvic whole at each stop', () => {
+    for (const stop of [0, ...TAGS, ...PATCHES]) {
+      const flight = parachuteAt({ place: stop, time: 0, arrived: 1 }, screen);
+      const { across, up, seen } = onScreen(stop, flight);
+      const [high, halfWide] = [flight.size / seen, flight.size / 3 / seen / aspect];
+
+      expect(high).toBeGreaterThan(0.18);
+      expect(up).toBeGreaterThan(BAR);
+      expect(up + high).toBeLessThan(1);
+      expect(Math.abs(across - 0.5) + halfWide).toBeLessThan(0.5);
+    }
+  });
+
+  it('keeps Volvic over the letters of the city at the last row, before he lands on them', () => {
+    const place = PATCHES.at(-1)!;
+    const { up } = onScreen(place, parachuteAt({ place, time: 0, arrived: 1 }, screen));
+
+    // The letters stand before him there, and would hide him.
+    expect(up).toBeGreaterThan(0.18);
+  });
+
+  const MOMENTS = [0, ...TAGS, ...PATCHES, 10].flatMap((place) => [0, 2, 5].map((time) => [place, time] as const));
+
+  it.each(MOMENTS)('keeps the helicopter in view, at stop %d after %d seconds', (place, time) => {
+    const flight = helicopterAt({ place, time, arrived: 1 }, screen);
+    const { across, up, seen } = onScreen(place, flight);
+    const halfLong = flight.size / 2 / seen / aspect;
+
+    expect(halfLong * 2).toBeGreaterThan(0.35);
+    expect(Math.abs(across - 0.5) + halfLong).toBeLessThan(0.53);
+    expect(up).toBeGreaterThan(BAR + 0.05);
+    expect(up).toBeLessThan(0.9);
+  });
+
+  it.each(TAGS)('keeps both apart, under the tag of stop %d', (place) => {
+    const when = { place, time: 0, arrived: 1 };
+
+    expect(Math.sign(helicopterAt(when, screen).x)).toBe(-Math.sign(parachuteAt(when, screen).x));
+  });
 });
