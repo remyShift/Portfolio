@@ -8,6 +8,7 @@ import { createRoom } from './room';
 const LAPTOP = { width: 1440, height: 900 };
 /** Almost a square, where the avatar leaves the middle to the words. */
 const HALF_A_MONITOR = { width: 960, height: 1040 };
+const TABLET = { width: 1024, height: 768 };
 
 let model: Object3D;
 let cat: Object3D;
@@ -53,6 +54,17 @@ describe('the room', () => {
 
     expect(new Box3().setFromObject(cat).min.project(camera).x).toBeGreaterThan(-1);
   });
+
+  it.each([HALF_A_MONITOR, TABLET, LAPTOP])(
+    'keeps the picture of a project on the screen at its stop: %o',
+    (screen) => {
+      const { room, camera } = showRoom(STOPS.indexOf('kasten'), screen);
+
+      const { max } = new Box3().setFromObject(room.pictures[0] ?? new Object3D());
+
+      expect(max.project(camera).x).toBeLessThan(1);
+    },
+  );
 
   it('hides the line of the scanner at a stop', () => {
     expect(showRoom(STOPS.indexOf('kasten')).room.line.visible).toBe(false);

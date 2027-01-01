@@ -78,8 +78,8 @@ function createSurroundings(onPicture: () => void) {
   const volvic = createVolvic();
   const group = new Group();
   group.add(pictures.group, volvic.cat);
-  const show = (moment: Moment, { halfWidth, left }: { halfWidth: number; left: number }) => {
-    pictures.show(moment, halfWidth);
+  const show = (moment: Moment, { left, right }: { left: number; right: number }) => {
+    pictures.show(moment, right);
     volvic.float(moment, left);
   };
   return { around: { group, show }, pictures, volvic };
@@ -94,8 +94,8 @@ function standIn({ x, y, height }: Frame, { camera, screen }: View) {
     x: (x - screen.width / 2) * pixel,
     y: (screen.height / 2 - y) * pixel - MIDDLE * scale,
     scale,
-    // How far the sides of the screen are from its middle, and its left one from the avatar. In the units of the avatar.
-    halfWidth: ((screen.width / 2) * pixel) / scale,
+    // How far the sides of the screen are from the avatar, in its units.
     left: (x * pixel) / scale,
+    right: ((screen.width - x) * pixel) / scale,
   };
 }
