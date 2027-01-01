@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { type RootState, useFrame, useThree } from '@react-three/fiber';
 import { Mesh, SphereGeometry } from 'three';
+import { type Drop, dropsOn } from '../drops';
 import { createGive } from '../give';
 import type { Look } from '../looks';
 import type { Ball, Visit } from '../visit';
+import { createDrops } from './dropMesh';
 import { createTube } from './tube';
 import { useFinger } from './useFinger';
 import { createVinyl } from './vinyl';
@@ -17,7 +19,7 @@ const LONGEST_FRAME = 1 / 20;
 /** The line full of air, which draws what the visit asks for. */
 export default function InflatedLine({ visit, look }: { visit: Visit; look: Look }) {
   const invalidate = useThree((state) => state.invalidate);
-  const { tube, ball, vinyl } = useTube();
+  const { tube, ball, drops, vinyl } = useTube();
   useEffect(() => visit.onChange(invalidate), [visit, invalidate]);
 
   const [give] = useState(createGive);
@@ -44,6 +46,7 @@ export default function InflatedLine({ visit, look }: { visit: Visit; look: Look
     give.advance(line, step);
     tube.follow(give.bend(line));
     placeBall(ball, visit.ball(viewport));
+    drops.follow(dropsAround(state, visit));
     if (visit.isMoving() || give.isMoving()) invalidate();
   });
 
@@ -52,8 +55,13 @@ export default function InflatedLine({ visit, look }: { visit: Visit; look: Look
       <primitive object={tube.skin} />
       <primitive object={tube.balls} />
       <primitive object={ball} />
+      <primitive object={drops.mesh} />
     </>
   );
+}
+
+function dropsAround({ viewport, size }: RootState, visit: Visit): Drop[] {
+  return dropsOn(viewport, window.scrollY / size.height, { prefersLessMotion: visit.prefersLessMotion() });
 }
 
 /** Of no size at all when the line is far from the stairs. */
@@ -70,6 +78,7 @@ function useTube() {
     () => () => {
       drawn.tube.dispose();
       drawn.ball.geometry.dispose();
+      drawn.drops.dispose();
       drawn.vinyl.dispose();
     },
     [drawn],
@@ -78,11 +87,12 @@ function useTube() {
 }
 
 function inflateWithVinyl() {
-  const [tube, ball, vinyl] = [createTube(), createBall(), createVinyl()];
+  const [tube, ball, drops, vinyl] = [createTube(), createBall(), createDrops(), createVinyl()];
   vinyl.cover(tube.skin, tube.fronts.skin);
   vinyl.cover(tube.balls, tube.fronts.balls);
   vinyl.cover(ball, new Mesh(ball.geometry));
-  return { tube, ball, vinyl };
+  vinyl.cover(drops.mesh, drops.front);
+  return { tube, ball, drops, vinyl };
 }
 
 const SIDES = 40;

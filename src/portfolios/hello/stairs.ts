@@ -4,6 +4,8 @@ export interface Stairs {
   stroke: Stroke;
   /** The middle of each tread, from the lowest. */
   treads: Point[];
+  /** Where nothing is drawn: at the top on the left, and at the bottom on the right. */
+  corners: { over: Point; under: Point };
 }
 
 const TREAD = 0.82;
@@ -23,6 +25,7 @@ export function buildStairs(steps: number): Stairs {
   return {
     stroke: treads.flatMap((tread, step) => [...alongTread(tread), ...(step < steps - 1 ? upFrom(tread) : [])]),
     treads,
+    corners: { over: { x: left, y: -bottom }, under: { x: -left, y: bottom } },
   };
 }
 

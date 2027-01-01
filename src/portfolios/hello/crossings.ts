@@ -38,16 +38,17 @@ function crossingsOf(line: Line): Crossing[] {
     line.slice(under + 1).flatMap((other, index) => {
       const over = under + 1 + index;
       const distance = distanceBetween(bead, other);
-      if (distance >= THICKNESS || bead.ink === 0 || other.ink === 0) return [];
+      const touching = THICKNESS * (bead.ink + other.ink) * HALF;
+      if (distance >= touching || bead.ink === 0 || other.ink === 0) return [];
       if (wayBetween(places[under]!, places[over]!) < SAME_BEND) return [];
-      return { under, over, gap: gapAt(distance) };
+      return { under, over, gap: gapAt(distance, touching) };
     }),
   );
 }
 
-/** Between the middles of two tubes that touch, one in front of the other, seen this far apart from the front. */
-function gapAt(distance: number): number {
-  return Math.sqrt(THICKNESS * THICKNESS - distance * distance) * FIRMNESS;
+/** Between the middles of two tubes, one in front of the other, seen this far apart from the front. Side by side, they touch at `touching`. */
+function gapAt(distance: number, touching: number): number {
+  return Math.sqrt(touching * touching - distance * distance) * FIRMNESS;
 }
 
 interface Place {

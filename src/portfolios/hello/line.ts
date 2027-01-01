@@ -15,12 +15,31 @@ export const BEADS = 420;
 // The first and the last stand on the ends of the strokes, or the line would thin out towards the air.
 const BEADS_IN_THE_AIR = 4;
 const BEADS_OF_A_DOT = 5;
+/** The ink of a detail: a line this much thinner than the one that draws the rest. */
+export const FINE = 0.5;
 const HALFWAY = 0.5;
 
-export function traceLine(strokes: readonly Stroke[]): Line {
-  const curves = strokes.map(curveThrough);
-  const beadsOf = shareBeads(curves);
-  const line = curves.map((curve, index) => soften(spreadAlong(curve, beadsOf[index]!))).reduce(joinInTheAir, []);
+/** A thing to draw, as its strokes. */
+export interface Drawing {
+  strokes: readonly Stroke[];
+  /** Drawn after the rest, with a finer line. */
+  details: readonly Stroke[];
+}
+
+/** One line for all the strokes, then for the details, which are finer. */
+export function traceLine(strokes: readonly Stroke[], details: readonly Stroke[] = []): Line {
+  return traceAs({ strokes, details }, { strokes, details });
+}
+
+/** `model` has as many strokes, and each one has as many beads here as there: one turns into the other in its place. */
+export function traceAs(model: Drawing, { strokes, details }: Drawing): Line {
+  const beadsOf = shareBeads([...model.strokes, ...model.details].map(curveThrough));
+  const line = [...strokes, ...details]
+    .map(curveThrough)
+    .map((curve, index) =>
+      inkIn(soften(spreadAlong(curve, beadsOf[index]!)), { ink: index < strokes.length ? 1 : FINE }),
+    )
+    .reduce(joinInTheAir, []);
   return raiseCrossings(centre(line));
 }
 
@@ -35,17 +54,20 @@ function shareBeads(curves: readonly Curve[]): number[] {
   return shares.map((share, index) => (index === longest ? share + left : share));
 }
 
-function joinInTheAir(line: Line, stroke: Curve): Line {
-  const drawn = stroke.map((point) => ({ ...point, z: 0, ink: 1 }));
+function inkIn(stroke: Curve, { ink }: Pick<Bead, 'ink'>): Line {
+  return stroke.map((point) => ({ ...point, z: 0, ink }));
+}
+
+function joinInTheAir(line: Line, stroke: Line): Line {
   const from = line.at(-1);
   const to = stroke[0];
-  if (!from || !to) return drawn;
+  if (!from || !to) return stroke;
   const air = Array.from({ length: BEADS_IN_THE_AIR }, (_, index) => ({
     ...pointBetween(from, to, index / (BEADS_IN_THE_AIR - 1)),
     z: 0,
     ink: 0,
   }));
-  return [...line, ...air, ...drawn];
+  return [...line, ...air, ...stroke];
 }
 
 function centre(line: Line): Line {
