@@ -31,7 +31,6 @@ export interface Tour extends Omit<Itinerary<Stop>, 'place' | 'scrolledPlace' | 
 }
 
 const SECONDS_TO_ARRIVE = 3.2;
-const arrivedAfter = (time: number) => Math.min(time / SECONDS_TO_ARRIVE, 1);
 
 export function createTour({ line }: Pick<Descent, 'line'>): Tour {
   const changes = createListeners<void>();
@@ -39,7 +38,7 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
   const { prefersLessMotion } = itinerary;
   let place = itinerary.place();
   let swinging = AT_REST;
-  let time = 0;
+  let [time, arrived] = [0, 0];
   let lifted: string | null = null;
 
   return {
@@ -48,11 +47,12 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
       itinerary.startAt(scrolled);
       place = itinerary.place();
     },
-    moment: () => ({ place, swing: swinging.angle, time, arrived: prefersLessMotion() ? 1 : arrivedAfter(time) }),
+    moment: () => ({ place, swing: swinging.angle, time, arrived }),
     advance: (elapsed) => {
       if (prefersLessMotion()) {
         place = itinerary.place();
         swinging = AT_REST;
+        arrived = 1;
         return;
       }
       if (elapsed <= 0) return;
@@ -60,6 +60,7 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
       place = approach(place, itinerary.place(), elapsed);
       swinging = swingAfter(swinging, elapsed, (place - was) / elapsed);
       time += elapsed;
+      arrived = Math.min(arrived + elapsed / SECONDS_TO_ARRIVE, 1);
     },
     lifted: () => lifted,
     lift: (hung) => {

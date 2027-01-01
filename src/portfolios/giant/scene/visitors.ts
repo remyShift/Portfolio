@@ -29,6 +29,8 @@ export function createVisitors(model: Object3D) {
   const root = new Group();
   root.add(volvic, police.group);
   model.add(root);
+  // Why: they come from out of the screen, and sending them to the graphics card only then would stop the image.
+  root.traverse((part) => Object.assign(part, { frustumCulled: false }));
 
   return {
     root,
@@ -83,8 +85,6 @@ function gather(model: Object3D, names: RegExp): Group {
   model.traverse((piece) => {
     if (piece instanceof Mesh && names.test(piece.name)) pieces.push(piece);
   });
-  // Why: they come from out of the screen, and sending them to the graphics card only then would stop the image.
-  pieces.forEach((piece) => Object.assign(piece, { frustumCulled: false }));
   return new Group().add(...pieces);
 }
 
