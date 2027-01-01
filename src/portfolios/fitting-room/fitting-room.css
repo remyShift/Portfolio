@@ -3,11 +3,11 @@
 @source '.';
 @source '../../app/(fitting-room)';
 
-/* A phone held upright has the words under the avatar. Any other screen has them beside it. */
-@custom-variant lying (@media (min-aspect-ratio: 85/100));
-@custom-variant upright (@media not all and (min-aspect-ratio: 85/100));
+/* A phone held upright has the words under the avatar, as any screen too close to a square to hold them beside it. */
+@custom-variant lying (@media (min-aspect-ratio: 5/4));
+@custom-variant upright (@media not all and (min-aspect-ratio: 5/4));
 /* A phone on its side. */
-@custom-variant short (@media (min-aspect-ratio: 85/100) and (max-height: 32rem));
+@custom-variant short (@media (min-aspect-ratio: 5/4) and (max-height: 32rem));
 /* The words over the scene. Without it, or without JavaScript, they are a page to read. */
 @custom-variant stage {
   @media (scripting: enabled) {

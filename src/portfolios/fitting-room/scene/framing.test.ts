@@ -5,6 +5,8 @@ import { frameAt, type RoomOnScreen } from './framing';
 const PHONE = { width: 390, height: 844 };
 const TABLET = { width: 1024, height: 768 };
 const HALF_A_MONITOR = { width: 960, height: 1040 };
+/** As close to a square as a screen can be and have its words beside the avatar. */
+const OLD_MONITOR = { width: 1280, height: 1024 };
 const LAPTOP = { width: 1440, height: 900 };
 
 const room = (screen: RoomOnScreen['screen'], topOfWords = 0): RoomOnScreen => ({
@@ -49,11 +51,20 @@ describe('the place of the avatar on the screen', () => {
     expect(x + (height * 0.66) / 2).toBeLessThanOrEqual(wordsStart);
   });
 
-  it.each(['name', 'kasten', 'career'] as const)('keeps both hands on a screen that is almost a square: %s', (stop) => {
-    const { x, height } = frameAt(at(stop), room(HALF_A_MONITOR));
+  it('has its words under it too on a screen that is almost a square, where nothing fits beside it', () => {
+    const topOfWords = 600;
+
+    const { x, y, height } = frameAt(at('kasten'), room(HALF_A_MONITOR, topOfWords));
+
+    expect(x).toBe(HALF_A_MONITOR.width / 2);
+    expect(y + height / 2).toBeLessThanOrEqual(topOfWords);
+  });
+
+  it.each(['name', 'kasten', 'career'] as const)('keeps both hands on an old monitor: %s', (stop) => {
+    const { x, height } = frameAt(at(stop), room(OLD_MONITOR));
 
     expect(x - (height * 0.66) / 2).toBeGreaterThanOrEqual(0);
-    expect(x + (height * 0.66) / 2).toBeLessThanOrEqual(HALF_A_MONITOR.width);
+    expect(x + (height * 0.66) / 2).toBeLessThanOrEqual(OLD_MONITOR.width);
   });
 
   it('leaves the left of a wide screen to the career', () => {

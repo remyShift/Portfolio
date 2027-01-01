@@ -5,9 +5,11 @@ import { modelOfOutfit } from '../wardrobe';
 import { readAvatarModel, readModel } from './avatarModel';
 import { createRoom } from './room';
 
+/** In the units of the avatar. */
+const HALF_OF_HIS_CHEST = 0.75;
 const LAPTOP = { width: 1440, height: 900 };
-/** Almost a square, where the avatar leaves the middle to the words. */
-const HALF_A_MONITOR = { width: 960, height: 1040 };
+/** Where the avatar leaves the middle the most to the words. */
+const OLD_MONITOR = { width: 1280, height: 1024 };
 const TABLET = { width: 1024, height: 768 };
 
 let model: Object3D;
@@ -50,21 +52,22 @@ describe('the room', () => {
   });
 
   it('keeps the whole cat on a screen where the avatar is not in the middle', () => {
-    const { camera } = showRoom(0, HALF_A_MONITOR);
+    const { camera } = showRoom(0, OLD_MONITOR);
 
     expect(new Box3().setFromObject(cat).min.project(camera).x).toBeGreaterThan(-1);
   });
 
-  it.each([HALF_A_MONITOR, TABLET, LAPTOP])(
-    'keeps the picture of a project on the screen at its stop: %o',
-    (screen) => {
-      const { room, camera } = showRoom(STOPS.indexOf('kasten'), screen);
+  it.each([OLD_MONITOR, TABLET, LAPTOP])('has the picture of a project beside the avatar at its stop: %o', (screen) => {
+    const { room, camera } = showRoom(STOPS.indexOf('kasten'), screen);
+    const picture = new Box3().setFromObject(room.pictures[0] ?? new Object3D());
+    const aQuarterOfIt = (picture.max.x - picture.min.x) / 4;
 
-      const { max } = new Box3().setFromObject(room.pictures[0] ?? new Object3D());
-
-      expect(max.project(camera).x).toBeLessThan(1);
-    },
-  );
+    // What is beside his hips shows: his arms and his legs only cross it.
+    expect(picture.min.x + aQuarterOfIt).toBeGreaterThan(
+      room.avatar.position.x + HALF_OF_HIS_CHEST * room.avatar.scale.x,
+    );
+    expect(picture.max.project(camera).x).toBeLessThan(1);
+  });
 
   it('hides the line of the scanner at a stop', () => {
     expect(showRoom(STOPS.indexOf('kasten')).room.line.visible).toBe(false);
