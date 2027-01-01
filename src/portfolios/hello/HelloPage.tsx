@@ -253,7 +253,7 @@ const STEP = 'upright:w-[88%] upright:shrink-0 upright:snap-start';
 const DOT =
   'lying:relative lying:pl-7 lying:before:absolute lying:before:top-1.5 lying:before:left-0 lying:before:size-3.5 lying:before:rounded-full lying:before:border-2 lying:before:border-ink lying:before:transition-colors lying:aria-[current=step]:before:bg-ink';
 
-function Stairs({ stairs: { title, steps }, visit }: { stairs: HelloWords['stairs']; visit: Visit }) {
+function Stairs({ stairs: { title, steps, volvic }, visit }: { stairs: HelloWords['stairs']; visit: Visit }) {
   const listRef = useRef<HTMLOListElement>(null);
   const read = useClimbOnPage(visit, listRef);
   return (
@@ -265,6 +265,7 @@ function Stairs({ stairs: { title, steps }, visit }: { stairs: HelloWords['stair
           </li>
         ))}
       </ol>
+      <p className="text-base">{volvic}</p>
     </Section>
   );
 }

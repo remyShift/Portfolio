@@ -8,6 +8,8 @@ The film is wound by the computer rather than in a shader. For each row of point
 
 A button lets the film rewind by itself, by scrolling the page. It stops as soon as the visitor scrolls, touches the page or asks for a frame. The arrows go from frame to frame. A press on the frame in view, or its button, tells its story over the whole screen. A visitor who asked for less motion sees the film go straight from one frame to the next, without bending.
 
+Volvic, the cat of Rémy, sleeps on the upper reel. He is the model of the pile and of the convenience store (ADR 0012). The film lifts him as the reel fills, and turns under him.
+
 On the wheel it has a lilac seat, and with six portfolios the wheel has six seats, one for each. Its miniature is the first image of the page: the film between its two reels, at the same angle, so that the page takes its place when the camera goes in.
 
 ## Considered Options

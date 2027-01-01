@@ -4,6 +4,8 @@ The greeting is a portfolio where a single inflated line draws everything. On ar
 
 The line is a domain, in plain TypeScript. A word or a drawing is a list of strokes, and every one of them becomes the same number of beads, so any of them can turn into any other. A bead without ink is where the pen is lifted: that is how one line writes Korean and Japanese, which take several strokes. The scene only inflates the beads into a tube, in React Three Fiber (ADR 0006).
 
+A drawing has details, which the same line draws after the rest, half as thick: the notes linked in the book, the bubbles of the bottle, the earring of the goblin. Under the stairs of the career it draws Volvic, the cat of Rémy, asleep. He opens his eyes when the ball reaches the last step. Drops of the same matter lie over the waves and go up with the page. Rémy asked for them on 1 January 2027: the page felt empty in places.
+
 Behind it, the wall is made of inflated waves, welded along their edges. Their seams, their creases and their grain are worked out by the shader at each point of the wall, without any image, so nothing repeats however long the page is.
 
 There are three colours, and the visitor changes them on the page: liquid glass on navy, which the page opens with, silver on orange, and a clear bubble on metal. The glass works out the waves behind it again, bent, in its own shader: a second image of the whole scene, as three.js does it, would be paid twice by a phone. Rémy chose the waves on 31 December 2026. Glass and the bubble replace red on lavender blue and cobalt on chalk, which he liked less once on the site.

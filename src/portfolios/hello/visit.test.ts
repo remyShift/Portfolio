@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { spell } from './alphabet';
-import { draw, type Drawn } from './drawings';
+import { draw, type Drawn, STAIRS as CAREER, trace, traceAwake } from './drawings';
 import { traceLine } from './line';
 import { settle } from './settle';
 import { createVisit } from './visit';
 
 const SCREEN = { width: 11.4, height: 6.4 };
 const wordOf = (word: string) => settle(traceLine(spell(word)), 'word', SCREEN);
-const drawingOf = (drawn: Drawn) => settle(traceLine(draw(drawn)), 'drawing', SCREEN);
+const drawingOf = (drawn: Drawn) => settle(trace(draw(drawn)), 'drawing', SCREEN);
 const SALUT = wordOf('salut');
 const STAIRS = PROJECTS_FROM_THE_LATEST.length + 1;
 const GOODBYE = STAIRS + 1;
@@ -108,6 +108,46 @@ describe('the line that follows the visit', () => {
     expect(visit.isMoving()).toBe(false);
     expect(visit.ball(SCREEN)!.x).toBeGreaterThan(first.x);
     expect(visit.ball(SCREEN)!.y).toBeGreaterThan(first.y);
+  });
+
+  it('wakes Volvic under the stairs at the last step, and lets him sleep again below', () => {
+    const visit = createVisit('fr');
+    const awake = settle(traceAwake(), 'drawing', SCREEN);
+    visit.goTo(STAIRS);
+
+    visit.climbTo(CAREER.treads.length - 1);
+    visit.advance(3);
+    expect(visit.line(SCREEN)).toEqual(awake);
+    expect(visit.isMoving()).toBe(false);
+
+    visit.climbTo(0);
+    visit.advance(3);
+    expect(visit.line(SCREEN)).toEqual(drawingOf('career'));
+  });
+
+  it('only moves the face of Volvic when he wakes, not the stairs nor the rest of him', () => {
+    const visit = createVisit('fr');
+    visit.goTo(STAIRS);
+    const asleep = visit.line(SCREEN);
+
+    visit.climbTo(CAREER.treads.length - 1);
+    visit.advance(0.35);
+
+    const moves = visit.line(SCREEN).map(({ x, y }, index) => Math.hypot(x - asleep[index]!.x, y - asleep[index]!.y));
+    expect(Math.max(...moves)).toBeGreaterThan(0.01);
+    expect(Math.max(...moves)).toBeLessThan(0.4);
+    expect(moves.slice(0, asleep.length / 2).every((move) => move < 0.001)).toBe(true);
+  });
+
+  it('wakes Volvic at once for who prefers less motion', () => {
+    const visit = createVisit('fr');
+    visit.preferLessMotion(true);
+    visit.goTo(STAIRS);
+
+    visit.climbTo(CAREER.treads.length - 1);
+
+    expect(visit.line(SCREEN)).toEqual(settle(traceAwake(), 'drawing', SCREEN));
+    expect(visit.isMoving()).toBe(false);
   });
 
   it('tells each time the page moves, or the visitor prefers another motion', () => {

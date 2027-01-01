@@ -11,6 +11,7 @@ import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
 import { useObservable } from '@/scene/useObservable';
 import { useReflections } from '@/scene/useReflections';
+import { useVolvic } from '@/scene/useVolvic';
 import { posterOf } from '../poster';
 import { greetingIn, type ShopWords } from '../shopWords';
 import { playFootstep } from '../sound/footstep';
@@ -26,7 +27,6 @@ import { placeCamera } from './shots';
 import { createStreet } from './street/street';
 import { useLettering } from './useLettering';
 import { usePointing } from './usePointing';
-import { useVolvic } from './useVolvic';
 
 const NIGHT = '#07080b';
 const INSIDE = '#e6e8e5';
@@ -36,6 +36,8 @@ const SCENE_OPTIONS = {
 };
 // Why: the first image after a rest counts all the time spent without drawing.
 const LONGEST_FRAME = 1 / 20;
+// As long as his cushion.
+const VOLVIC_LENGTH = 0.92;
 
 interface ShopSceneProps {
   tour: Tour;
@@ -91,7 +93,7 @@ function BuiltShop({ tour, title, words, sheetRef, lettering }: Visit & { letter
     objects.street.say(posterOf(title));
     invalidate();
   }, [objects, title, words, invalidate]);
-  useVolvic(objects.shop.till.bed);
+  useVolvic(objects.shop.till.bed, VOLVIC_LENGTH);
   useWalk(tour, objects, turning);
   useFogReturn(tour, objects.shop.fridges);
   usePointing({ tour, doors: objects.street.doors, fridges: objects.shop.fridges, turning, sheetRef });

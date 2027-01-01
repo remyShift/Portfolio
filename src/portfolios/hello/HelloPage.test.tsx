@@ -68,10 +68,17 @@ describe('the page of the greeting', () => {
       welcome,
       ...projects.flatMap(({ line, story, stack }) => [line, story, stack]),
       ...stairs.steps.flatMap(({ months, text }) => [months, text]),
+      stairs.volvic,
       goodbye.text,
     ];
     // Why: the matcher reads the unbreakable spaces of French as plain ones.
     for (const words of said) expect(container).toHaveTextContent(words.replaceAll('\u00a0', ' '));
+  });
+
+  it('names Volvic, the cat who sleeps under the stairs', () => {
+    render(page);
+
+    expect(regionOf(stairs.title).getByText(/^Volvic/)).toBeInTheDocument();
   });
 
   it('leads to the work, to the talk and to the address of Rémy, each by its own name', () => {

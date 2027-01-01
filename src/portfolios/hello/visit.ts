@@ -5,12 +5,13 @@ import { partOf } from '@/scene/opening';
 import type { Locale } from '@/types/locale';
 import { createClimb } from './climb';
 import { THICKNESS } from './crossings';
-import { type Drawn, draw, STAIRS } from './drawings';
+import { draw, STAIRS, trace, traceAwake } from './drawings';
 import { type Greeting, greetingsFrom } from './greetings';
 import { type Line, traceLine } from './line';
 import { lineBetween } from './morph';
+import { createNap } from './nap';
 import { type Kind, type Screen, settingOf, settle } from './settle';
-import type { Point, Stroke } from './strokes';
+import type { Point } from './strokes';
 import { inflate, WRITING, writingAfter } from './writing';
 
 /** What the line draws, as the visitor goes down the page and as time goes by. */
@@ -44,14 +45,12 @@ interface Shape {
   line: () => Line;
 }
 
-const DRAWINGS: readonly Drawn[] = [...PROJECTS_FROM_THE_LATEST, 'career'];
-
 // The part of the scroll between two sections when the line changes. Before and after, it can be looked at.
 export const ON_THE_WAY = { from: 0.2, to: 0.8 };
 // The languages where the greeting also says goodbye, in the order they are written.
 const PARTING: readonly Greeting['language'][] = ['fr', 'it', 'ko'];
 
-const ON_THE_STAIRS = DRAWINGS.length;
+const ON_THE_STAIRS = PROJECTS_FROM_THE_LATEST.length + 1;
 // How far from the stairs, in sections, the ball is there: whole, then gone.
 const CLOSE_TO_THE_STAIRS = { from: 0, to: 0.4 };
 // The radius of the ball, in the units of a drawing.
@@ -63,13 +62,11 @@ export function createVisit(locale: Locale): Visit {
   const changes = createListeners<void>();
   let place = 0;
   let prefersLessMotion = false;
-  const { hello, goodbye, shapes } = createShapes(locale, { prefersLessMotion: () => prefersLessMotion });
+  const { hello, goodbye, career, shapes } = createShapes(locale, { prefersLessMotion: () => prefersLessMotion });
   const whereTheLineIs = () => (prefersLessMotion ? nearestShape(place) : shapeOnTheWay(place));
 
   // Why: a word that changed on the way to a drawing would make the line jump.
   const wordInView = () => ({ 0: hello, [shapes.length - 1]: goodbye })[whereTheLineIs()];
-
-  const { climb, ballOn } = createBall(shapes[ON_THE_STAIRS]!.line);
 
   return {
     line: (screen) => {
@@ -86,18 +83,18 @@ export function createVisit(locale: Locale): Visit {
     preferLessMotion: (prefers) => {
       prefersLessMotion = prefers;
       hello.advance(0);
-      if (prefers) climb.land();
+      if (prefers) career.land();
       changes.tell();
     },
     prefersLessMotion: () => prefersLessMotion,
     climbTo: (step) => {
-      climb.goTo(step);
-      if (prefersLessMotion) climb.land();
+      career.climbTo(step);
+      if (prefersLessMotion) career.land();
       changes.tell();
     },
-    ball: (screen) => ballOn(screen, Math.abs(whereTheLineIs() - ON_THE_STAIRS)),
-    isMoving: () => (!prefersLessMotion && wordInView() !== undefined) || climb.isMoving(),
-    advance: (elapsed) => [wordInView(), climb].forEach((moving) => moving?.advance(elapsed)),
+    ball: (screen) => career.ball(screen, Math.abs(whereTheLineIs() - ON_THE_STAIRS)),
+    isMoving: () => (!prefersLessMotion && wordInView() !== undefined) || career.isMoving(),
+    advance: (elapsed) => [wordInView(), career].forEach((moving) => moving?.advance(elapsed)),
     onChange: changes.listen,
   };
 }
@@ -118,21 +115,6 @@ function shapeOnTheWay(place: number): number {
   return from + partOf(place - from, ON_THE_WAY);
 }
 
-function createBall(stairs: () => Line) {
-  const climb = createClimb(STAIRS.treads);
-  return {
-    climb,
-    /** `far` is how far the line is from the stairs, in sections. */
-    ballOn: (screen: Screen, far: number): Ball | undefined => {
-      const radius = BALL * (1 - partOf(far, CLOSE_TO_THE_STAIRS));
-      if (radius === 0) return undefined;
-      const { scale, x, y } = settingOf(stairs(), 'drawing', screen);
-      const foot = climb.place();
-      return { x: foot.x * scale + x, y: (foot.y + BALL_ABOVE_THE_LINE) * scale + y, radius: radius * scale };
-    },
-  };
-}
-
 interface Preference {
   prefersLessMotion: () => boolean;
 }
@@ -144,12 +126,46 @@ function createShapes(locale: Locale, preference: Preference) {
   const hello = createWriting(greetings, { ...preference, seconds: 0 });
   // Why: the line comes from the stairs, and becomes a word that is already written.
   const goodbye = createWriting(partings, { ...preference, seconds: WRITING });
+  const career = createCareer();
   const shapes: Shape[] = [
     { kind: 'word', line: hello.line },
-    ...DRAWINGS.map((drawn) => ({ kind: 'drawing' as const, line: traceOnce(() => draw(drawn)) })),
+    ...PROJECTS_FROM_THE_LATEST.map((drawn) => ({ kind: 'drawing' as const, line: once(() => trace(draw(drawn))) })),
+    { kind: 'drawing', line: career.line },
     { kind: 'word', line: goodbye.line },
   ];
-  return { hello, goodbye, shapes };
+  return { hello, goodbye, career, shapes };
+}
+
+/** The stairs, the ball that climbs them, and Volvic under them. */
+function createCareer() {
+  const [climb, nap] = [createClimb(STAIRS.treads), createNap()];
+  const [asleep, awake] = [once(() => trace(draw('career'))), once(traceAwake)];
+  const line = () => {
+    const part = nap.awake();
+    if (part === 0) return asleep();
+    return part === 1 ? awake() : lineBetween(asleep(), awake(), part);
+  };
+  return {
+    line,
+    climbTo: (step: number) => {
+      climb.goTo(step);
+      nap.wake(step === STAIRS.treads.length - 1);
+    },
+    land: () => {
+      climb.land();
+      nap.settle();
+    },
+    advance: (elapsed: number) => [climb, nap].forEach((moving) => moving.advance(elapsed)),
+    isMoving: () => climb.isMoving() || nap.isMoving(),
+    /** `far` is how far the line is from the stairs, in sections. */
+    ball: (screen: Screen, far: number): Ball | undefined => {
+      const radius = BALL * (1 - partOf(far, CLOSE_TO_THE_STAIRS));
+      if (radius === 0) return undefined;
+      const { scale, x, y } = settingOf(line(), 'drawing', screen);
+      const foot = climb.place();
+      return { x: foot.x * scale + x, y: (foot.y + BALL_ABOVE_THE_LINE) * scale + y, radius: radius * scale };
+    },
+  };
 }
 
 /** Words that are written then erased, one after the other. */
@@ -158,7 +174,7 @@ function createWriting(
   { seconds: start, prefersLessMotion }: Preference & { seconds: number },
 ) {
   let seconds = start;
-  const lines = words.map(({ strokes }) => traceOnce(() => strokes));
+  const lines = words.map(({ strokes }) => once(() => traceLine(strokes)));
   const writingNow = () => writingAfter(seconds, words.length, { prefersLessMotion: prefersLessMotion() });
   const word = createObservable(words[writingNow().word]!);
   return {
@@ -175,7 +191,7 @@ function createWriting(
 }
 
 /** Traced when it is first seen: all of them together would hold the page while it opens. */
-function traceOnce(strokes: () => readonly Stroke[]): () => Line {
+function once(trace: () => Line): () => Line {
   let line: Line | undefined;
-  return () => (line ??= traceLine(strokes()));
+  return () => (line ??= trace());
 }

@@ -23,6 +23,10 @@ class Piece:
     # A colour for each point, over its fabric.
     colours: np.ndarray | None = None
     smooth: bool = True
+    # Sewn on another one: it gets the shade of the folds, and throws none.
+    sewn: bool = False
+    # How dark its folds get, from 0 to 1.
+    darkest: float = 0.12
 
 
 def grid_faces(rows, columns, closed=False):

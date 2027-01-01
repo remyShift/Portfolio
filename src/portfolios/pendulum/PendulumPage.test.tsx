@@ -74,6 +74,14 @@ describe('the page of the pendulum', () => {
     for (const words of [call, ...hooks]) expect(container).toHaveTextContent(plain(words));
   });
 
+  it('names Volvic, who watches the tile, before the first question', () => {
+    render(page);
+
+    const [question] = screen.getAllByRole('heading', { level: 2 });
+    const following = screen.getByText(/^Volvic, mon chat/).compareDocumentPosition(question ?? document.body);
+    expect(following).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('changes its language in place, down to the title of the tab', async () => {
     const user = userEvent.setup();
     render(page);
