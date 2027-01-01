@@ -1,9 +1,10 @@
 import { preload } from 'react-dom';
+import { modelAddress } from '@/lib/modelAddress';
 import type { PortfolioOnTheWheel } from '@/lib/portfolioChoice';
 
 const FETCHES: Record<PortfolioOnTheWheel, () => void> = {
   gameboy: () => {
-    preload('/models/gameboy.glb', { as: 'fetch', crossOrigin: 'anonymous' });
+    preload(modelAddress('/models/gameboy.glb'), { as: 'fetch', crossOrigin: 'anonymous' });
     void import('@/portfolios/gameboy/scene/GameBoyScene');
   },
   'door-to-door': () => void import('@/portfolios/door-to-door/scene/TourScene'),
