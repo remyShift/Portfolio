@@ -20,7 +20,7 @@ function visitorsAt(place: number, { aspect, time = 0 }: { aspect: number; time?
   const outfit = createOutfit(model);
   outfit.fit(aspect < 1);
   const visitors = createVisitors(model);
-  visitors.show({ place, time, arrived: 1 }, { aspect, rows: ROWS });
+  visitors.show({ place, time, flying: time, round: time, arrived: 1 }, { aspect, rows: ROWS });
   visitors.root.updateMatrixWorld(true);
   model.updateMatrixWorld(true);
   const find = (name: string) => (visitors.root.getObjectByName(name) ?? model.getObjectByName(name))!;

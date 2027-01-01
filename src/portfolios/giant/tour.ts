@@ -3,17 +3,16 @@ import { createItinerary, type Itinerary } from '@/scene/itinerary';
 import { createListeners } from '@/scene/listeners';
 import type { Descent, Stop } from './descent';
 import { AT_REST, swingAfter } from './swing';
+import { createTakeOff, type Flying } from './takeOff';
 
 /** What the scene shows at an instant. */
-export interface Moment {
+export interface Moment extends Flying {
   /** Where the way down is, in stops from the collar. */
   place: number;
   /** Of what hangs, in radians. */
   swing: number;
   /** For how many seconds he has been breathing, among clouds that drift. */
   time: number;
-  /** How far who flies around him has come: 0 out of the screen, 1 beside him. They load with him, and would pop up. */
-  arrived: number;
 }
 
 /** Where the visitor is on the giant. */
@@ -24,6 +23,8 @@ export interface Tour extends Omit<Itinerary<Stop>, 'place' | 'scrolledPlace' | 
   lift: (hung: string | null) => void;
   /** Keeps the visitor at the collar, until all that he wears further down has come. */
   holdAtCollar: (isHeld: boolean) => void;
+  /** Lets who flies around him come, once nothing that is still being prepared can stop an image. */
+  callVisitors: () => void;
   /** Lets some seconds go by. */
   advance: (elapsed: number) => void;
   /** Whether the next image differs from this one. */
@@ -32,16 +33,13 @@ export interface Tour extends Omit<Itinerary<Stop>, 'place' | 'scrolledPlace' | 
   onChange: (listener: () => void) => () => void;
 }
 
-const SECONDS_TO_ARRIVE = 3.2;
-
 export function createTour({ line }: Pick<Descent, 'line'>): Tour {
   const changes = createListeners<void>();
   const itinerary = createItinerary(line, changes.tell);
-  const { prefersLessMotion } = itinerary;
   let place = itinerary.place();
   let swinging = AT_REST;
-  let [time, arrived] = [0, 0];
-  let isHeld = false;
+  const visitors = createTakeOff();
+  let [time, isHeld] = [0, false];
   const destination = () => (isHeld ? 0 : itinerary.place());
 
   return {
@@ -56,12 +54,13 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
       if (isHeld) place = 0;
       changes.tell();
     },
-    moment: () => ({ place, swing: swinging.angle, time, arrived }),
+    callVisitors: visitors.call,
+    moment: () => ({ place, swing: swinging.angle, time, ...visitors.now() }),
     advance: (elapsed) => {
-      if (prefersLessMotion()) {
+      if (itinerary.prefersLessMotion()) {
         place = destination();
         swinging = AT_REST;
-        arrived = 1;
+        visitors.beThere();
         return;
       }
       if (elapsed <= 0) return;
@@ -69,9 +68,9 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
       place = approach(place, destination(), elapsed);
       swinging = swingAfter(swinging, elapsed, (place - was) / elapsed);
       time += elapsed;
-      if (!isHeld) arrived = Math.min(arrived + elapsed / SECONDS_TO_ARRIVE, 1);
+      if (!isHeld) visitors.advance(elapsed, place);
     },
-    isMoving: () => !prefersLessMotion(),
+    isMoving: () => !itinerary.prefersLessMotion(),
     onChange: changes.listen,
   };
 }
