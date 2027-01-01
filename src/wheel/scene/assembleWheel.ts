@@ -29,8 +29,8 @@ const LOOKS: Record<PortfolioOnTheWheel, Look> = {
   pendulum: { miniature: 'Miniature_Pendulum', entrance: 'Pendulum_Rope', color: '#f2d585', pageColor: '#c4122f' },
   // Why lilac: the film is black and pink, and has to stand out as much as the others.
   reel: { miniature: 'Miniature_Reel', entrance: 'Reel_Film', color: '#c3b4ea', pageColor: '#ffb8d9' },
-  // Why a deeper blue: orange stands out the most on it, and the sky blue of the pile is on the other side of the wheel.
-  hello: { miniature: 'Miniature_Hello', entrance: 'Hello_Line', color: '#8ea6f0', pageColor: '#c9401a' },
+  // Why a deeper blue: it goes with its glass, and the sky blue of the pile is on the other side of the wheel.
+  hello: { miniature: 'Miniature_Hello', entrance: 'Hello_Line', color: '#8ea6f0', pageColor: '#14235c' },
 };
 
 export interface Entrance {

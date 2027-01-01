@@ -15,14 +15,15 @@ from mathutils import Matrix, Vector
 sys.path.append(str(Path(__file__).resolve().parent))
 from miniature import Miniature  # noqa: E402  Why here: Blender runs the script, the folder is not on its path.
 
-# The colours of the page. A miniature has one material, that is no metal: the silver is in the colours of the line.
+# The colours of the page as it opens. A miniature has one material, that is opaque: the glass is in the colours of the
+# line, lighter than on the page, to be read from far away.
 COLOURS = {
-    "Wave": "#f04a12",
-    "Seam": "#8f2408",
-    "Silver_Light": "#ffffff",
-    "Silver": "#c3c8d2",
-    "Silver_Grey": "#858b98",
-    "Silver_Dark": "#454a56",
+    "Wave": "#1b3182",
+    "Seam": "#0a1440",
+    "Glass_Light": "#ffffff",
+    "Glass_Edge": "#c2e2ff",
+    "Glass": "#9ccbf7",
+    "Glass_Deep": "#74b0f0",
 }
 
 # What `traceLine(spell('salut'))` of src/portfolios/hello gives, with fewer beads: x, y going up, and how far in front.
@@ -56,19 +57,19 @@ STROKES = (
     ),
 )
 THICKNESS = 0.3
-# Around the line, from its right side to its front, then its left side and its back: what a tube of metal reflects goes
-# along it.
+# Around the line, from its right side to its front, then its left side and its back: a tube of glass is light on its
+# edges and deep in its middle, with one reflection along it.
 REFLECTIONS = (
-    "Silver_Grey",
-    "Silver_Dark",
-    "Silver",
-    "Silver_Light",
-    "Silver_Light",
-    "Silver",
-    "Silver_Grey",
-    "Silver",
-    "Silver",
-    "Silver",
+    "Glass_Edge",
+    "Glass",
+    "Glass_Deep",
+    "Glass_Light",
+    "Glass",
+    "Glass_Edge",
+    "Glass",
+    "Glass",
+    "Glass",
+    "Glass",
 )
 SIDES = len(REFLECTIONS)
 WORD_WIDTH = 1.16
@@ -118,7 +119,7 @@ def tube(beads, radius, placed):
         tip = part.verts.new(bead + (bead - neighbour).normalized() * radius * 0.7)
         for side in range(SIDES):
             face = part.faces.new((ring[side], ring[(side + 1) % SIDES], tip))
-            face.material_index = hello.slots["Silver"]
+            face.material_index = hello.slots["Glass"]
     for face in part.faces:
         face.smooth = True
     bmesh.ops.recalc_face_normals(part, faces=part.faces)
