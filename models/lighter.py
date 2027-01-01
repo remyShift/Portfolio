@@ -12,13 +12,13 @@ import numpy as np
 # Finer than this cannot be seen, and costs a third of the weight.
 POSITION_STEP = 1 / 1024
 
-FLOAT, UNSIGNED_SHORT, BYTE = 5126, 5123, 5120
+FLOAT, UNSIGNED_SHORT, UNSIGNED_BYTE, BYTE = 5126, 5123, 5121, 5120
 ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER = 34962, 34963
 NUMPY_TYPES = {FLOAT: "<f4", UNSIGNED_SHORT: "<u2", 5125: "<u4"}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 
 
-def lighter(name, values):
+def lighter(name, values, colours_on=65535):
     """The same values on fewer bits, and the type that says so. A browser reads them as they are."""
     if name == "POSITION":
         return (np.round(values / POSITION_STEP) * POSITION_STEP).astype("<f4"), {}
@@ -26,8 +26,12 @@ def lighter(name, values):
     if name == "NORMAL":
         return pad(np.round(values * 127).astype("<i1"), 0), {"componentType": BYTE, "normalized": True}
     if name == "COLOR_0":
-        colours = np.round(values[:, :3].clip(0, 1) * 65535).astype("<u2")
-        return pad(colours, 65535), {"componentType": UNSIGNED_SHORT, "normalized": True, "type": "VEC4"}
+        number, stored = (UNSIGNED_BYTE, "<u1") if colours_on == 255 else (UNSIGNED_SHORT, "<u2")
+        colours = np.round(values[:, :3].clip(0, 1) * colours_on).astype(stored)
+        return pad(colours, colours_on), {"componentType": number, "normalized": True, "type": "VEC4"}
+    # Why not outside of 0 to 1: a place there repeats its image, which these numbers cannot say.
+    if name == "TEXCOORD_0" and values.min() >= 0 and values.max() <= 1:
+        return np.round(values * 65535).astype("<u2"), {"componentType": UNSIGNED_SHORT, "normalized": True}
     return values, {}
 
 
@@ -59,11 +63,16 @@ def read_values(document, binary, accessor):
     width = WIDTHS[accessor["type"]]
     start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
     number = NUMPY_TYPES[accessor["componentType"]]
-    return np.frombuffer(binary, number, accessor["count"] * width, start).reshape(-1, width)
+    values = np.frombuffer(binary, number, accessor["count"] * width, start).reshape(-1, width)
+    # Blender writes some colours on whole numbers already, which stand for 0 to 1.
+    return values / np.iinfo(values.dtype).max if accessor.get("normalized") else values
 
 
-def make_lighter(path):
-    """Writes the model again with its numbers on fewer bits. Nothing to decode: it takes no Draco, no Meshopt."""
+def make_lighter(path, colours_on=65535):
+    """Writes the model again with its numbers on fewer bits. Nothing to decode: it takes no Draco, no Meshopt.
+
+    `colours_on=255` is enough where a colour only darkens an image. Alone on a dark surface, it would show its steps.
+    """
     document, binary = read_glb(path)
     lighter_binary, views = bytearray(), []
     uses = {
@@ -74,7 +83,7 @@ def make_lighter(path):
     }
     for index, name in uses.items():
         accessor = document["accessors"][index]
-        values, type_of_values = lighter(name, read_values(document, binary, accessor))
+        values, type_of_values = lighter(name, read_values(document, binary, accessor), colours_on)
         accessor.update(type_of_values, bufferView=len(views))
         accessor.pop("byteOffset", None)
         if name == "POSITION":
@@ -83,6 +92,13 @@ def make_lighter(path):
         view = {"buffer": 0, "byteOffset": len(lighter_binary), "byteLength": values.nbytes, "target": target}
         views.append(view | ({"byteStride": 4} if name == "NORMAL" else {}))
         lighter_binary += values.tobytes() + b"\0" * (-values.nbytes % 4)
+
+    for image in document.get("images", []):
+        view = document["bufferViews"][image["bufferView"]]
+        start = view.get("byteOffset", 0)
+        image["bufferView"] = len(views)
+        views.append({"buffer": 0, "byteOffset": len(lighter_binary), "byteLength": view["byteLength"]})
+        lighter_binary += binary[start : start + view["byteLength"]] + b"\0" * (-view["byteLength"] % 4)
 
     document |= {"bufferViews": views, "buffers": [{"byteLength": len(lighter_binary)}]}
     for key in ("extensionsUsed", "extensionsRequired"):

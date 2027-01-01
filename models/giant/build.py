@@ -1,0 +1,229 @@
+"""Makes the giant: drops his clothes on him, paints their fabrics, and writes `public/models/giant.glb`.
+
+`--drapes FOLDER` keeps what the simulation gives there, and takes it back the next time: it is the longest part.
+"""
+
+import argparse
+import pickle
+import sys
+from pathlib import Path
+from zlib import crc32
+
+import bpy
+import numpy as np
+
+HERE = Path(__file__).parent
+sys.path += [str(HERE), str(HERE.parent)]
+
+import city  # noqa: E402
+import flowers  # noqa: E402
+import hoodie  # noqa: E402
+import jacket  # noqa: E402
+import prints  # noqa: E402
+import shoes  # noqa: E402
+from jeans import jeans  # noqa: E402
+from lighter import make_lighter  # noqa: E402
+
+MODEL = HERE.parents[1] / "public/models/giant.glb"
+FONTS = Path(bpy.utils.system_resource("DATAFILES")) / "fonts"
+# In units of the scene.
+REACH_OF_THE_SHADE = 0.9
+
+
+def fabrics():
+    """How each fabric is painted, how it shines, and the fine relief that repeats on it."""
+    grain, knit, twill = prints.grain(), prints.knit(), prints.twill()
+    worn_leather = {"Roughness": 0.5, "Coat Weight": 0.18, "Coat Roughness": 0.4}
+    metal = {"Metallic": 0.85, "Roughness": 0.32}
+    return {
+        "leather": {"image": prints.leather(), "relief": (grain, (7, 10.5)), **worn_leather},
+        "sleeve": {"image": prints.sleeve(), "relief": (grain, (6.5, 9.5)), **worn_leather},
+        "hood": {"image": prints.hood(), "relief": (grain, (10, 5)), **worn_leather},
+        "lining": {"image": prints.lining(), "Roughness": 0.42},
+        "tape": {"colour": "#0b0b0d", "Roughness": 0.9},
+        "metal": {"colour": "#e4e8ee", **metal},
+        "signs": {"image": prints.signs(), "cut": True, "Roughness": 0.36, "Metallic": 0.4},
+        "jersey": {"image": prints.jersey(), "relief": (knit, (46, 28)), "Roughness": 0.95},
+        "badge": {"image": prints.badge(FONTS), "cut": True, "relief": (twill, (9, 9)), "Roughness": 0.9},
+        "plaid": {"image": prints.plaid(), "relief": (twill, (28, 10)), "Roughness": 0.92},
+        "skin": {"colour": "#e0a88c", "Roughness": 0.6},
+        "denim": {"image": flowers.denim(), "relief": (twill, (72, 40)), "Roughness": 0.92},
+        "upper": {"image": prints.upper(), "relief": (knit, (18, 18)), "Roughness": 0.88},
+        "sole": {"image": prints.sole(), "Roughness": 0.55},
+        "laces": {"colour": "#1d1e24", "relief": (knit, (4, 12)), "Roughness": 0.95},
+        "ground": {"image": city.streets(), "faded": True, "Roughness": 0.88},
+        "water": {"colour": "#6d9fb0", "Roughness": 0.14, "Metallic": 0.2},
+        "windows": {"image": city.windows(), "Roughness": 0.7},
+        "plain": {"colour": "#ffffff", "Roughness": 0.75},
+    }
+
+
+def clothes(drapes):
+    """Every piece, the falls of the fabrics from the folder when they are there."""
+
+    def once(name, make):
+        file = drapes and drapes / f"{name}.pickle"
+        if file and file.exists():
+            return pickle.loads(file.read_bytes())
+        made = make()
+        if file:
+            file.write_bytes(pickle.dumps(made))
+        return made
+
+    sides = once("jacket", jacket.jacket_sides)
+    pieces = [piece for side, (grid, places) in sides.items() for piece in jacket.side_pieces(side, grid, places)]
+    pieces.append(jacket.signs(*sides[-1]))
+    pieces += [once(f"sleeve{side}", lambda side=side: jacket.sleeve(side)) for side in (-1, 1)]
+    pieces += [jacket.hood(), *once("hoodie", hoodie.hoodie), hoodie.plaid_hood(), hoodie.neck()]
+    return [*pieces, once("jeans", jeans), *shoes.shoes(), *city.city()]
+
+
+def add_piece(piece):
+    mesh = bpy.data.meshes.new(piece.name)
+    mesh.from_pydata(piece.points.tolist(), [], piece.faces)
+    fabric_places = mesh.uv_layers.new(name="fabric").data
+    corners = np.concatenate([np.asarray(face) for face in piece.faces])
+    # A piece gives the place of each of its points, or of each corner of its faces.
+    places = piece.places[corners] if len(piece.places) == len(piece.points) else piece.places
+    fabric_places.foreach_set("uv", places.ravel())
+    if piece.colours is not None:
+        colours = mesh.color_attributes.new("shade", "FLOAT_COLOR", "POINT")
+        colours.data.foreach_set("color", np.column_stack([piece.colours, np.ones(len(piece.points))]).ravel())
+    mesh.shade_smooth() if piece.smooth else mesh.shade_flat()
+    made = bpy.data.objects.new(piece.name, mesh)
+    bpy.context.scene.collection.objects.link(made)
+    bpy.context.view_layer.objects.active = made
+    if piece.rounded:
+        made.modifiers.new("rounded", "SUBSURF").levels = piece.rounded
+        bpy.ops.object.modifier_apply(modifier="rounded")
+    if piece.kept < 1:
+        keep = made.modifiers.new("kept", "DECIMATE")
+        keep.ratio, keep.vertex_group = piece.kept, _inside(made).name
+        bpy.ops.object.modifier_apply(modifier="kept")
+    made.data.validate()
+    return made
+
+
+def _inside(made):
+    """The points that are not on an edge of the fabric: a hem that loses some of its points is not straight any more."""
+    mesh = made.data
+    edges, uses = np.unique([edge for face in mesh.polygons for edge in face.edge_keys], axis=0, return_counts=True)
+    inside = np.setdiff1d(np.arange(len(mesh.vertices)), edges[uses == 1])
+    group = made.vertex_groups.new(name="inside")
+    group.add(inside.tolist(), 1, "REPLACE")
+    return group
+
+
+def add_shade(made, piece):
+    """How much light reaches each point, darker in the folds, kept in its colour."""
+    painted = None
+    if piece.colours is not None:
+        painted = np.empty(len(made.data.vertices) * 4)
+        made.data.color_attributes["shade"].data.foreach_get("color", painted)
+    else:
+        made.data.color_attributes.new("shade", "FLOAT_COLOR", "POINT")
+    made.data.color_attributes.active_color = made.data.color_attributes["shade"]
+    bpy.ops.object.select_all(action="DESELECT")
+    made.select_set(True)
+    bpy.context.view_layer.objects.active = made
+    bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")
+    shade = np.empty(len(made.data.vertices) * 4)
+    colours = made.data.color_attributes["shade"].data
+    colours.foreach_get("color", shade)
+    # Why not down to black: some light always comes back from the ground and the sky.
+    shade = 0.12 + 0.88 * shade
+    colours.foreach_set("color", shade if painted is None else shade * painted)
+
+
+def material_of(name, look):
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    surface = nodes["Principled BSDF"]
+    for slot, value in look.items():
+        if slot in surface.inputs:
+            surface.inputs[slot].default_value = value
+    if "colour" in look:
+        surface.inputs["Base Color"].default_value = (*city._colour(look["colour"]), 1)
+    if "image" in look:
+        painted = _texture(nodes, f"{name}-colours", look["image"])
+        links.new(painted.outputs["Color"], surface.inputs["Base Color"])
+        if look.get("cut") or look.get("faded"):
+            links.new(painted.outputs["Alpha"], surface.inputs["Alpha"])
+    if "relief" in look:
+        image, repeats = look["relief"]
+        _add_relief(nodes, links, _texture(nodes, _name_of(image), image, "Non-Color"), repeats)
+    material.use_backface_culling = name in ("leather", "lining", "signs", "jersey")
+    return material
+
+
+def _name_of(image):
+    return f"relief-{crc32(image.tobytes()):x}"
+
+
+def _add_relief(nodes, links, texture, repeats):
+    mapping, places = nodes.new("ShaderNodeMapping"), nodes.new("ShaderNodeUVMap")
+    mapping.inputs["Scale"].default_value = (*repeats, 1)
+    relief = nodes.new("ShaderNodeNormalMap")
+    links.new(places.outputs["UV"], mapping.inputs["Vector"])
+    links.new(mapping.outputs["Vector"], texture.inputs["Vector"])
+    links.new(texture.outputs["Color"], relief.inputs["Color"])
+    links.new(relief.outputs["Normal"], nodes["Principled BSDF"].inputs["Normal"])
+
+
+def _texture(nodes, name, image, space="sRGB"):
+    kept = bpy.data.images.get(name)
+    if not kept:
+        kept = bpy.data.images.new(name, image.width, image.height, alpha=image.mode == "RGBA")
+        kept.colorspace_settings.name = space
+        pixels = np.asarray(image.convert("RGBA"), np.float32)[::-1] / 255
+        kept.pixels.foreach_set(pixels.ravel())
+        kept.pack()
+    node = nodes.new("ShaderNodeTexImage")
+    node.image = kept
+    return node
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--drapes", type=Path)
+    asked = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
+    if asked.drapes:
+        asked.drapes.mkdir(parents=True, exist_ok=True)
+    pieces = clothes(asked.drapes)
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    materials = {name: material_of(name, look) for name, look in fabrics().items()}
+    made = {piece.name: add_piece(piece) for piece in pieces}
+    scene.world = bpy.data.worlds.new("sky")
+    scene.world.light_settings.distance = REACH_OF_THE_SHADE
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 32
+    for piece in pieces:
+        made[piece.name].data.materials.append(materials[piece.fabric])
+        made[piece.name].hide_render = not piece.shaded and piece.name != "Ground"
+    for piece in pieces:
+        if piece.shaded:
+            add_shade(made[piece.name], piece)
+    write(MODEL)
+
+
+def write(path):
+    bpy.ops.export_scene.gltf(
+        filepath=str(path),
+        export_format="GLB",
+        # Everything here has y up already.
+        export_yup=False,
+        export_image_format="WEBP",
+        export_image_quality=82,
+        export_vertex_color="ACTIVE",
+        export_all_vertex_colors=False,
+        export_active_vertex_color_when_no_material=False,
+        export_animations=False,
+    )
+    make_lighter(path, colours_on=255)
+    print(f"{path.name}: {path.stat().st_size / 1000:.0f} kB")
+
+
+main()
