@@ -15,7 +15,8 @@ const WORDS = {
   fr: { ...fr.reel, wheel: fr.wheel.link, reel: reelWordsIn('fr', DAY) },
   en: { ...en.reel, wheel: en.wheel.link, reel: reelWordsIn('en', DAY) },
 };
-const { frames, controls } = WORDS.fr.reel;
+const { reel } = WORDS.fr;
+const { frames, controls } = reel;
 // Why: the matcher reads the unbreakable spaces of French as plain ones.
 const plain = (text: string) => text.replaceAll('\u00a0', ' ');
 
@@ -67,6 +68,13 @@ describe('the page of the reel', () => {
     const told = screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => plain(textContent));
     expect(told).toEqual(frames.slice(1).map(({ title }) => plain(title)));
     expect(screen.getByRole('link', { name: EMAIL_ADDRESS })).toHaveAttribute('href', `mailto:${EMAIL_ADDRESS}`);
+  });
+
+  it('names Volvic, the cat who sleeps on the reel, in its text and beside him at the start', () => {
+    open();
+
+    expect(screen.getByTestId('caption')).toHaveTextContent(reel.volvic);
+    expect(screen.getAllByText(reel.volvic)).toHaveLength(2);
   });
 
   it('has nothing in its menu but the wheel, the contact and the other language', async () => {

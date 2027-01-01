@@ -9,10 +9,12 @@ import { freeObject } from '@/scene/freeObject';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
 import { useReflections } from '@/scene/useReflections';
+import { useVolvic } from '@/scene/useVolvic';
 import type { ReelWords } from '../reelWords';
 import { runningAfter } from '../running';
 import type { Tour } from '../tour';
 import { windStrip } from '../winding';
+import { createBed } from './bed';
 import { createFilm } from './film';
 import { loadPicture, printAtOnce } from './pictures';
 import { printFrame } from './print';
@@ -29,6 +31,8 @@ const SCENE_OPTIONS = {
 const LONGEST_FRAME = 1 / 20;
 // Narrower than this, the screen is a phone held upright, and the words go under the film.
 const UPRIGHT = 0.85;
+// Less than half the width of the film.
+const VOLVIC_LENGTH = 2;
 
 interface ReelSceneProps {
   tour: Tour;
@@ -86,6 +90,7 @@ function useDisplayFont(): string | null {
 function PrintedReel({ tour, reel, families }: Visit & { families: string }) {
   const objects = useReelObjects({ reel, families });
   useRunning(tour, objects);
+  useVolvic(objects.bed.root, VOLVIC_LENGTH);
   usePress(tour, { reel, film: objects.film });
   useSceneArrival();
   return <primitive object={objects.root} />;
@@ -96,9 +101,10 @@ type ReelObjects = ReturnType<typeof createReelObjects>;
 function createReelObjects({ frames }: ReelWords, families: string) {
   const film = createFilm(frames.map((frame) => printFrame(printAtOnce(frame, families))));
   const [lower, upper] = [createReel(frames.length), createReel(frames.length)];
+  const bed = createBed();
   const root = new Group();
-  root.add(film.root, lower.root, upper.root);
-  return { root, film, lower, upper, frameCount: frames.length };
+  root.add(film.root, lower.root, upper.root, bed.root);
+  return { root, film, lower, upper, bed, frameCount: frames.length };
 }
 
 /** Made again in the other language, whose letters are not the same. */
@@ -142,11 +148,15 @@ function useRunning(tour: Tour, objects: ReelObjects) {
   });
 }
 
-function show({ film, lower, upper, frameCount }: ReelObjects, { place, speed }: { place: number; speed: number }) {
+function show(
+  { film, lower, upper, bed, frameCount }: ReelObjects,
+  { place, speed }: { place: number; speed: number },
+) {
   const winding = windStrip(frameCount, place);
   film.wind(winding, speed);
   lower.follow(winding.lower);
   upper.follow(winding.upper);
+  bed.follow(winding.upper);
 }
 
 /** On the right of the words, or above them on a phone. */

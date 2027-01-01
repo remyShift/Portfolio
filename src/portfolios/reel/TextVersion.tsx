@@ -20,6 +20,7 @@ export default function TextVersion({ reel, isShown }: TextVersionProps) {
     <div className={isShown ? '' : HIDDEN_BY_THE_REEL}>
       <div className="mx-auto grid max-w-xl gap-10 px-4 pb-16 text-lg leading-snug">
         <p>{opening.text}</p>
+        <p>{reel.volvic}</p>
         <ol className="grid gap-10">
           {frames.map((frame) => (
             <li key={frame.id}>
