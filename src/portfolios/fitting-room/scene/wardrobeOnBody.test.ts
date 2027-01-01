@@ -1,111 +1,164 @@
-import { type Material, Mesh, MeshStandardMaterial, type Object3D, SkinnedMesh, Vector3 } from 'three';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { type Scan, scanAt } from '../scanner';
+import { type Material, Mesh, type MeshStandardMaterial, type Object3D, SkinnedMesh, Vector3 } from 'three';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { scanAt } from '../scanner';
 import { type Stop, STOPS } from '../stops';
-import { type Garment, outfitAt } from '../wardrobe';
-import { readAvatarModel } from './avatarModel';
-import { createHanger } from './hangModel';
+import { modelOfOutfit, STOPS_WITH_OUTFIT, type StopWithOutfit } from '../wardrobe';
+import { readAvatarModel, readModel } from './avatarModel';
 import { createSkeleton } from './skeleton';
 import { createWardrobeOnBody } from './wardrobeOnBody';
 
 const HIPS = 0;
-const AS_IN_ITS_PICTURE = '#ffffff';
+const FROM_HEAD_TO_TOE = ['Cap', 'Sneakers', 'Top', 'Trousers'];
 
-let model: Object3D;
+let avatar: Object3D;
+let outfits: Map<StopWithOutfit, Object3D>;
 
-/** The colours that can be seen over and under a height, once the avatar is dressed. */
-function dress(...scans: Scan[]) {
+/** An avatar, what it can be dressed in, and which parts of whose outfit are seen over and under its hips. */
+function setUp() {
   const skeleton = createSkeleton();
-  const wardrobe = createWardrobeOnBody(skeleton, createHanger(skeleton, model));
-  scans.forEach((scan) => wardrobe.wear(scan, HIPS));
-  const worn: Mesh[] = [];
-  skeleton.root.traverseVisible((node) => {
-    if (node instanceof Mesh) worn.push(node);
-  });
-  const coloursAt = (height: number) =>
-    worn.filter(({ material }) => isSeenAt(material as Material, height)).map(({ material }) => colourOf(material));
-  return { worn, over: coloursAt(HIPS + 1), under: coloursAt(HIPS - 1) };
+  const wardrobe = createWardrobeOnBody(skeleton, avatar);
+  const putAway = new Map<StopWithOutfit, () => void>();
+  const ownerOf = new Map<unknown, Stop>();
+  [['name', avatar] as const, ...outfits].forEach(([stop, model]) =>
+    model.traverse((node) => node instanceof Mesh && ownerOf.set(node.geometry, stop)),
+  );
+  const seenAt = (height: number) => {
+    const seen: { stop: Stop | undefined; part: string }[] = [];
+    skeleton.root.traverseVisible((node) => {
+      if (node instanceof Mesh && isSeenAt(node.material as Material, height))
+        seen.push({ stop: ownerOf.get(node.geometry), part: partOf(node) });
+    });
+    return seen;
+  };
+  const stuffOf = (part: string) => {
+    let found: MeshStandardMaterial | undefined;
+    skeleton.root.traverseVisible((node) => {
+      if (node instanceof Mesh && partOf(node) === part) found = node.material as MeshStandardMaterial;
+    });
+    return found;
+  };
+  const wornAt = (height: number) => [...new Set(seenAt(height).map(({ stop }) => stop))];
+  return {
+    bring: (...stops: StopWithOutfit[]) =>
+      stops.forEach((stop) => putAway.set(stop, wardrobe.hangUp(stop, outfits.get(stop) as Object3D))),
+    putAway: (stop: StopWithOutfit) => putAway.get(stop)?.(),
+    wearAt: (stop: Stop, way = 0) => wardrobe.wear(scanAt(STOPS.indexOf(stop) + way), HIPS),
+    parts: () => [...new Set(seenAt(HIPS + 1).map(({ part }) => part))].toSorted(),
+    stuffOf,
+    relief: (part: string) => stuffOf(part)?.normalMap?.source,
+    over: () => wornAt(HIPS + 1),
+    under: () => wornAt(HIPS - 1),
+  };
 }
 
-/** How far the tee reaches from the middle of the body, around a height of the model. */
-function halfWidthOfTee(height: number) {
-  let widest = 0;
-  model.updateMatrixWorld(true);
-  model.traverse((node) => {
-    if (!(node instanceof SkinnedMesh) || node.name !== 'Tee') return;
-    const { count } = node.geometry.getAttribute('position');
-    for (let index = 0; index < count; index += 1) {
-      const point = node.getVertexPosition(index, new Vector3()).applyMatrix4(node.matrixWorld);
-      if (Math.abs(point.y - height) < 0.05) widest = Math.max(widest, point.x);
-    }
-  });
-  return widest;
-}
+const partOf = ({ name }: Mesh) => name.split('_')[0] ?? '';
 
 const isSeenAt = ({ clippingPlanes }: Material, height: number) =>
   (clippingPlanes ?? []).every((plane) => plane.distanceToPoint(new Vector3(0, height, 0)) > 0);
 
-const colourOf = (material: unknown) =>
-  material instanceof MeshStandardMaterial ? `#${material.color.getHexString()}` : '';
-
-const at = (stop: Stop) => scanAt(STOPS.indexOf(stop));
+/** How far the tee reaches from the middle of the body, around a height of the model: to its left, and forwards. */
+function reachOfTee(height: number) {
+  const reach = { aside: 0, forwards: 0 };
+  avatar.updateMatrixWorld(true);
+  avatar.traverse((node) => {
+    if (!(node instanceof SkinnedMesh) || partOf(node) !== 'Top') return;
+    const { count } = node.geometry.getAttribute('position');
+    for (let index = 0; index < count; index += 1) {
+      const point = node.getVertexPosition(index, new Vector3()).applyMatrix4(node.matrixWorld);
+      if (Math.abs(point.y - height) > 0.05) continue;
+      reach.aside = Math.max(reach.aside, point.x);
+      reach.forwards = Math.max(reach.forwards, point.z);
+    }
+  });
+  return reach;
+}
 
 describe('the clothes of the avatar', () => {
   beforeAll(async () => {
-    model = await readAvatarModel();
-  });
-
-  afterEach(() => vi.restoreAllMocks());
-
-  it('are sewn in a browser that cannot group a list by itself yet', () => {
-    vi.spyOn(Map, 'groupBy').mockImplementation(() => {
-      throw new TypeError('Map.groupBy is not a function');
-    });
-
-    expect(dress(at('name')).over).toContain(AS_IN_ITS_PICTURE);
+    avatar = await readAvatarModel();
+    outfits = new Map(
+      await Promise.all(STOPS_WITH_OUTFIT.map(async (stop) => [stop, await readModel(modelOfOutfit(stop))] as const)),
+    );
   });
 
   it('fall from the chest, without a belly that pushes the tee out', () => {
-    const waist = halfWidthOfTee(0.2);
-    const hem = halfWidthOfTee(-0.25);
+    const [chest, waist, hem] = [0.95, 0.2, -0.25].map(reachOfTee);
 
-    expect(waist).toBeGreaterThan(0);
-    expect(hem - waist).toBeGreaterThan(0.1);
+    expect(waist?.aside).toBeGreaterThan(0);
+    expect((hem?.aside ?? 0) - (waist?.aside ?? 0)).toBeGreaterThan(0.1);
+    expect((waist?.forwards ?? Infinity) - (chest?.forwards ?? 0)).toBeLessThan(0.1);
   });
 
   it.each(STOPS)('are those of the stop, from head to toe: %s', (stop) => {
-    const { over, under } = dress(at(stop));
+    const { bring, wearAt, parts, over, under } = setUp();
 
-    const garments: Garment[] = Object.values(outfitAt(stop));
+    bring(...STOPS_WITH_OUTFIT);
+    wearAt(stop);
 
-    for (const { color, isPrinted } of garments) {
-      const drawn = isPrinted ? AS_IN_ITS_PICTURE : color;
-      expect(over).toContain(drawn);
-      expect(under).toContain(drawn);
-    }
-  });
-
-  it('carry their own prints at his name, and a plain colour where the same cut is worn again', () => {
-    const printsAt = (stop: Stop) =>
-      dress(at(stop)).worn.filter(({ material }) => material instanceof MeshStandardMaterial && material.map).length;
-
-    expect(printsAt('name')).toBe(Object.keys(outfitAt('name')).length);
-    expect(printsAt('kasten')).toBe(0);
+    expect(over()).toEqual([stop]);
+    expect(under()).toEqual([stop]);
+    expect(parts()).toEqual(FROM_HEAD_TO_TOE);
   });
 
   it('are the next ones over the line of the scanner, and still the ones before under it', () => {
-    const { over, under } = dress(scanAt(STOPS.indexOf('kasten') + 0.5));
+    const { bring, wearAt, over, under } = setUp();
 
-    expect(over).toContain(outfitAt('e-commerce').top.color);
-    expect(over).not.toContain(outfitAt('kasten').top.color);
-    expect(under).toContain(outfitAt('kasten').trousers.color);
-    expect(under).not.toContain(outfitAt('e-commerce').trousers.color);
+    bring('kasten', 'e-commerce');
+    wearAt('kasten', 0.5);
+
+    expect(over()).toEqual(['e-commerce']);
+    expect(under()).toEqual(['kasten']);
   });
 
   it('leave nothing of the outfit before once the line has gone', () => {
-    const { over, under } = dress(scanAt(STOPS.indexOf('kasten') + 0.5), at('e-commerce'));
+    const { bring, wearAt, over, under } = setUp();
 
-    expect([...over, ...under]).not.toContain(outfitAt('kasten').top.color);
-    expect(under).toContain(outfitAt('e-commerce').trousers.color);
+    bring('kasten', 'e-commerce');
+    wearAt('kasten', 0.5);
+    wearAt('e-commerce');
+
+    expect([...over(), ...under()]).toEqual(['e-commerce', 'e-commerce']);
+  });
+
+  it('stay on until the next ones have come', () => {
+    const { bring, wearAt, over, under } = setUp();
+
+    bring('kasten');
+    wearAt('kasten');
+    wearAt('e-commerce');
+
+    expect([...over(), ...under()]).toEqual(['kasten', 'kasten']);
+  });
+
+  it('are those that the avatar came in when what it wore is put away', () => {
+    const { bring, putAway, wearAt, over } = setUp();
+
+    bring('kasten');
+    wearAt('kasten');
+    putAway('kasten');
+    wearAt('enigma');
+
+    expect(over()).toEqual(['name']);
+  });
+
+  it('are woven: the top and the trousers catch the light, each with its own relief', () => {
+    const { bring, wearAt, relief } = setUp();
+
+    bring(...STOPS_WITH_OUTFIT);
+    wearAt('kasten');
+
+    expect(relief('Top')).toBeTruthy();
+    expect(relief('Trousers')).toBeTruthy();
+    expect(relief('Top')).not.toBe(relief('Trousers'));
+  });
+
+  it('let nothing of the legs or the arms through the top as they bend', () => {
+    const { bring, wearAt, stuffOf } = setUp();
+
+    bring(...STOPS_WITH_OUTFIT);
+    wearAt('kicksfolio');
+
+    expect(stuffOf('Top')).toMatchObject({ polygonOffset: true });
+    expect(stuffOf('Trousers')).toMatchObject({ polygonOffset: false });
   });
 });

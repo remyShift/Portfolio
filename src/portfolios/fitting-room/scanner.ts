@@ -22,3 +22,17 @@ export function scanAt(place: number): Scan {
   if (progress >= 1) return { phase: 'off', worn: next };
   return { phase: 'scanning', worn, next, progress };
 }
+
+interface Rack {
+  /** Whether the outfit of a stop can be worn: each comes in a file of its own. */
+  isHere: (stop: Stop) => boolean;
+  /** The stop whose outfit the avatar had last. */
+  dressedFor: Stop;
+}
+
+/** What the scanner can do with the outfits that are there: the avatar keeps the one it has until the next comes. */
+export function scanWith(scan: Scan, { isHere, dressedFor }: Rack): Scan {
+  const worn = isHere(scan.worn) ? scan.worn : dressedFor;
+  if (scan.phase === 'off' || !isHere(scan.next) || worn === scan.next) return { phase: 'off', worn };
+  return { ...scan, worn };
+}
