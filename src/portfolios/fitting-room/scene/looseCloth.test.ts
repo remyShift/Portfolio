@@ -72,6 +72,30 @@ describe('the loose cloth', () => {
     expect(shader.uniforms).toHaveProperty('hems');
   });
 
+  it('bends its shadow as well, with the normals that a shadow does not have by itself', () => {
+    const mesh = partIn(avatar, 'Top').clone();
+    const cloth = createLooseCloth(createSkeleton());
+    cloth.loosen(mesh, 'Top');
+    const shader = { uniforms: {}, vertexShader: ShaderLib.depth.vertexShader, fragmentShader: '' };
+
+    mesh.customDepthMaterial?.onBeforeCompile(shader as never, {} as WebGLRenderer);
+
+    expect(shader.vertexShader).toMatch(/skinnormal_vertex>\s+#include <begin_vertex>[^]+transformed \+= looseness/);
+    expect(shader.uniforms).toMatchObject(cloth.uniforms);
+  });
+
+  it('frees what draws its shadow with the garment', () => {
+    const mesh = partIn(avatar, 'Top').clone();
+    mesh.material = new MeshStandardMaterial();
+    createLooseCloth(createSkeleton()).loosen(mesh, 'Top');
+    let isFreed = false;
+    mesh.customDepthMaterial?.addEventListener('dispose', () => (isFreed = true));
+
+    mesh.material.dispose();
+
+    expect(isFreed).toBe(true);
+  });
+
   it('trails behind the avatar, in the axes of the avatar', () => {
     const skeleton = createSkeleton();
     const cloth = createLooseCloth(skeleton);

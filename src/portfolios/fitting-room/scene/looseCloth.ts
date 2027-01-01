@@ -3,6 +3,7 @@ import {
   Float32BufferAttribute,
   type Material,
   MathUtils,
+  MeshDepthMaterial,
   Quaternion,
   type SkinnedMesh,
   Vector3,
@@ -48,6 +49,11 @@ const DECLARED = `#include <common>
   uniform float swelling;
   uniform float time;`;
 
+/** A shadow is drawn without the normals, which the swelling needs. */
+const WITH_NORMALS = `#include <beginnormal_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>`;
+
 interface Air {
   /** From 1, on earth, to 0. */
   gravity: number;
@@ -69,7 +75,11 @@ export function createLooseCloth({ root, joints }: Skeleton) {
     /** Lets the ends of a garment go. */
     loosen: (mesh: SkinnedMesh, part: 'Top' | 'Trousers') => {
       measure(mesh, part);
-      [mesh.material].flat().forEach((stuff) => bend(stuff, uniforms));
+      const stuffs = [mesh.material].flat();
+      stuffs.forEach((stuff) => bend(stuff, uniforms));
+      const shadow = createShadow(uniforms);
+      stuffs[0]?.addEventListener('dispose', () => shadow.dispose());
+      Object.assign(mesh, { customDepthMaterial: shadow });
     },
     /** Moves every hem as the avatar has moved. No time spent: each is at once where it ends. */
     follow: ({ gravity, time }: Air, elapsed: number) => {
@@ -90,17 +100,32 @@ export function createLooseCloth({ root, joints }: Skeleton) {
 
 export type LooseCloth = ReturnType<typeof createLooseCloth>;
 
-function bend(stuff: Material, uniforms: LooseCloth['uniforms']) {
+type Uniforms = LooseCloth['uniforms'];
+
+function bend(stuff: Material, uniforms: Uniforms) {
   Object.assign(stuff, {
-    onBeforeCompile: (shader: WebGLProgramParametersWithUniforms) => {
-      Object.assign(shader.uniforms, uniforms);
-      Object.assign(shader, {
-        vertexShader: shader.vertexShader
-          .replace('#include <common>', DECLARED)
-          .replace('#include <skinning_vertex>', BENT),
-      });
-    },
+    onBeforeCompile: (shader: WebGLProgramParametersWithUniforms) => bendShader(shader, uniforms),
     customProgramCacheKey: () => 'loose cloth',
+  });
+}
+
+/** Draws the shadow of one garment. Why not one for all: three.js would cut them all where the first one is cut. */
+function createShadow(uniforms: Uniforms) {
+  return Object.assign(new MeshDepthMaterial(), {
+    onBeforeCompile: (shader: WebGLProgramParametersWithUniforms) => {
+      bendShader(shader, uniforms);
+      Object.assign(shader, { vertexShader: shader.vertexShader.replace('#include <begin_vertex>', WITH_NORMALS) });
+    },
+    customProgramCacheKey: () => 'shadow of loose cloth',
+  });
+}
+
+function bendShader(shader: WebGLProgramParametersWithUniforms, uniforms: Uniforms) {
+  Object.assign(shader.uniforms, uniforms);
+  Object.assign(shader, {
+    vertexShader: shader.vertexShader
+      .replace('#include <common>', DECLARED)
+      .replace('#include <skinning_vertex>', BENT),
   });
 }
 
