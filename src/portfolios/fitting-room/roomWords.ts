@@ -6,7 +6,7 @@ import { periodOf, PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
-import type { StopWithOutfit } from './wardrobe';
+import type { City } from './controls/WorldClock';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -23,8 +23,6 @@ export interface Project {
   stack: string;
   line: string;
   story: string;
-  /** What the avatar wears for it. */
-  outfit: string;
   /** None when it can no longer be seen. */
   link: Link | null;
 }
@@ -41,10 +39,12 @@ export interface Step {
 export interface RoomWords {
   /** The latest first. */
   projects: Project[];
-  career: { title: string; steps: Step[]; outfit: string };
-  contact: { title: string; text: string; write: string; outfit: string };
-  /** Before what the avatar wears. */
-  outfitLabel: string;
+  career: { title: string; steps: Step[] };
+  contact: { title: string; text: string; write: string };
+  /** Of the buttons that lead to each part of the visit. */
+  menu: { label: string; projects: string; career: string; contact: string };
+  /** Whose time is given. */
+  cities: Record<City, string>;
   /** Of the button that starts the music, and stops it, and of what follows the mouse until then. */
   music: { play: string; stop: string; invitation: string };
   /** Of the buttons that lead to each stop, and of the first of them. */
@@ -57,9 +57,8 @@ export interface RoomWords {
 
 interface Words {
   availability: AvailabilityWords;
-  /** Before what the avatar wears. */
-  outfit: string;
-  outfits: Record<StopWithOutfit, string>;
+  menu: RoomWords['menu'];
+  cities: RoomWords['cities'];
   projects: Record<ProjectId, Pick<Project, 'name' | 'line' | 'story'>>;
   links: Partial<Record<ProjectId, string>>;
   career: { title: string; watchTalk: string };
@@ -78,18 +77,18 @@ const WORDS: Record<Locale, Words> = { en, fr };
 /** The words of the fitting room joined with the facts that every portfolio shares (ADR 0003). */
 export function roomWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): RoomWords {
   const words = WORDS[locale];
-  const { contact, outfits } = words;
+  const { contact } = words;
   const { text: availability } = sayAvailability(words.availability, { locale, availableFrom });
   return {
     projects: projectsIn(words, locale),
-    career: { title: words.career.title, steps: stepsIn(words, locale), outfit: outfits.career },
+    career: { title: words.career.title, steps: stepsIn(words, locale) },
     contact: {
       title: keepMarksWithTheirWord(contact.title),
       text: keepMarksWithTheirWord(contact.text.replace('{availability}', availability)),
       write: contact.write,
-      outfit: outfits.contact,
     },
-    outfitLabel: keepMarksWithTheirWord(words.outfit),
+    menu: words.menu,
+    cities: words.cities,
     music: words.music,
     rail: words.rail,
     weightless: words.weightless,
@@ -97,7 +96,7 @@ export function roomWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Roo
   };
 }
 
-function projectsIn({ projects, outfits, links }: Words, locale: Locale): Project[] {
+function projectsIn({ projects, links }: Words, locale: Locale): Project[] {
   return PROJECTS_FROM_THE_LATEST.map((id) => {
     const { name, line, story } = projects[id];
     const { stacks, link: url } = PROJECTS[id];
@@ -109,7 +108,6 @@ function projectsIn({ projects, outfits, links }: Words, locale: Locale): Projec
       stack: nameStacks(stacks),
       line: keepMarksWithTheirWord(line),
       story: keepMarksWithTheirWord(story),
-      outfit: outfits[id],
       link: url && label ? { url, label } : null,
     };
   });

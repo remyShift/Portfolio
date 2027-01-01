@@ -4,15 +4,12 @@ import { useObservable } from '@/scene/useObservable';
 import type { WordsOnScreen } from './controls/wordsOnScreen';
 import type { Stop } from './stops';
 import type { Tour } from './tour';
-import { outfitAt } from './wardrobe';
 
 export interface LookProps {
   stop: Stop;
   heading: ReactNode;
   tour: Tour;
   wordsOnScreen: WordsOnScreen;
-  /** What the avatar wears there, when it is worth a word. */
-  outfit?: { label: string; text: string };
   /** The classes that place the words over the scene, on a wide screen. */
   place?: string;
   children?: ReactNode;
@@ -24,23 +21,15 @@ const ON_THE_PAGE =
 const OVER_THE_SCENE = [
   'stage:pointer-events-auto stage:absolute stage:grid-cols-1 stage:gap-2.5 stage:overflow-y-auto stage:border-0 stage:p-4 stage:text-base stage:leading-snug stage:transition-opacity stage:duration-300',
   'stage:not-data-in-view:pointer-events-none stage:not-data-in-view:opacity-0',
-  'stage:upright:inset-x-0 stage:upright:bottom-20 stage:upright:max-h-[50svh]',
+  'stage:upright:inset-x-0 stage:upright:bottom-12 stage:upright:max-h-[54svh] stage:upright:text-[0.9375rem]',
   'stage:lying:max-h-[calc(100svh-9rem)]',
 ].join(' ');
 /** On a wide screen, where every stop but some has its words. */
 const BESIDE_THE_AVATAR =
   'stage:lying:top-1/2 stage:lying:left-4 stage:lying:w-[min(25rem,34vw)] stage:lying:-translate-y-1/2';
 
-/** What is told at a stop of the visit, and what the avatar wears there. Over the scene, only the one in view shows. */
-export default function Look({
-  stop,
-  heading,
-  tour,
-  wordsOnScreen,
-  outfit,
-  place = BESIDE_THE_AVATAR,
-  children,
-}: LookProps) {
+/** What is told at a stop of the visit. Over the scene, only the one in view shows. */
+export default function Look({ stop, heading, tour, wordsOnScreen, place = BESIDE_THE_AVATAR, children }: LookProps) {
   const isInView = useObservable(tour.stop) === stop;
   const ref: RefCallback<HTMLElement> = useCallback(
     (element) => (element ? wordsOnScreen.follow(stop, element) : undefined),
@@ -53,31 +42,8 @@ export default function Look({
       onFocus={() => tour.goTo(stop)}
       className={`${ON_THE_PAGE} ${OVER_THE_SCENE} ${place}`}
     >
-      <div className="grid content-start gap-4">
-        {heading}
-        {outfit && <Outfit stop={stop} {...outfit} />}
-      </div>
+      {heading}
       {children && <div className="stage:gap-2.5 grid content-start gap-4">{children}</div>}
     </section>
-  );
-}
-
-function Outfit({ stop, label, text }: { stop: Stop; label: string; text: string }) {
-  return (
-    // Why hidden: on a phone, the avatar shows what it wears, and needs the room.
-    <div className="stage:text-sm stage:short:sr-only stage:upright:sr-only grid gap-2.5 text-base">
-      <p>
-        <b>{label}</b> {text}
-      </p>
-      <div aria-hidden="true" className="stage:upright:hidden flex">
-        {Object.entries(outfitAt(stop)).map(([garment, { color }]) => (
-          <span
-            key={garment}
-            className="border-ink -mr-2 size-9 rounded-full border-[1.5px]"
-            style={{ background: color }}
-          />
-        ))}
-      </div>
-    </div>
   );
 }

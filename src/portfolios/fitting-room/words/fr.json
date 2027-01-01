@@ -9,15 +9,15 @@
       "text": "Je suis disponible maintenant pour un poste ou une mission à temps plein"
     }
   },
-  "outfit": "La tenue :",
-  "outfits": {
-    "kasten": "casquette Arte, coupe-vent Nike noir à bande crème, jean noir et Air Max 98 blanche et or",
-    "e-commerce": "casquette bleue, t-shirt Arte blanc, jean brodé d'hirondelles et Air Max 180 bleu ciel",
-    "kicksfolio": "casquette Arte, sweat rose, jean tigré et Air Max Plus rose et bleue",
-    "drumn-learn": "casquette Arte, sweat gris à capuche vichy, jean noir brodé de fleurs et Air Max 90 multicolore",
-    "enigma": "casquette Arte, veste adidas x Thug Club à bandes rouges, jean gris et Air Max 180 bleu nuit et rose",
-    "career": "casquette Arte, t-shirt rayé rouge, pantalon à fines rayures et Dunk Low noire et blanche",
-    "contact": "casquette Arte, t-shirt Arte noir, jean brut et Air Max 95 multicolore"
+  "menu": {
+    "label": "Sections",
+    "projects": "Projets",
+    "career": "Parcours",
+    "contact": "Contact"
+  },
+  "cities": {
+    "paris": "Paris",
+    "seoul": "Séoul"
   },
   "projects": {
     "kasten": {

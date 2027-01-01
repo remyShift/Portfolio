@@ -1,6 +1,6 @@
 import { EMAIL_ADDRESS } from '@/content/facts';
 import Career from './Career';
-import { PILL } from './controls/styles';
+import { LINK } from './controls/styles';
 import type { WordsOnScreen } from './controls/wordsOnScreen';
 import Look from './Look';
 import OutsideLink from './OutsideLink';
@@ -16,37 +16,24 @@ interface TextVersionProps {
 
 /** Everything that the fitting room tells, in the order of the visit: who it is, the projects, the career, the contact. */
 export default function TextVersion({ room, title, tour, wordsOnScreen }: TextVersionProps) {
-  const { projects, career, contact, outfitLabel } = room;
+  const { projects, career, contact } = room;
   const shared = { tour, wordsOnScreen };
-  const wearing = (text: string) => ({ label: outfitLabel, text });
   return (
     <div className="stage:contents grid gap-20 pt-14 pb-32 text-lg leading-normal md:pt-24">
       <Look {...shared} stop="name" place={AT_THE_BOTTOM} heading={<Title text={title} />}>
         <ScrollInvitation text={room.scroll} />
       </Look>
       {projects.map((project) => (
-        <Look
-          key={project.id}
-          {...shared}
-          stop={project.id}
-          heading={<Name text={project.name} />}
-          outfit={wearing(project.outfit)}
-        >
+        <Look key={project.id} {...shared} stop={project.id} heading={<Name text={project.name} />}>
           <ProjectStory project={project} />
         </Look>
       ))}
-      <Look
-        {...shared}
-        stop="career"
-        heading={<Name text={career.title} />}
-        outfit={wearing(career.outfit)}
-        place={ON_THE_LEFT}
-      >
+      <Look {...shared} stop="career" heading={<Name text={career.title} />} place={ON_THE_LEFT}>
         <Career steps={career.steps} />
       </Look>
-      <Look {...shared} stop="contact" heading={<Name text={contact.title} />} outfit={wearing(contact.outfit)}>
+      <Look {...shared} stop="contact" heading={<Name text={contact.title} />}>
         <p>{contact.text}</p>
-        <a href={`mailto:${EMAIL_ADDRESS}`} className={`${PILL} justify-self-start`}>
+        <a href={`mailto:${EMAIL_ADDRESS}`} className={`${LINK} justify-self-start`}>
           {contact.write}
         </a>
       </Look>
@@ -55,7 +42,7 @@ export default function TextVersion({ room, title, tour, wordsOnScreen }: TextVe
 }
 
 // Under the giant first name.
-const AT_THE_BOTTOM = 'stage:lying:right-4 stage:lying:bottom-3 stage:lying:w-[min(25rem,34vw)]';
+const AT_THE_BOTTOM = 'stage:lying:right-4 stage:lying:bottom-12 stage:lying:w-[min(25rem,34vw)]';
 const ON_THE_LEFT = 'stage:lying:top-1/2 stage:lying:left-4 stage:lying:w-[58vw] stage:lying:-translate-y-1/2';
 
 function Title({ text }: { text: string }) {

@@ -15,8 +15,8 @@ export default function SoundInvitation({ music, label }: SoundInvitationProps) 
 }
 
 /** Beside the arrow of the mouse, on the side that has room for it. In pixels. */
-const ASIDE = 18;
-const WIDEST = 240;
+const ASIDE = 16;
+const WIDEST = 220;
 
 function FollowingTheMouse({ label, onClick }: { label: string; onClick: () => void }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -39,7 +39,7 @@ function FollowingTheMouse({ label, onClick }: { label: string; onClick: () => v
     <span
       ref={ref}
       aria-hidden="true"
-      className={`bg-scan text-ink pointer-events-none fixed top-0 left-0 z-30 rounded-full px-3 py-1.5 text-sm leading-none font-bold whitespace-nowrap ${isShown ? '' : 'hidden'}`}
+      className={`pointer-events-none fixed top-0 left-0 z-30 text-[0.6875rem] leading-none font-bold tracking-wide whitespace-nowrap text-white uppercase mix-blend-difference ${isShown ? '' : 'hidden'}`}
     >
       {isShown && label}
     </span>

@@ -18,7 +18,7 @@ export interface Frame {
 /** Narrower than this, the screen has no room for words beside the avatar: they go under it. The style sheet says the same. */
 const UPRIGHT = 1.25;
 /** The links at the top of the page. */
-const NAVIGATION = 76;
+const NAVIGATION = 92;
 const MARGIN = 24;
 /** Of its height, with its arms open. */
 const WIDTH_OF_THE_AVATAR = 0.66;
