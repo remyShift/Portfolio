@@ -106,8 +106,9 @@ def _tape(name, side):
     count = 120
     high = (COLLAR - HEM) / count
     height = HEM + (np.arange(count) + 0.5) * high
-    centres = np.stack([np.full(count, 0.045), height, np.full(count, -0.034)], 1)
-    return _flat_boxes(name, "tape", boxes(centres, (0.15, high * 1.02, 0.06)), side)
+    centres = np.stack([np.full(count, 0.045), height, np.full(count, -0.054)], 1)
+    # Thick enough for the folds of the lining not to come through it.
+    return _flat_boxes(name, "tape", boxes(centres, (0.15, high * 1.02, 0.1)), side)
 
 
 def _flat_boxes(name, fabric, box, side):
