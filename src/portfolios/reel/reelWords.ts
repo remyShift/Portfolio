@@ -29,6 +29,8 @@ export type FrameWords = Frame &
     picture: string | null;
     /** Written on the film, as large as the frame, when there is no picture. */
     letters: string;
+    /** Who is drawn asleep on the letters: where it is, from `public/`. */
+    sleeper: string | null;
     /** Its months, as in a sentence. */
     dates: string;
     /** What a project is made of, on one line. */
@@ -38,7 +40,7 @@ export type FrameWords = Frame &
 
 export interface ReelWords {
   frames: [FrameWords, ...FrameWords[]];
-  /** Who sleeps on the reel. */
+  /** Who sleeps on the first frame. */
   volvic: string;
   controls: Words['controls'];
 }
@@ -63,6 +65,7 @@ export function reelWordsIn(locale: Locale, { today, availableFrom = AVAILABLE_F
       ...told,
       picture: pictureOf(frame),
       letters: lettersOf({ id: frame.id, title: told.title }, locale),
+      sleeper: frame.kind === 'opening' ? VOLVIC : null,
       dates: writePeriods(locale, periodsOf(frame)),
       stacks: frame.kind === 'project' ? nameStacks(PROJECTS[frame.id].stacks) : '',
       link: linkOf(frame, words),
@@ -95,6 +98,9 @@ function periodsOf(frame: Frame): Period[] {
   if (frame.kind === 'project') return [periodOf(frame.id)];
   return frame.kind === 'step' ? [periodNamed(frame.id)] : [];
 }
+
+/** The cat of Rémy, drawn for the film. */
+const VOLVIC = '/assets/img/reel/volvic.svg';
 
 /** The first slide of the talk, cut to the shape of a frame. */
 const STEP_PICTURES: Partial<Record<string, string>> = { talk: '/assets/img/reel/talk.jpg' };

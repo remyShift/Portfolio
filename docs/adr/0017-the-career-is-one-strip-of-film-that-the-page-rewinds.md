@@ -8,7 +8,7 @@ The film is wound by the computer rather than in a shader. For each row of point
 
 A button lets the film rewind by itself, by scrolling the page. It stops as soon as the visitor scrolls, touches the page or asks for a frame. The arrows go from frame to frame. A press on the frame in view, or its button, tells its story over the whole screen. A visitor who asked for less motion sees the film go straight from one frame to the next, without bending.
 
-Volvic, the cat of Rémy, sleeps on the upper reel. He is the model of the pile and of the convenience store (ADR 0012). The film lifts him as the reel fills, and turns under him.
+Volvic, the cat of Rémy, sleeps on the letters of the first frame. He is drawn flat for this film, in `public/assets/img/reel/volvic.svg`, and printed with them. `letterLayout.ts` leaves him the room.
 
 On the wheel it has a lilac seat, and with six portfolios the wheel has six seats, one for each. Its miniature is the first image of the page: the film between its two reels, at the same angle, so that the page takes its place when the camera goes in.
 
@@ -18,6 +18,8 @@ On the wheel it has a lilac seat, and with six portfolios the wheel has six seat
 - **A film as thin as a real one:** rejected. Fourteen frames would make a roll too thin to be seen filling or emptying.
 - **From the first step to today:** rejected. A visitor who leaves early has seen the latest projects.
 - **Photographs of the early years:** not there yet. The letters stand for them, and a picture can take their place later.
+- **The model of Volvic (ADR 0012) asleep on the upper reel:** tried, then removed on 1 January 2027. Rémy found that it was the cat of the other portfolios, put there, and not one of this world.
+- **Volvic on every frame that has letters:** rejected by Rémy the same day. The first frame is enough, with a better drawing.
 - **A tune, or videos on the film:** left out of the first version.
 
 ## Consequences

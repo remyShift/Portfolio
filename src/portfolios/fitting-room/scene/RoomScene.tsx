@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { type Object3D, PerspectiveCamera } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -9,10 +9,12 @@ import { useSceneArrival } from '@/scene/sceneArrival';
 import { useModel } from '@/scene/useModel';
 import { useReflections } from '@/scene/useReflections';
 import type { WordsOnScreen } from '../controls/wordsOnScreen';
+import { createSharpness } from '../sharpness';
 import type { Tour } from '../tour';
 import { createRoom } from './room';
 import { useOutfits } from './useOutfits';
 import { usePressedPictures } from './usePressedPictures';
+import { useVolvicAfloat } from './useVolvicAfloat';
 
 const SCENE_OPTIONS = {
   camera: { fov: 28, near: 1, far: 30, position: [0, 0, 12] as [number, number, number] },
@@ -68,10 +70,15 @@ function Avatar({ model, tour, wordsOnScreen }: AvatarProps) {
   }, [get]);
   const outfits = useOutfits(room);
   usePressedPictures(tour, room);
+  useVolvicAfloat(room);
   useSceneArrival();
 
-  useFrame(({ camera, size }, elapsed) => {
+  const [sharpness] = useState(() => createSharpness(window.devicePixelRatio));
+
+  useFrame(({ camera, size, viewport, setDpr }, elapsed) => {
     if (!(camera instanceof PerspectiveCamera)) return;
+    sharpness.follow(elapsed);
+    if (viewport.dpr > sharpness.ratio()) setDpr(sharpness.ratio());
     tour.advance(Math.min(elapsed, LONGEST_FRAME));
     outfits.prepare(tour.moment().place);
     room.show(tour.moment(), { camera, screen: size, topOfWords: wordsOnScreen.topOf });

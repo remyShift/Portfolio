@@ -12,6 +12,10 @@ The scene is drawn with React Three Fiber (ADR 0006). The avatar is made in Blen
 
 The folds are made before, and stay as they fell. Each garment fell on the body in the pose of its stop, so that its cloth hangs, gathers on a raised thigh and keeps its length, in place of being bent by force from a body that stands straight. The pose is then taken back from it, and the joints of the scene give it again. Two pictures hold what its points cannot: the shadow of its folds, and the way they face. The weight is added in the page: springs hold the hem of the top, the sleeves and the ends of the trousers, which trail behind the body, hang towards the ground when a leg is raised, and swell once gravity is off. The graphics card bends each garment from those five springs. The line of the scanner is a plane that cuts the materials of the two outfits, each on its side.
 
+Volvic, the cat of Rémy, floats by his legs, and wears the cap of each outfit, smaller: the line of the scanner changes it too, and he turns over without gravity. He is as true to life as the avatar, where the one of the pile is a drawing (ADR 0012): `models/avatar/volvic` melts round shapes into one skin, draws his coat hair by hair in one picture, and lets a few thousand hairs stand out of it. He has nine bones, for his tail, his paws and his head. He comes after the avatar, and nothing waits for him.
+
+The room is drawn with two dots for one of the page, on each side. `sharpness.ts` goes down to one and a half when the images come too slowly: on a phone, a fluid movement is worth more than fine dots.
+
 ## Considered Options
 
 - **The avatar in the clothes of a giant that the page climbs down:** kept, but as another portfolio (ADR 0016).
@@ -22,6 +26,7 @@ The folds are made before, and stay as they fell. Each garment fell on the body 
 - **A simulation of the cloth in the page:** rejected. Eight thousand points that push each other and the body would take a phone all the time it has for an image.
 - **All the outfits in one model:** rejected. It would be 4 MB compressed before the first image.
 - **A recording for the music:** rejected, as for the convenience store (ADR 0013). It weighs far more than notes, and its rights would have to be bought.
+- **The Volvic of the pile, laid in the room:** rejected. Rémy wants his cat in the style of each portfolio, and a smooth cat beside true fabrics looks like a mistake.
 
 ## Consequences
 

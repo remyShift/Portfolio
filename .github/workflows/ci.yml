@@ -45,6 +45,10 @@ jobs:
             node scripts/check-commit-attribution.mjs commits -1 HEAD
           fi
 
+      - name: Refuse two names that a Mac cannot tell apart
+        if: ${{ !cancelled() }}
+        run: node scripts/check-file-names.mjs
+
       - name: Lint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run lint

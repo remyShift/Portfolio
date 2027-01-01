@@ -1,12 +1,17 @@
 import type { CanvasTexture } from 'three';
 import { contextOf, paint, printTexture } from '@/scene/canvases';
+import { layLetters } from '../letterLayout';
 import { FRAME_HEIGHT } from '../winding';
 import { FILM_WIDTH } from './film';
 
+type Picture = CanvasImageSource & { width: number; height: number };
+
 /** What a frame of the film shows: a picture, or a few letters as large as the frame. */
 export type Print =
-  | { kind: 'picture'; image: CanvasImageSource & { width: number; height: number } }
-  | { kind: 'letters'; text: string; background: string; ink: string; families: string };
+  | { kind: 'picture'; image: Picture }
+  | { kind: 'letters'; text: string; background: string; ink: string; families: string; sleeper: Picture | null };
+
+export type LettersPrint = Extract<Print, { kind: 'letters' }>;
 
 const WIDTH = 1024;
 const HEIGHT = Math.round((WIDTH * FRAME_HEIGHT) / FILM_WIDTH);
@@ -35,24 +40,28 @@ export function printFrame(print: Print): CanvasTexture {
 }
 
 /** As large as it takes to cover the frame. A tall picture shows its top, where its title is. */
-function fillWithPicture(context: CanvasRenderingContext2D, image: Extract<Print, { kind: 'picture' }>['image']) {
+function fillWithPicture(context: CanvasRenderingContext2D, image: Picture) {
   const scale = Math.max(WINDOW.width / image.width, WINDOW.height / image.height);
   const [width, height] = [image.width * scale, image.height * scale];
   const x = WINDOW.x + (WINDOW.width - width) / 2;
   context.drawImage(image, x, WINDOW.y, width, height);
 }
 
-function fillWithLetters(canvas: HTMLCanvasElement, print: Extract<Print, { kind: 'letters' }>) {
+function fillWithLetters(canvas: HTMLCanvasElement, print: LettersPrint) {
   const context = contextOf(canvas);
-  paint(canvas, print.background);
-  context.fillStyle = print.ink;
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.font = `100px ${print.families}`;
-  const { width } = context.measureText(print.text);
-  const size = Math.min(100 * ((WINDOW.width * 0.86) / width), WINDOW.height * 0.62);
-  context.font = `${size}px ${print.families}`;
-  context.fillText(print.text, WIDTH / 2, HEIGHT / 2 + size * 0.04);
+  const { text, background, ink, families, sleeper } = print;
+  paint(canvas, background);
+  const measure = () => {
+    context.font = `100px ${families}`;
+    return { width: context.measureText(text).width, height: context.measureText('N').actualBoundingBoxAscent };
+  };
+  const place = layLetters({ text, hasSleeper: sleeper !== null, window: WINDOW, measure });
+  context.translate(WINDOW.x, WINDOW.y);
+  context.fillStyle = ink;
+  context.font = `${place.size}px ${families}`;
+  context.fillText(text, place.left, place.baseline);
+  const { x, y, width, height } = place.sleeper;
+  if (sleeper) context.drawImage(sleeper, x, y, width, height);
 }
 
 function punchHoles(canvas: HTMLCanvasElement) {
