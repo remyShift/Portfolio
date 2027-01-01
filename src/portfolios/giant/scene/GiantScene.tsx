@@ -9,10 +9,12 @@ import { useModel } from '@/scene/useModel';
 import { useReflections } from '@/scene/useReflections';
 import type { OnTheGiant } from '../controls/Spot';
 import type { GiantWords } from '../giantWords';
-import { GIANT_MODEL } from '../model';
+import { GIANT_AT_THE_COLLAR, REST_OF_THE_GIANT } from '../model';
+import type { Tour } from '../tour';
 import { createGiant } from './giant';
 import { createSunsetRoom } from './lights';
 import type { Lettering } from './prints';
+import { createRest } from './rest';
 import { useLettering } from './useLettering';
 import { usePrints } from './usePrints';
 
@@ -32,12 +34,11 @@ interface GiantSceneProps extends OnTheGiant {
 
 /** The giant, whose jacket opens and whose clothes go by as the page scrolls. */
 export default function GiantScene({ onFailure, ...visit }: GiantSceneProps) {
-  const model = useModel(GIANT_MODEL, onFailure);
-  const lettering = useLettering();
+  const collar = useModel(GIANT_AT_THE_COLLAR, onFailure);
   return (
     <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
       <Sunset />
-      {model && lettering && <Giant key={model.uuid} model={model} lettering={lettering} {...visit} />}
+      {collar && <Giant key={collar.uuid} collar={collar} onFailure={onFailure} {...visit} />}
     </SceneCanvas>
   );
 }
@@ -47,23 +48,26 @@ function Sunset() {
   return reflections && <primitive object={reflections} attach="environment" />;
 }
 
-interface GiantProps extends Omit<GiantSceneProps, 'onFailure'> {
-  model: Object3D;
-  lettering: Lettering;
+interface GiantProps extends GiantSceneProps {
+  collar: Object3D;
 }
 
-function Giant({ model, lettering, tour, spots, giant: words }: GiantProps) {
+function Giant({ collar, onFailure, tour, spots, giant: words }: GiantProps) {
   const get = useThree((state) => state.get);
   const invalidate = useThree((state) => state.invalidate);
   // Why once: another language only prints the same tags again.
-  const [giant] = useState(() => createGiant({ model, words }));
+  const [giant] = useState(() => createGiant({ collar, words }));
+  const rest = useModel(REST_OF_THE_GIANT, onFailure);
+  const lettering = useLettering();
   useEffect(() => () => giant.dispose(), [giant]);
   useEffect(() => tour.onChange(invalidate), [tour, invalidate]);
   useEffect(() => {
     // Why: the leather and the sunset were tuned with it. The neutral one of the other scenes greys the light.
     Object.assign(get().gl, { toneMapping: ACESFilmicToneMapping });
   }, [get]);
-  usePrints(giant, { words, lettering });
+  useEffect(() => {
+    tour.holdAtCollar(true);
+  }, [tour]);
   useSceneArrival();
 
   useFrame(({ camera, size }, elapsed) => {
@@ -73,5 +77,43 @@ function Giant({ model, lettering, tour, spots, giant: words }: GiantProps) {
     if (tour.isMoving()) invalidate();
   });
 
-  return <primitive object={giant.root} />;
+  return (
+    <>
+      <primitive object={giant.root} />
+      {rest && lettering && (
+        <Rest key={rest.uuid} giant={giant} model={rest} words={words} lettering={lettering} tour={tour} />
+      )}
+    </>
+  );
+}
+
+interface RestProps {
+  giant: ReturnType<typeof createGiant>;
+  model: Object3D;
+  words: GiantWords;
+  lettering: Lettering;
+  tour: Tour;
+}
+
+/** What the collar does not show, which joins him once it can be drawn without holding the page. */
+function Rest({ giant, model, words, lettering, tour }: RestProps) {
+  const get = useThree((state) => state.get);
+  const [rest] = useState(() => createRest({ model, words }));
+  usePrints(rest, { words, lettering });
+  useEffect(() => {
+    let isDiscarded = false;
+    const { gl, camera, scene } = get();
+    const join = () => {
+      if (isDiscarded) return;
+      giant.complete(rest);
+      tour.holdAtCollar(false);
+    };
+    // Why after a failure too: see `startDrawing`.
+    gl.compileAsync(rest.root, camera, scene).then(join, join);
+    return () => {
+      isDiscarded = true;
+      rest.dispose();
+    };
+  }, [get, giant, rest, tour]);
+  return null;
 }

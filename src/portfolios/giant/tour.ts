@@ -22,6 +22,8 @@ export interface Tour extends Omit<Itinerary<Stop>, 'place' | 'scrolledPlace' | 
   /** The tag or the patch that the visitor points at, which comes towards them. */
   lifted: () => string | null;
   lift: (hung: string | null) => void;
+  /** Keeps the visitor at the collar, until all that he wears further down has come. */
+  holdAtCollar: (isHeld: boolean) => void;
   /** Lets some seconds go by. */
   advance: (elapsed: number) => void;
   /** Whether the next image differs from this one. */
@@ -39,35 +41,49 @@ export function createTour({ line }: Pick<Descent, 'line'>): Tour {
   let place = itinerary.place();
   let swinging = AT_REST;
   let [time, arrived] = [0, 0];
-  let lifted: string | null = null;
+  let isHeld = false;
+  const destination = () => (isHeld ? 0 : itinerary.place());
 
   return {
     ...itinerary,
+    ...createFinger(changes.tell),
     startAt: (scrolled) => {
       itinerary.startAt(scrolled);
-      place = itinerary.place();
+      place = destination();
+    },
+    holdAtCollar: (asked) => {
+      isHeld = asked;
+      if (isHeld) place = 0;
+      changes.tell();
     },
     moment: () => ({ place, swing: swinging.angle, time, arrived }),
     advance: (elapsed) => {
       if (prefersLessMotion()) {
-        place = itinerary.place();
+        place = destination();
         swinging = AT_REST;
         arrived = 1;
         return;
       }
       if (elapsed <= 0) return;
       const was = place;
-      place = approach(place, itinerary.place(), elapsed);
+      place = approach(place, destination(), elapsed);
       swinging = swingAfter(swinging, elapsed, (place - was) / elapsed);
       time += elapsed;
-      arrived = Math.min(arrived + elapsed / SECONDS_TO_ARRIVE, 1);
-    },
-    lifted: () => lifted,
-    lift: (hung) => {
-      lifted = hung;
-      changes.tell();
+      if (!isHeld) arrived = Math.min(arrived + elapsed / SECONDS_TO_ARRIVE, 1);
     },
     isMoving: () => !prefersLessMotion(),
     onChange: changes.listen,
+  };
+}
+
+/** What the visitor points at. */
+function createFinger(tellChange: () => void): Pick<Tour, 'lifted' | 'lift'> {
+  let lifted: string | null = null;
+  return {
+    lifted: () => lifted,
+    lift: (hung) => {
+      lifted = hung;
+      tellChange();
+    },
   };
 }

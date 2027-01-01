@@ -40,6 +40,7 @@ export function createVisitors(model: Object3D) {
       volvic.rotation.set(0, falling.face, falling.tilt);
       police.show(moment, screen);
     },
+    carry: police.carry,
     dispose: police.dispose,
   };
 }
@@ -57,12 +58,18 @@ function createPolice(model: Object3D) {
   const beacons = new MeshStandardMaterial({ color: '#2f6bff', emissive: '#2f7dff', roughness: 0.3 });
   const lit = group.getObjectByName('Beacons');
   if (lit instanceof Mesh) lit.material = beacons;
-  const [beam, light] = [createBeam(), createLight()];
-  group.add(rotor, beam, light, light.target);
+  const beam = createBeam();
+  group.add(rotor, beam);
   group.rotation.order = 'YXZ';
 
   return {
     group,
+    /** Takes the searchlight on board. Why not at once: it would leave the scene where it waits, and prepare every shader again. */
+    carry: (light: SpotLight) => {
+      light.position.set(...LAMP);
+      light.target.position.set(LAMP[0], LAMP[1], LAMP[2] + 1);
+      group.add(light, light.target);
+    },
     show: (moment: Pick<Moment, 'place' | 'time' | 'arrived'>, screen: Screen) => {
       const { turn, ...flight } = helicopterAt(moment, screen);
       const { time } = moment;
@@ -74,7 +81,7 @@ function createPolice(model: Object3D) {
     },
     dispose: () => {
       for (const { geometry, material } of [blur, beam]) [geometry, material].forEach((used) => used.dispose());
-      [beacons, light].forEach((used) => used.dispose());
+      beacons.dispose();
     },
   };
 }
@@ -115,9 +122,10 @@ function createBeam() {
   return beam;
 }
 
-function createLight() {
+/** The light of the helicopter. It waits far over him: a light that comes late would prepare every shader again. */
+export function createSearchlight() {
   const light = new SpotLight('#fff1d6', 9, 0, 0.16, 0.7);
-  light.position.set(...LAMP);
-  light.target.position.set(LAMP[0], LAMP[1], LAMP[2] + 1);
+  light.position.y = 50;
+  light.target.position.y = 51;
   return light;
 }
