@@ -159,13 +159,15 @@ describe('the clothes of the avatar', () => {
     expect(relief('Top')).not.toBe(relief('Trousers'));
   });
 
-  it('let nothing of the legs or the arms through the top as they bend', () => {
+  it('let nothing through as he bends: a leg under the top, a heel under the trousers', () => {
     const { bring, wearAt, stuffOf } = setUp();
 
     bring(...STOPS_WITH_OUTFIT);
     wearAt('kicksfolio');
+    const [top, trousers] = [stuffOf('Top'), stuffOf('Trousers')];
 
-    expect(stuffOf('Top')).toMatchObject({ polygonOffset: true });
-    expect(stuffOf('Trousers')).toMatchObject({ polygonOffset: false });
+    expect([top, trousers]).toMatchObject([{ polygonOffset: true }, { polygonOffset: true }]);
+    expect(trousers?.polygonOffsetUnits).toBeLessThan(0);
+    expect(top?.polygonOffsetUnits).toBeLessThan(trousers?.polygonOffsetUnits ?? -Infinity);
   });
 });

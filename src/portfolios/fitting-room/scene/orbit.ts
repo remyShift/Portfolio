@@ -19,10 +19,14 @@ export interface Orbiting {
 const BESIDE = 1.22;
 const FROM_ONE_TO_THE_NEXT = 1.12;
 const RADIUS = { wide: 3.65, deep: 2.7 };
+// Behind the avatar, so that its arms do not cut through what stands beside it.
+const MIDDLE_OF_RING = -1.2;
 // Half of the widest picture, and a little air.
 const HALF_A_PICTURE = 1.5;
 // How far a project goes from its place without gravity, and how much it turns over.
-const ASTRAY = { y: 0.6, tip: 0.5, roll: 0.6 };
+const ASTRAY = { y: 0.6, tip: 0.3, roll: 0.6 };
+/** How far back a project goes without gravity: the arms and the legs of the avatar would cut through it. */
+const OUT_OF_REACH = 1.5;
 
 /** The projects go around on a ring that leans: high behind the avatar, and under its feet in front, never over it. */
 export function orbitAt(project: number, { place, floating, adrift }: Moment, halfWidth: number): Orbiting {
@@ -35,7 +39,7 @@ export function orbitAt(project: number, { place, floating, adrift }: Moment, ha
   return {
     x: side * reach,
     y: 0.7 + height + 0.1 * Math.sin(floating * 0.7 + project * 2.1) + ASTRAY.y * astray(0.5),
-    z: front * RADIUS.deep - 0.5,
+    z: front * RADIUS.deep + MIDDLE_OF_RING - OUT_OF_REACH * adrift,
     turn: -0.24 * side,
     tip: ASTRAY.tip * astray(0.43),
     roll: 0.04 * Math.sin(floating * 0.45 + project * 3) + ASTRAY.roll * astray(0.31),

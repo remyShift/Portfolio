@@ -24,7 +24,7 @@ Rémy and the clothes of the fitting room (ADR 0019). `avatar.blend` holds his b
 
 - **The parts, by their names**: `Skin`, `Features` (the eyes, the brows and the hair), `Top`, `Trousers`, `Cap` and `Sneakers`. `scene/skin.ts` and `scene/wardrobeOnBody.ts` ask for them. A file of `outfits/` has the last four only.
 - **The joints, by their names and their places**: those of the `Joints` armature are those of `scene/skeleton.ts`, and a test holds them together. Each point says how much it follows each of them, four at most.
-- **Each garment fell in the pose of its stop**, those of `scene/poses.ts`, then the pose was taken back from it: it looks odd in Blender, and right once the scene poses it. A pose that changes asks for its clothes to fall again.
+- **Each garment fell in the pose of its stop**, those of `scene/poses.ts`, then the pose was taken back from it: it looks odd in Blender, and right once the scene poses it. A pose that changes asks for its clothes to fall again. `poses.json` keeps the poses they fell in, and a test compares the two.
 - **No skin under the clothes**: it would come through as they bend. What a garment leaves bare has to be there, so a tank top would need the shoulders back.
 - **A garment has two pictures**: its colours, darker where a fold hides the light, and the way its folds and its fabric face. Nothing of it is drawn by the page.
 - **The arms have their own picture**: both unrolled, the left one then the right one, with the tattoos in the colour of the skin.

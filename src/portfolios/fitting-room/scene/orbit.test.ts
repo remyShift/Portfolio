@@ -11,10 +11,15 @@ const at = (place: number, project = 0, halfWidth = WIDE) =>
 describe('the projects around the avatar', () => {
   it.each(PROJECTS_FROM_THE_LATEST)('come beside the avatar at their stop: %s', (project) => {
     const { x, z, size } = at(STOPS.indexOf(project), PROJECTS_FROM_THE_LATEST.indexOf(project));
+    const nextOne = at(STOPS.indexOf(project), PROJECTS_FROM_THE_LATEST.indexOf(project) + 1);
 
     expect(size).toBe(1);
     expect(x).toBeGreaterThan(3);
-    expect(z).toBeGreaterThan(0);
+    expect(z).toBeGreaterThan(nextOne.z);
+  });
+
+  it('stand behind the arms of the avatar, which would cut through them', () => {
+    expect(at(1).z).toBeLessThan(0);
   });
 
   it('leave the first name alone at the start, then come from behind the avatar', () => {
@@ -56,5 +61,16 @@ describe('the projects around the avatar', () => {
     expect(Math.abs(kasten!.roll)).toBeGreaterThan(0.2);
     expect(kasten!.roll).not.toBeCloseTo(next!.roll, 1);
     expect(kasten!.x).toBe(at(1).x);
+  });
+
+  it('go behind the avatar without gravity, whose arms would cut through them, and not through each other', () => {
+    const depths = [...PROJECTS_FROM_THE_LATEST.keys()]
+      .map((project) => orbitAt(project, { place: 1, floating: 0, adrift: 1 }, WIDE))
+      .filter(({ size }) => size > 0)
+      .map(({ z }) => z)
+      .toSorted((one, other) => other - one);
+
+    expect(depths[0]).toBeLessThan(-1.5);
+    for (const [index, depth] of depths.slice(1).entries()) expect(depths[index]! - depth).toBeGreaterThan(0.6);
   });
 });
