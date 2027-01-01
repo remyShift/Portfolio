@@ -28,18 +28,23 @@ MODEL = HERE.parents[1] / "public/models/giant.glb"
 FONTS = Path(bpy.utils.system_resource("DATAFILES")) / "fonts"
 # In units of the scene.
 REACH_OF_THE_SHADE = 0.9
+# How dark the city gets: this shade is as large as his clothes, and would put all of its streets in the dark.
+IN_THE_STREETS = 0.55
+BEFORE_THEIR_PLACE = {"Hill": 20, "Tower": 40, "Name": 60}
 
 
 def fabrics():
     """How each fabric is painted, how it shines, and the fine relief that repeats on it."""
-    grain, knit, twill = prints.grain(), prints.knit(), prints.twill()
+    grain, knit, twill, weave = prints.grain(), prints.knit(), prints.twill(), prints.weave()
     worn_leather = {"Roughness": 0.5, "Coat Weight": 0.18, "Coat Roughness": 0.4}
     metal = {"Metallic": 0.85, "Roughness": 0.32}
     return {
         "leather": {"image": prints.leather(), "relief": (grain, (7, 10.5)), **worn_leather},
         "sleeve": {"image": prints.sleeve(), "relief": (grain, (6.5, 9.5)), **worn_leather},
         "hood": {"image": prints.hood(), "relief": (grain, (10, 5)), **worn_leather},
-        "lining": {"image": prints.lining(), "Roughness": 0.42},
+        "lining": {"image": prints.lining(), "relief": (weave, (16, 16)), "Roughness": 0.94},
+        "facing": {"image": prints.facing(), "relief": (grain, (0.7, 10.5)), **worn_leather},
+        "welt": {"colour": "#1b1b1d", "relief": (grain, (1, 4)), **worn_leather},
         "tape": {"colour": "#0b0b0d", "Roughness": 0.9},
         "metal": {"colour": "#e4e8ee", **metal},
         "signs": {"image": prints.signs(), "cut": True, "Roughness": 0.36, "Metallic": 0.4},
@@ -47,7 +52,7 @@ def fabrics():
         "badge": {"image": prints.badge(FONTS), "cut": True, "relief": (twill, (9, 9)), "Roughness": 0.9},
         "plaid": {"image": prints.plaid(), "relief": (twill, (28, 10)), "Roughness": 0.92},
         "skin": {"colour": "#e0a88c", "Roughness": 0.6},
-        "denim": {"image": flowers.denim(), "relief": (twill, (72, 40)), "Roughness": 0.92},
+        "denim": {"image": flowers.denim(), "relief": (twill, (40, 24)), "Roughness": 0.92},
         "upper": {"image": prints.upper(), "relief": (knit, (18, 18)), "Roughness": 0.88},
         "sole": {"image": prints.sole(), "Roughness": 0.55},
         "laces": {"colour": "#1d1e24", "relief": (knit, (4, 12)), "Roughness": 0.95},
@@ -74,7 +79,8 @@ def clothes(drapes):
     pieces = [piece for side, (grid, places) in sides.items() for piece in jacket.side_pieces(side, grid, places)]
     pieces.append(jacket.signs(*sides[-1]))
     pieces += [once(f"sleeve{side}", lambda side=side: jacket.sleeve(side)) for side in (-1, 1)]
-    pieces += [jacket.hood(), *once("hoodie", hoodie.hoodie), hoodie.plaid_hood(), hoodie.neck()]
+    pieces += [jacket.hand(side) for side in (-1, 1)]
+    pieces += [*once("hood", jacket.hood), *once("hoodie", hoodie.hoodie), hoodie.plaid_hood(), hoodie.neck()]
     return [*pieces, once("jeans", jeans), *shoes.shoes(), *city.city()]
 
 
@@ -131,7 +137,8 @@ def add_shade(made, piece):
     colours = made.data.color_attributes["shade"].data
     colours.foreach_get("color", shade)
     # Why not down to black: some light always comes back from the ground and the sky.
-    shade = 0.12 + 0.88 * shade
+    darkest = 0.12 if piece.colours is None else IN_THE_STREETS
+    shade = darkest + (1 - darkest) * shade
     colours.foreach_set("color", shade if painted is None else shade * painted)
 
 
@@ -153,7 +160,7 @@ def material_of(name, look):
     if "relief" in look:
         image, repeats = look["relief"]
         _add_relief(nodes, links, _texture(nodes, _name_of(image), image, "Non-Color"), repeats)
-    material.use_backface_culling = name in ("leather", "lining", "signs", "jersey")
+    material.use_backface_culling = name in ("leather", "lining", "facing", "signs", "jersey")
     return material
 
 
@@ -203,9 +210,16 @@ def main():
     for piece in pieces:
         made[piece.name].data.materials.append(materials[piece.fabric])
         made[piece.name].hide_render = not piece.shaded and piece.name != "Ground"
+    # Why: the site puts them in their place. Until then they stand in the middle of him, in the dark.
+    for start, away in BEFORE_THEIR_PLACE.items():
+        for name in made:
+            if name.startswith(start):
+                made[name].location.x = away
     for piece in pieces:
         if piece.shaded:
             add_shade(made[piece.name], piece)
+    for shaded in made.values():
+        shaded.location.x = 0
     write(MODEL)
 
 
@@ -216,7 +230,7 @@ def write(path):
         # Everything here has y up already.
         export_yup=False,
         export_image_format="WEBP",
-        export_image_quality=82,
+        export_image_quality=75,
         export_vertex_color="ACTIVE",
         export_all_vertex_colors=False,
         export_active_vertex_color_when_no_material=False,

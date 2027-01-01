@@ -28,7 +28,7 @@ def hoodie():
     front = np.abs(s[0]) < 2.6
     points, on_fabric = fallen[:, front], np.stack([s[:, front], y[:, front]], -1)
     places = (on_fabric - [-3, HEM]) / [6, TOP - HEM]
-    return [grid_piece("Hoodie", "jersey", points, places=places, rounded=1, kept=0.75), _badge(points, on_fabric)]
+    return [grid_piece("Hoodie", "jersey", points, places=places, rounded=1, kept=0.55), _badge(points, on_fabric)]
 
 
 def _badge(points, on_fabric):

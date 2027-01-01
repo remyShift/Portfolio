@@ -10,12 +10,13 @@ interface Place {
 }
 
 const HILL: Record<'wide' | 'upright', Place> = {
-  wide: { x: -2.85, z: -1.9, size: 1.05 },
-  upright: { x: -1.02, z: 3.05, size: 0.62 },
+  wide: { x: -2.72, z: -1.7, size: 1.35 },
+  upright: { x: -0.95, z: 3, size: 0.74 },
 };
-const TOWERS: typeof HILL = { wide: { x: 2.98, z: -1.9, size: 1.15 }, upright: { x: 1.3, z: 2.75, size: 0.68 } };
+const TOWERS: typeof HILL = { wide: { x: 2.8, z: -1.7, size: 1.3 }, upright: { x: 1.32, z: 2.7, size: 0.8 } };
+const NAME: typeof HILL = { wide: { x: -1.68, z: 2, size: 0.66 }, upright: { x: 0.1, z: 3.72, size: 0.92 } };
 
-const PANEL = /^(Left|Right)(Side|Lining|Teeth|Tape)$/;
+const PANEL = /^(Left|Right)(Side|Lining|Facing|Pocket|Welt|Teeth|Tape)$/;
 /** What lies flat, or under something else, and throws no shadow that anyone sees. */
 const WITHOUT_SHADOW = /^(Ground|Rivers|Hoodie|Badge|Neck|Signs|LeftTeeth|RightTeeth)$/;
 
@@ -42,6 +43,7 @@ export function createOutfit(root: Object3D) {
       const screen = onAPhone ? 'upright' : 'wide';
       for (const part of root.children) {
         if (part.name === 'Hill') stand(part, HILL[screen]);
+        if (part.name === 'Name') stand(part, NAME[screen]);
         if (part.name.startsWith('Tower')) stand(part, TOWERS[screen]);
         if (part.name.startsWith('Wide')) part.visible = screen === 'wide';
         if (part.name.startsWith('Upright')) part.visible = screen === 'upright';
