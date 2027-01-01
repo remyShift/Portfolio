@@ -58,7 +58,7 @@ export function volvicNow(swing: Swing): Record<VolvicPart, string> {
 }
 
 // Flat, half of the rope would stay along the top of the screen, and its shadow over the answer.
-const ALMOST_FLAT = 20;
+const ALMOST_FLAT = 70;
 
 /** The style of the rope. It fades as it gets flat. */
 export function hangNow(swing: Swing) {

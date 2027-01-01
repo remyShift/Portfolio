@@ -22,6 +22,7 @@ export function useSwing(swing: Swing, page: SwingingPage) {
   useMotionPreference(swing);
   useScrolledTour(swing, page);
   // Why: before the first image, or a page that opens further down would show its start for an instant.
+  useLayoutEffect(() => followScreen(swing), [swing]);
   useLayoutEffect(() => {
     if (stageRef.current) drawSwing(stageRef.current, swing);
   }, [swing, stageRef]);
@@ -30,6 +31,14 @@ export function useSwing(swing: Swing, page: SwingingPage) {
     const stage = stageRef.current;
     return stage ? keepSwinging(swing, stage) : undefined;
   }, [swing, stageRef]);
+}
+
+/** Tells the rope the size of the screen, now and each time it changes. Returns what stops it. */
+function followScreen(swing: Swing): () => void {
+  const tell = () => swing.suit({ width: window.innerWidth, height: window.innerHeight });
+  tell();
+  window.addEventListener('resize', tell);
+  return () => window.removeEventListener('resize', tell);
 }
 
 /** Draws image after image while the rope moves, and again when something stirs it. Returns what stops it. */

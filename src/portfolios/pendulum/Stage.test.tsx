@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { drawSwing } from './drawSwing';
+import { WIDEST } from './freeSwing';
 import { scrollToStop } from './pageScroll';
 import { pendulumWordsIn } from './pendulumWords';
 import { LAST_STOP } from './questions';
@@ -74,6 +75,15 @@ describe('the stage of the pendulum', () => {
     swing.startAt((scrollToStop(1) + scrollToStop(2)) / 2);
     drawSwing(container, swing);
     expect(rope).toBeVisible();
+  });
+
+  it('keeps the tile solid as far as a hand can take it', () => {
+    const { swing, container } = openStage();
+    swing.grab();
+    swing.dragTo(WIDEST);
+    drawSwing(container, swing);
+
+    expect(Number(container.querySelector<HTMLElement>('[data-rope]')?.style.opacity)).toBeGreaterThan(0.9);
   });
 
   it('gives its tile to a hand on the home page only, so that a swipe scrolls the page anywhere else', () => {

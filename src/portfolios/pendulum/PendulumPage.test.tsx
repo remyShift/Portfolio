@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import LanguageProvider from '@/language/LanguageProvider';
@@ -114,6 +114,19 @@ describe('the page of the pendulum', () => {
     await user.click(screen.getByRole('button', { name: chosen?.question ?? '' }));
 
     expect(screen.getByRole('heading', { name: chosen?.answer ?? '' })).toHaveFocus();
+  });
+
+  it('swings wide on a screen that is wide, from its first move', () => {
+    vi.useFakeTimers();
+    const { container } = render(page);
+    const rope = container.querySelector<HTMLElement>('[data-rope]');
+    const angles = Array.from({ length: 60 }, () => {
+      act(() => vi.advanceTimersByTime(16));
+      return Number.parseFloat(rope?.style.transform.slice('rotate('.length) ?? '');
+    });
+    vi.useRealTimers();
+
+    expect(Math.max(...angles)).toBeGreaterThan(1.1);
   });
 
   it('says that it is drawn, for the wheel to leave', async () => {

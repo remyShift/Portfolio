@@ -15,12 +15,34 @@ function anglesDuring(seconds: number, swing: Swing): number[] {
   });
 }
 
+/** How long each passage further than this angle lasts, in seconds, on either side. */
+function lengthsAbove(angle: number, angles: number[]): number[] {
+  const sides = angles.map((at) => (Math.abs(at) > angle ? '#' : ' ')).join('');
+  // The last one is cut by the end.
+  const passages = sides.trim().split(/ +/).slice(0, -1);
+  return passages.map((passage) => passage.length * IMAGE);
+}
+
 describe('the rope on the home page', () => {
   it('swings by itself to both sides', () => {
     const angles = anglesDuring(5, createSwing(LAST_STOP));
 
     expect(Math.min(...angles)).toBeLessThan(-0.5);
     expect(Math.max(...angles)).toBeGreaterThan(0.5);
+  });
+
+  it.each([
+    // The widest phrase needs this angle, measured on the page, for nothing of it to be under the rope or the tile.
+    { screen: 'a wide screen', size: { width: 1440, height: 810 }, uncovering: 1.03 },
+    { screen: 'a phone', size: { width: 390, height: 664 }, uncovering: 0.59 },
+  ])('leaves each phrase uncovered long enough to be read, on $screen', ({ size, uncovering }) => {
+    const swing = createSwing(LAST_STOP);
+    swing.suit(size);
+
+    const passes = lengthsAbove(uncovering, anglesDuring(20, swing));
+
+    expect(passes.length).toBeGreaterThan(5);
+    expect(Math.min(...passes)).toBeGreaterThan(0.55);
   });
 
   it('lets a hand take it, and stays where the hand puts it', () => {
