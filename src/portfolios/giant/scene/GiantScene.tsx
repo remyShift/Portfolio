@@ -101,7 +101,7 @@ interface RestProps {
 function Rest({ giant, model, words, lettering, tour }: RestProps) {
   const get = useThree((state) => state.get);
   const [rest] = useState(() => createRest({ model, words }));
-  usePrints(rest, { words, lettering });
+  usePrints(rest, { words, lettering, onSent: tour.callVisitors });
   useEffect(() => {
     const visit = new AbortController();
     const { signal } = visit;

@@ -14,7 +14,7 @@ export interface Flight {
   size: number;
 }
 
-type When = Pick<Moment, 'place' | 'time' | 'arrived'>;
+type When = Pick<Moment, 'place' | 'time' | 'arrived' | 'flying' | 'round'>;
 
 const LAST_PROJECT = PROJECTS_FROM_THE_LATEST.length;
 
@@ -79,11 +79,11 @@ export function helicopterAt(when: When, screen: Screen): Flight & { turn: numbe
 }
 
 /** Its nose towards him. Lower than his collar, it only comes back from behind. */
-function policeAroundHim({ place, time, arrived }: When, screen: Screen) {
+function policeAroundHim({ place, time, arrived, flying }: When, screen: Screen) {
   const { height, tall } = frameAt(place, screen);
   const edge = (tall * screen.aspect) / 2;
   const size = Math.min(tall * 0.3, edge * 0.85);
-  const angle = FIRST_SEEN + time * A_SECOND;
+  const angle = FIRST_SEEN + flying * A_SECOND;
   const round = Math.sin(angle) * Math.max(HIS_SHOULDERS + size / 2, edge * 0.8);
   const x = round - wayLeft(arrived) * (edge + size * 2);
   const z = Math.cos(angle) * ROUND;

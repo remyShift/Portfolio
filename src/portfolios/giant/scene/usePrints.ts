@@ -6,35 +6,36 @@ import { useThree } from '@react-three/fiber';
 import type { GiantWords } from '../giantWords';
 import { type Lettering, printNote, printPatch, printTag } from './prints';
 import type { createRest } from './rest';
+import { sendTextures } from './sendTextures';
 
 interface Printed {
   words: GiantWords;
   lettering: Lettering;
+  /** Once every picture is printed, and sent to the graphics card. It must stay the same one. */
+  onSent: () => void;
 }
 
 /** In pixels: as wide as a tag is printed. */
 const PICTURE_WIDTH = 860;
 
 /** Prints the tags, the patches and the note in the language of the visitor, and again when it changes. */
-export function usePrints(rest: ReturnType<typeof createRest>, { words, lettering }: Printed) {
-  const invalidate = useThree((state) => state.invalidate);
+export function usePrints(rest: ReturnType<typeof createRest>, { words, lettering, onSent }: Printed) {
+  const get = useThree((state) => state.get);
 
   useEffect(() => {
-    let isDiscarded = false;
+    const printing = new AbortController();
+    const { signal } = printing;
+    const { gl, invalidate } = get();
     const { tags, patches, note } = rest;
-    words.jacket.tags.forEach((tag, number) => {
+    const pictures = words.jacket.tags.map(async (tag, number) => {
       const card = tags.all[number];
       card?.print(printTag(tag, lettering));
       if (!tag.image) return;
-      loadPicture(tag.image).then(
-        (picture) => {
-          if (isDiscarded) return;
-          card?.print(printTag(tag, lettering, picture));
-          invalidate();
-        },
-        // Why: a tag without its picture still says what the project is.
-        () => undefined,
-      );
+      // Why not a failure: a tag without its picture still says what the project is.
+      const picture = await loadPicture(tag.image).catch(() => null);
+      if (!picture || signal.aborted) return;
+      card?.print(printTag(tag, lettering, picture));
+      invalidate();
     });
     words.jeans.patches.forEach((patch, number) => {
       // One row out of two, on the other leg each time.
@@ -43,10 +44,11 @@ export function usePrints(rest: ReturnType<typeof createRest>, { words, letterin
     });
     note.print(printNote(words.sneakers, lettering));
     invalidate();
-    return () => {
-      isDiscarded = true;
-    };
-  }, [rest, words, lettering, invalidate]);
+    Promise.all(pictures)
+      .then(() => sendTextures(rest.root, { gl, signal }))
+      .then(() => signal.aborted || onSent());
+    return () => printing.abort();
+  }, [rest, words, lettering, onSent, get]);
 }
 
 async function loadPicture(file: string): Promise<HTMLImageElement> {
