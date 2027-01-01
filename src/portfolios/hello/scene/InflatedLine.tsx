@@ -9,12 +9,13 @@ import type { Ball, Visit } from '../visit';
 import { createTube } from './tube';
 import { useFinger } from './useFinger';
 import { createVinyl } from './vinyl';
+import { scrolledOnWall } from './wall';
 
 // Why: the first image after a rest counts all the time spent without drawing.
 const LONGEST_FRAME = 1 / 20;
 
 /** The line full of air, which draws what the visit asks for. */
-export default function InflatedLine({ visit, look }: { visit: Visit; look: Look['line'] }) {
+export default function InflatedLine({ visit, look }: { visit: Visit; look: Look }) {
   const invalidate = useThree((state) => state.invalidate);
   const { tube, ball, vinyl } = useTube();
   useEffect(() => visit.onChange(invalidate), [visit, invalidate]);
@@ -34,7 +35,9 @@ export default function InflatedLine({ visit, look }: { visit: Visit; look: Look
     invalidate();
   }, [vinyl, look, invalidate]);
 
-  useFrame(({ viewport }, elapsed) => {
+  useFrame((state, elapsed) => {
+    const { viewport } = state;
+    vinyl.scrollTo(scrolledOnWall(state));
     const step = Math.min(elapsed, LONGEST_FRAME);
     visit.advance(step);
     const line = visit.line(viewport);

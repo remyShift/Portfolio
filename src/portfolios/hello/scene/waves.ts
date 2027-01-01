@@ -1,12 +1,13 @@
-import { Color, MeshPhysicalMaterial, type WebGLProgramParametersWithUniforms } from 'three';
+import { MeshPhysicalMaterial, type WebGLProgramParametersWithUniforms } from 'three';
 import type { Look } from '../looks';
+import { paintOf } from './wall';
 
 /**
  * The wall at a point: how high the vinyl is there, how far the closest weld is, and how far the point is inside its wave,
  * from 0 at the weld to 1 in the middle. `band` counts the waves from the bottom, with its slopes: a weld runs wherever it
  * falls on a whole number and a half.
  */
-const WAVES = /* glsl */ `
+export const WAVES = /* glsl */ `
 uniform float scrolled;
 varying vec2 onTheWall;
 
@@ -56,14 +57,19 @@ vec3 vinyl(vec2 p) {
   height += .007 * exp(-pow((distance - flatWeld * .55) / .008, 2.));
   return vec3(height, distance, inside);
 }
+
+/** Darker and deeper beside a weld. */
+vec3 paintAt(float inside, vec3 colour) {
+  float light = smoothstep(0., .55, inside);
+  vec3 shaded = colour * mix(.66, 1., light);
+  return mix(shaded * shaded * 1.05, shaded, .55 + .45 * light);
+}
 `;
 
 const COLOUR = /* glsl */ `
 vec2 spot = onTheWall - vec2(0., scrolled);
 vec3 here = vinyl(spot);
-float light = smoothstep(0., .55, here.z);
-diffuseColor.rgb *= mix(vec3(.66), vec3(1.), light);
-diffuseColor.rgb = mix(diffuseColor.rgb * diffuseColor.rgb * 1.05, diffuseColor.rgb, .55 + .45 * light);
+diffuseColor.rgb = paintAt(here.z, diffuseColor.rgb);
 `;
 
 const ROUGHNESS = /* glsl */ `
@@ -83,9 +89,6 @@ const NORMAL = /* glsl */ `
 }
 `;
 
-// Rémy found the plain colour too bright behind the line.
-const DIMMED = 0.6;
-
 /** Inflated waves of vinyl, welded along their edges and worked out at each pixel: no image, so nothing repeats. */
 export function createWaves() {
   const scrolled = { value: 0 };
@@ -100,8 +103,7 @@ export function createWaves() {
   };
   return {
     material,
-    paint: ({ color, ...matter }: Look['wall']) =>
-      material.setValues({ ...matter, color: new Color(color).multiplyScalar(DIMMED) }),
+    paint: ({ color, ...matter }: Look['wall']) => material.setValues({ ...matter, color: paintOf(color) }),
     /** In the units of the scene: the waves go up with the page. */
     scrollTo: (distance: number) => {
       scrolled.value = distance;

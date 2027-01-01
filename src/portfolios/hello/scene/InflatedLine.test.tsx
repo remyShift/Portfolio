@@ -1,7 +1,7 @@
 import { create } from '@react-three/test-renderer';
 import { fireEvent } from '@testing-library/react';
-import type { InstancedMesh, Mesh } from 'three';
-import { describe, expect, it } from 'vitest';
+import type { InstancedMesh, Material, Mesh } from 'three';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { LOOKS } from '../looks';
 import { createVisit } from '../visit';
@@ -17,7 +17,7 @@ function meshOf(drawn: Drawing, name: string): Mesh {
 
 /** Once its word is written, and before it is erased. */
 async function drawWord(visit = createVisit('fr')) {
-  const drawn = await create(<InflatedLine visit={visit} look={LOOKS.silver.line} />);
+  const drawn = await create(<InflatedLine visit={visit} look={LOOKS.silver} />);
   await drawn.advanceFrames(2.3 * IMAGES_IN_A_SECOND, 1 / IMAGES_IN_A_SECOND);
   const { position } = meshOf(drawn, 'skin').geometry.attributes;
   return { drawn, places: () => [...position!.array] };
@@ -33,8 +33,10 @@ function pointAtTheMiddleOfTheWord() {
 }
 
 describe('the inflated line', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it('writes its word as the images go by, then erases it', async () => {
-    const drawn = await create(<InflatedLine visit={createVisit('fr')} look={LOOKS.silver.line} />);
+    const drawn = await create(<InflatedLine visit={createVisit('fr')} look={LOOKS.silver} />);
     const letGo = (seconds: number) =>
       drawn.advanceFrames(Math.round(seconds * IMAGES_IN_A_SECOND), 1 / IMAGES_IN_A_SECOND);
     const ends = meshOf(drawn, 'ends') as InstancedMesh;
@@ -75,7 +77,7 @@ describe('the inflated line', () => {
 
   it('lets the waves show through a bubble, but not the other side of the bubble', async () => {
     const visit = createVisit('fr');
-    const drawn = await create(<InflatedLine visit={visit} look={LOOKS.bubble.line} />);
+    const drawn = await create(<InflatedLine visit={visit} look={LOOKS.bubble} />);
     const skin = meshOf(drawn, 'skin');
     const [front] = skin.children as [Mesh];
 
@@ -85,13 +87,27 @@ describe('the inflated line', () => {
     expect(front.renderOrder).toBeLessThan(skin.renderOrder);
     expect(front.material).toMatchObject({ colorWrite: false, visible: true });
 
-    await drawn.update(<InflatedLine visit={visit} look={LOOKS.silver.line} />);
+    await drawn.update(<InflatedLine visit={visit} look={LOOKS.silver} />);
     expect(front.material).toMatchObject({ visible: false });
+  });
+
+  it('bends the waves behind it when it is glass, and follows them as the page scrolls', async () => {
+    const visit = createVisit('fr');
+    const drawn = await create(<InflatedLine visit={visit} look={LOOKS.glass} />);
+    const { uniforms } = (meshOf(drawn, 'skin').material as Material).userData;
+    vi.stubGlobal('scrollY', window.innerHeight);
+    await drawn.advanceFrames(1, 1 / IMAGES_IN_A_SECOND);
+
+    expect(uniforms.glass.value).toBe(1);
+    expect(uniforms.scrolled.value).toBeGreaterThan(0);
+
+    await drawn.update(<InflatedLine visit={visit} look={LOOKS.silver} />);
+    expect(uniforms.glass.value).toBe(0);
   });
 
   it('puts a ball of the same matter on the stairs, once the line has become them', async () => {
     const visit = createVisit('fr');
-    const drawn = await create(<InflatedLine visit={visit} look={LOOKS.silver.line} />);
+    const drawn = await create(<InflatedLine visit={visit} look={LOOKS.silver} />);
     const ball = meshOf(drawn, 'ball');
     await drawn.advanceFrames(1, 1 / IMAGES_IN_A_SECOND);
     expect(ball.scale.x).toBe(0);
