@@ -27,8 +27,8 @@
   },
   "colours": {
     "legend": "Couleur",
-    "silver": "Argent sur orange",
     "glass": "Verre liquide sur marine",
+    "silver": "Argent sur orange",
     "bubble": "Bulle sur métal"
   },
   "projects": {

@@ -21,7 +21,7 @@ export const dynamicParams = false;
 export const revalidate = 3600;
 
 export const viewport: Viewport = {
-  themeColor: '#f04a12',
+  themeColor: '#14235c',
 };
 
 export const metadata: Metadata = {

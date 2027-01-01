@@ -6,9 +6,9 @@ import LastColour from './LastColour';
 /** What the browser does with the page of the server, before React comes. */
 function openPage() {
   document.body.innerHTML = renderToString(
-    <main data-colour="silver">
+    <main data-colour="glass">
       {COLOURS.map((colour) => (
-        <input key={colour} type="radio" name="colour" value={colour} defaultChecked={colour === 'silver'} />
+        <input key={colour} type="radio" name="colour" value={colour} defaultChecked={colour === 'glass'} />
       ))}
       <LastColour />
     </main>,
@@ -25,18 +25,18 @@ describe('the colour of the last visit', () => {
   afterEach(() => localStorage.clear());
 
   it('is the one that is checked, before React too', () => {
-    createColourChoice().pick('glass');
+    createColourChoice().pick('silver');
 
-    expect(openPage().querySelector('input:checked')).toHaveAttribute('value', 'glass');
+    expect(openPage().querySelector('input:checked')).toHaveAttribute('value', 'silver');
   });
 
   it('is there before React, and only when the site knows it', () => {
-    expect(openPage()).toHaveAttribute('data-colour', 'silver');
-
-    createColourChoice().pick('glass');
     expect(openPage()).toHaveAttribute('data-colour', 'glass');
 
-    localStorage.setItem('hello-colour', 'pink');
+    createColourChoice().pick('silver');
     expect(openPage()).toHaveAttribute('data-colour', 'silver');
+
+    localStorage.setItem('hello-colour', 'pink');
+    expect(openPage()).toHaveAttribute('data-colour', 'glass');
   });
 });
