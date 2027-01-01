@@ -11,7 +11,8 @@
   },
   "home": {
     "call": "Demande à Rémy.",
-    "hooks": ["Un site à refaire ?", "Une app à sortir ?", "Une équipe à renforcer ?", "Une idée à lancer ?"]
+    "hooks": ["Un site à refaire ?", "Une app à sortir ?", "Une équipe à renforcer ?", "Une idée à lancer ?"],
+    "volvic": "Volvic, mon chat, guette le pendule."
   },
   "controls": {
     "open": "Questions",

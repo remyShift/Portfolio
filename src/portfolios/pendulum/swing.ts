@@ -1,6 +1,7 @@
 import { createListeners } from '@/scene/listeners';
 import { createFreeSwing, type FreeSwing } from './freeSwing';
 import { crossingAt } from './pageScroll';
+import { slowAtBothEnds } from './slowAtBothEnds';
 import { angleOf, EDGE, leaveFor, type Sides, sidesOf, type Walk, walkAfter, walkFrom } from './walk';
 import { createWishes, type Wishes } from './wishes';
 
@@ -17,7 +18,6 @@ export interface Swing extends Omit<FreeSwing, 'dropFrom'>, Wishes {
   advance: (elapsed: number) => void;
 }
 
-const HALF = 0.5;
 // In screens scrolled: a finger that only rests on the page does not stop the swing.
 const LEAVING_HOME = 0.05;
 // In stops: the rope is so close to its edge that nobody sees the rest of the way.
@@ -124,8 +124,4 @@ function isBackHome(hold: Held): boolean {
 function heldAngle(hold: Held): number {
   if (hold.by === 'page') return angleOf(hold.walk);
   return hold.from + (-EDGE - hold.from) * slowAtBothEnds(hold.since / CATCHING);
-}
-
-function slowAtBothEnds(part: number): number {
-  return HALF * (1 - Math.cos(Math.PI * part));
 }

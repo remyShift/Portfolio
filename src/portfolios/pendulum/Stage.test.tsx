@@ -100,6 +100,22 @@ describe('the stage of the pendulum', () => {
     expect([inTheHand, leaving()]).toEqual(['0', '1']);
   });
 
+  it('has Volvic follow the tile, then leave by the bottom when the page goes', () => {
+    const { swing, container } = openStage();
+    const moved = (part: string) => container.querySelector<HTMLElement>(`[data-volvic="${part}"]`)?.style.transform;
+    const atHome = ['whole', 'head', 'eyes', 'paw'].map(moved);
+    swing.grab();
+    swing.dragTo(-0.6);
+    drawSwing(container, swing);
+    const [whole, ...watching] = ['whole', 'head', 'eyes', 'paw'].map(moved);
+    swing.startAt(scrollToStop(1));
+    drawSwing(container, swing);
+
+    expect(whole).toBe(atHome[0]);
+    expect(watching.filter((part) => atHome.includes(part))).toEqual([]);
+    expect(moved('whole')).not.toBe(whole);
+  });
+
   it('shows one need at a time, the next one each time the rope comes back', () => {
     const { swing } = openStage();
     const shown = () => WORDS.home.hooks.filter((need) => screen.getByText(need).dataset.isShown === 'true');

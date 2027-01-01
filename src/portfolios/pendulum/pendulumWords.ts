@@ -46,6 +46,8 @@ interface Home {
   call: string;
   /** On the other side, one after the other. */
   hooks: string[];
+  /** Who sits at the bottom of the screen, for who cannot see him. */
+  volvic: string;
 }
 
 /** What the menu of the questions says, and what invites to scroll. */
@@ -99,7 +101,7 @@ export function pendulumWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM):
   const { when: answer, text: proof } = sayAvailability(availability, { locale, availableFrom });
   return {
     controls: { ...controls, title: keepMarksWithTheirWord(controls.title) },
-    home: { call: home.call, hooks: home.hooks.map(keepMarksWithTheirWord) },
+    home: { ...home, hooks: home.hooks.map(keepMarksWithTheirWord) },
     exchanges: QUESTIONS.map((id) => joinFacts(id, { answer, proof, ...questions[id] })),
   };
 }
