@@ -25,6 +25,9 @@ const WIDTH_OF_THE_AVATAR = 0.66;
 /** On a wide screen, the career takes the left, up to there. */
 const BESIDE_THE_CAREER = 0.6;
 
+/** The words of the other stops take as much of their side, and never more than that. `Look.tsx` says the same. */
+const WORDS = { ofTheScreen: 0.34, atMost: 400, fromTheEdge: 32 };
+
 /** Where the avatar is, at a stop or on its way to the next one. */
 export function frameAt(place: number, room: RoomOnScreen): Frame {
   const reached = MathUtils.clamp(place, 0, STOPS.length - 1);
@@ -42,9 +45,24 @@ function frameNumber(number: number, { screen, topOfWords }: RoomOnScreen): Fram
   const stop = STOPS[number] ?? 'contact';
   if (screen.width / screen.height >= UPRIGHT) {
     const left = stop === 'career' ? screen.width * BESIDE_THE_CAREER : 0;
-    return fit({ left, right: screen.width, top: MARGIN, bottom: screen.height - MARGIN });
+    const frame = fit({ left, right: screen.width, top: MARGIN, bottom: screen.height - MARGIN });
+    return stop === 'name' ? leftOfTheWords(frame, screen.width) : rightOfTheWords(frame, screen.width);
   }
   return fit({ left: 0, right: screen.width, top: NAVIGATION, bottom: topOfWords(stop) ?? screen.height / 2 });
+}
+
+function rightOfTheWords(frame: Frame, width: number): Frame {
+  return { ...frame, x: Math.max(frame.x, roomFromTheEdge(frame, width)) };
+}
+
+function leftOfTheWords(frame: Frame, width: number): Frame {
+  return { ...frame, x: Math.min(frame.x, width - roomFromTheEdge(frame, width)) };
+}
+
+/** How far from the edge the middle of the avatar is, when its hand is against the words. */
+function roomFromTheEdge({ height }: Frame, width: number) {
+  const words = WORDS.fromTheEdge + Math.min(WORDS.ofTheScreen * width, WORDS.atMost);
+  return words + (height * WIDTH_OF_THE_AVATAR) / 2;
 }
 
 function fit({ left, right, top, bottom }: { left: number; right: number; top: number; bottom: number }): Frame {

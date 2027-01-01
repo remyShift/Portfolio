@@ -3,6 +3,7 @@ import { type Stop, STOPS } from '../stops';
 import { frameAt, type RoomOnScreen } from './framing';
 
 const PHONE = { width: 390, height: 844 };
+const TABLET = { width: 1024, height: 768 };
 const LAPTOP = { width: 1440, height: 900 };
 
 const room = (screen: RoomOnScreen['screen'], topOfWords = 0): RoomOnScreen => ({
@@ -29,6 +30,22 @@ describe('the place of the avatar on the screen', () => {
 
   it('is in the middle of a wide screen, whatever the words beside it', () => {
     expect(frameAt(at('kasten'), room(LAPTOP, 500)).x).toBe(LAPTOP.width / 2);
+  });
+
+  it('keeps its open arms away from the words on a tablet on its side', () => {
+    const wordsEnd = TABLET.width * 0.34 + 16;
+
+    const { x, height } = frameAt(at('kasten'), room(TABLET));
+
+    expect(x - (height * 0.66) / 2).toBeGreaterThanOrEqual(wordsEnd);
+  });
+
+  it('keeps its legs away from the words of the first stop, which are on the right', () => {
+    const wordsStart = TABLET.width * 0.66 - 16;
+
+    const { x, height } = frameAt(at('name'), room(TABLET));
+
+    expect(x + (height * 0.66) / 2).toBeLessThanOrEqual(wordsStart);
   });
 
   it('leaves the left of a wide screen to the career', () => {
