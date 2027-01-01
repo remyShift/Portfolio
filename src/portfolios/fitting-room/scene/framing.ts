@@ -44,28 +44,31 @@ export function frameAt(place: number, room: RoomOnScreen): Frame {
 function frameNumber(number: number, { screen, topOfWords }: RoomOnScreen): Frame {
   const stop = STOPS[number] ?? 'contact';
   if (screen.width / screen.height >= UPRIGHT) {
-    const left = stop === 'career' ? screen.width * BESIDE_THE_CAREER : 0;
-    const frame = fit({ left, right: screen.width, top: MARGIN, bottom: screen.height - MARGIN });
-    return stop === 'name' ? leftOfTheWords(frame, screen.width) : rightOfTheWords(frame, screen.width);
+    return fit({ ...besideTheWords(stop, screen.width), top: MARGIN, bottom: screen.height - MARGIN });
   }
   return fit({ left: 0, right: screen.width, top: NAVIGATION, bottom: topOfWords(stop) ?? screen.height / 2 });
 }
 
-function rightOfTheWords(frame: Frame, width: number): Frame {
-  return { ...frame, x: Math.max(frame.x, roomFromTheEdge(frame, width)) };
-}
-
-function leftOfTheWords(frame: Frame, width: number): Frame {
-  return { ...frame, x: Math.min(frame.x, width - roomFromTheEdge(frame, width)) };
-}
-
-/** How far from the edge the middle of the avatar is, when its hand is against the words. */
-function roomFromTheEdge({ height }: Frame, width: number) {
+/** What the words of a stop leave of a wide screen, and where the avatar would rather be in it. */
+function besideTheWords(stop: Stop, width: number) {
+  if (stop === 'career') return { left: width * BESIDE_THE_CAREER, right: width };
   const words = WORDS.fromTheEdge + Math.min(WORDS.ofTheScreen * width, WORDS.atMost);
-  return words + (height * WIDTH_OF_THE_AVATAR) / 2;
+  const middle = width / 2;
+  return stop === 'name' ? { left: 0, right: width - words, middle } : { left: words, right: width, middle };
 }
 
-function fit({ left, right, top, bottom }: { left: number; right: number; top: number; bottom: number }): Frame {
-  const height = Math.min(bottom - top, (right - left) / WIDTH_OF_THE_AVATAR);
-  return { x: (left + right) / 2, y: (top + bottom) / 2, height: Math.max(height, 0) };
+interface Space {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  /** Where the avatar is when there is room for it. In the middle of the space when nothing is said. */
+  middle?: number;
+}
+
+/** As high as the space allows, with both hands in it. */
+function fit({ left, right, top, bottom, middle = (left + right) / 2 }: Space): Frame {
+  const height = Math.max(Math.min(bottom - top, (right - left) / WIDTH_OF_THE_AVATAR), 0);
+  const halfWidth = (height * WIDTH_OF_THE_AVATAR) / 2;
+  return { x: MathUtils.clamp(middle, left + halfWidth, right - halfWidth), y: (top + bottom) / 2, height };
 }
