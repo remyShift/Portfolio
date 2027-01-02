@@ -44,6 +44,13 @@ describe('the skin of the avatar', () => {
     expect(stuff && dotsOf(stuff)).toContain('RE_Direct RE_Direct_Skin');
   });
 
+  it.each(['skin', 'arms', 'hands'])('is not the same everywhere, or it would be wax: %s', (name) => {
+    const stuff = stuffs().find((each) => each.name === name);
+
+    expect(stuff && dotsOf(stuff)).toMatch(/diffuseColor\.rgb \*= toneOfSkin\(/);
+    expect(stuff && dotsOf(stuff)).toMatch(/roughnessFactor = roughnessOfSkin\(/);
+  });
+
   it('leaves the shadow of the fingers to the picture of the hands, where it is soft', () => {
     const body = new Group();
     createSkin(hangFrom(model, body));
