@@ -1,12 +1,16 @@
-import { DoubleSide, type Group, type Material, type Mesh, type Object3D, Plane, Vector3 } from 'three';
+import { DoubleSide, type Group, type Material, Mesh, type Object3D, Plane, Vector3 } from 'three';
+import type { Push } from '../cloth/cloth';
+import type { GarmentPart } from '../cloth/held';
 import { type Scan, scanWith } from '../scanner';
 import type { Stop } from '../stops';
 import { COMES_WITH_THE_AVATAR, type StopWithOutfit } from '../wardrobe';
+import { lightAsCloth } from './fabric';
 import { hangFrom } from './hangModel';
+import { type ClothOnBody, createClothOnBody, isCloth } from './clothOnBody';
 import type { Pull, Pulls } from './sway';
 
 /** What covers the rest is drawn a little closer than it is: a leg or a heel that touches the cloth would come through. */
-const CLOSER = { Top: -18000, Trousers: -6000 };
+const CLOSER: Record<GarmentPart, number> = { Top: -18000, Trousers: -6000 };
 
 const UP = new Vector3(0, 1, 0);
 const DOWN = new Vector3(0, -1, 0);
@@ -44,6 +48,10 @@ export function createWardrobeOnBody(body: Group, avatar: Object3D) {
     pull: (pulls: Pulls) => {
       for (const outfit of outfits.values()) outfit.give(pulls);
     },
+    /** Moves the clothes that are seen and that the page computes as cloth, for some seconds. */
+    follow: (push: Push, elapsed: number) => {
+      for (const outfit of outfits.values()) outfit.follow(push, elapsed);
+    },
     isWorn: (stop: Stop) => stop === dressedFor,
   };
 }
@@ -66,8 +74,14 @@ function createOutfitOnBody(body: Group, model: Object3D) {
   const plane = new Plane(UP.clone(), FAR_AWAY);
   const cutByLine = (stuff: Material) =>
     Object.assign(stuff, { side: DoubleSide, clippingPlanes: [plane], clipShadows: true });
-  const ofCloth = (part: keyof typeof CLOSER) =>
-    hang(part, (stuff) => Object.assign(cutByLine(stuff), { polygonOffset: true, polygonOffsetUnits: CLOSER[part] }));
+  const loom = createLoom();
+  const ofCloth = (part: GarmentPart) =>
+    hang(
+      part,
+      (stuff) =>
+        Object.assign(cutByLine(lightAsCloth(stuff)), { polygonOffset: true, polygonOffsetUnits: CLOSER[part] }),
+      loom.weave(part),
+    );
   const [top, trousers] = [ofCloth('Top'), ofCloth('Trousers')];
   const meshes: Mesh[] = [...['Cap', 'Sneakers'].flatMap((part) => hang(part, cutByLine)), ...top, ...trousers];
   const hide = () => {
@@ -85,8 +99,25 @@ function createOutfitOnBody(body: Group, model: Object3D) {
       for (const mesh of top) giveTo(mesh, pulls.top);
       for (const mesh of trousers) giveTo(mesh, pulls.trousers);
     },
+    follow: loom.follow,
     takeOff: () => {
       for (const mesh of meshes) mesh.removeFromParent();
+    },
+  };
+}
+
+/** Weaves the garments whose model says what is under them, for the page to move them. The others only change shape. */
+function createLoom() {
+  const cloths: ClothOnBody[] = [];
+  return {
+    weave: (part: GarmentPart) => (held: Mesh, stuff: Material) => {
+      if (!isCloth(held)) return new Mesh(held.geometry, stuff);
+      const cloth = createClothOnBody(held, { part, stuff });
+      cloths.push(cloth);
+      return cloth.mesh;
+    },
+    follow: (push: Push, elapsed: number) => {
+      for (const { mesh, follow } of cloths) if (mesh.visible) follow(push, elapsed);
     },
   };
 }

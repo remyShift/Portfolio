@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { type Object3D, PerspectiveCamera } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
 import { useModel } from '@/scene/useModel';
@@ -12,6 +11,7 @@ import type { WordsOnScreen } from '../controls/wordsOnScreen';
 import { createSharpness } from '../sharpness';
 import type { Tour } from '../tour';
 import { createRoom } from './room';
+import { createStudio } from './studio';
 import { useOutfits } from './useOutfits';
 import { usePointer } from './usePointer';
 import { usePressedPictures } from './usePressedPictures';
@@ -19,7 +19,7 @@ import { useVolvicAfloat } from './useVolvicAfloat';
 
 const SCENE_OPTIONS = {
   camera: { fov: 28, near: 1, far: 30, position: [0, 0, 12] as [number, number, number] },
-  scene: { environmentIntensity: 0.45 },
+  scene: { environmentIntensity: 0.6 },
   // Why: the softer ones of PCF turn everything black in the Safari of an iPhone (ADR 0011).
   shadows: 'variance' as const,
 };
@@ -37,20 +37,15 @@ export default function RoomScene({ onFailure, ...visit }: RoomSceneProps) {
   const model = useModel('/models/avatar.glb', onFailure);
   return (
     <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
-      <SoftLight />
+      <StudioLight />
       {model && <Avatar model={model} {...visit} />}
     </SceneCanvas>
   );
 }
 
-/** From every side, for the folds and the shine of the fabrics. */
-function createLightRoom() {
-  const scene = new RoomEnvironment();
-  return { scene, dispose: () => scene.dispose() };
-}
-
-function SoftLight() {
-  const reflections = useReflections(createLightRoom);
+/** What the skin and the fabrics give back of the studio around them. */
+function StudioLight() {
+  const reflections = useReflections(createStudio);
   return reflections && <primitive object={reflections} attach="environment" />;
 }
 

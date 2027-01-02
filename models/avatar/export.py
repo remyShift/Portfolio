@@ -12,7 +12,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path += [str(HERE), str(HERE.parent)]
-from lighter import make_lighter  # noqa: E402  Why here: Blender runs the script, the folder is not on its path.
+from lighter import compress, make_lighter  # noqa: E402  Why here: Blender runs the script, the folder is not on its path.
 from pose import NAMES, matrices, turns  # noqa: E402
 
 PUBLIC_MODELS = HERE.parents[1] / "public" / "models"
@@ -79,8 +79,11 @@ bpy.ops.export_scene.gltf(
     export_image_quality=76,
     export_animations=False,
     export_skins=False,
+    # What is under each point of a cloth that the page moves, which starts with an underscore.
+    export_attributes=True,
     export_morph_normal=False,
     export_try_sparse_sk=False,
 )
 make_lighter(OUTPUT)
+compress(OUTPUT)
 print(f"{OUTPUT.name}: {OUTPUT.stat().st_size / 1000:.0f} KB")

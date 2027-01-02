@@ -1,10 +1,12 @@
 import { Group, type Material, Mesh, type MeshStandardMaterial, type Object3D, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { STILL as NO_PUSH } from '../cloth/cloth';
 import { scanAt } from '../scanner';
 import { type Stop, STOPS } from '../stops';
 import { modelOfOutfit, STOPS_WITH_OUTFIT, type StopWithOutfit } from '../wardrobe';
 import { AT_REST } from '../tour';
 import { readAvatarModel, readModel } from './avatarModel';
+import { dotsOf } from './shaderOf';
 import { createSway, type Pulls } from './sway';
 import { createWardrobeOnBody } from './wardrobeOnBody';
 
@@ -214,6 +216,27 @@ describe('the clothes of the avatar', () => {
     expect(Math.max(...moves.filter(({ from }) => from.y > 1.5).map(({ far }) => far))).toBeLessThan(0.03);
   });
 
+  it('follow what pushes them as real cloth when they can, and only while they are worn', () => {
+    const body = new Group();
+    const wardrobe = createWardrobeOnBody(body, avatar);
+    wardrobe.hangUp('kasten', outfits.get('kasten') as Object3D);
+    const hem = () => heightsOf(body, 'Top', 1).bottom;
+    const pushFor = (images: number) => {
+      for (let image = 0; image < images; image++) wardrobe.follow({ ...NO_PUSH, weight: [0, 14, 0] }, 1 / 60);
+    };
+    wardrobe.wear(scanAt(STOPS.indexOf('kasten')), HIPS);
+    pushFor(30);
+    wardrobe.wear(scanAt(STOPS.indexOf('name')), HIPS);
+    const fell = hem();
+
+    pushFor(1);
+    const first = hem();
+    pushFor(30);
+
+    expect(first - fell).toBeLessThan(0.02);
+    expect(hem() - fell).toBeGreaterThan(0.03);
+  });
+
   it.each(STOPS)('are those of the stop, from head to toe: %s', (stop) => {
     const { bring, wearAt, parts, over, under } = setUp();
 
@@ -275,6 +298,15 @@ describe('the clothes of the avatar', () => {
     expect(relief('Top')).toBeTruthy();
     expect(relief('Trousers')).toBeTruthy();
     expect(relief('Top')).not.toBe(relief('Trousers'));
+  });
+
+  it.each(['Top', 'Trousers'])('are lit as cloth, without the gloss of plastic: %s', (part) => {
+    const { wearAt, stuffOf } = setUp();
+
+    wearAt('name');
+    const stuff = stuffOf(part);
+
+    expect(stuff && dotsOf(stuff)).toContain('RE_Direct RE_Direct_Cloth');
   });
 
   it('let nothing through where they touch him: a leg under the top, a heel under the trousers', () => {

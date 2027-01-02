@@ -33,6 +33,9 @@ def lighter(name, values, colours_on=65535):
         moved = np.round(values / POSITION_STEP) * POSITION_STEP * 32767
         return pad(np.round(moved).astype("<i2"), 0), {"componentType": SHORT, "normalized": True}
     # Each vertex has to start on a multiple of four bytes: these get a fourth number.
+    # A way, and a distance under 1: what is under each point of a cloth.
+    if name == "_WALL":
+        return np.round(values * 32767).astype("<i2"), {"componentType": SHORT, "normalized": True}
     if name == "NORMAL":
         return pad(np.round(values * 127).astype("<i1"), 0), {"componentType": BYTE, "normalized": True}
     if name == "COLOR_0":

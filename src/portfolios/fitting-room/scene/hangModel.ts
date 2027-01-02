@@ -1,13 +1,16 @@
 import { type Group, type Material, Mesh, type Object3D } from 'three';
 
 /** Hangs a part of a model on the body of the avatar: one mesh for each stuff it is made of. */
-export type Hang = (part: string, stuffOf: (stuff: Material) => Material) => Mesh[];
+export type Hang = (part: string, stuffOf: (stuff: Material) => Material, meshOf?: MeshOf) => Mesh[];
+type MeshOf = (held: Mesh, stuff: Material) => Mesh;
 
-/** The models are already in the pose of the avatar: no joint bends here, and a phone has nothing to compute. */
+const asItIs: MeshOf = ({ geometry }, stuff) => new Mesh(geometry, stuff);
+
+/** The models are already in the pose of the avatar: no joint bends here. */
 export function hangFrom(model: Object3D, body: Group): Hang {
-  return (part, stuffOf) =>
+  return (part, stuffOf, meshOf = asItIs) =>
     meshesIn(model.getObjectByName(part)).map((held) => {
-      const mesh = new Mesh(held.geometry, stuffOf([held.material].flat()[0] as Material));
+      const mesh = meshOf(held, stuffOf([held.material].flat()[0] as Material));
       mesh.name = held.name;
       mesh.castShadow = true;
       mesh.receiveShadow = true;

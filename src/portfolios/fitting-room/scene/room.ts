@@ -8,6 +8,7 @@ import { hangFrom } from './hangModel';
 import { avatarComingIn } from './entrance';
 import { createLights } from './lights';
 import { createPictures } from './pictures';
+import { createPushes } from './pushes';
 import { createScanLine, heightOfLine } from './scanLine';
 import { createSkin } from './skin';
 import { createSway } from './sway';
@@ -83,6 +84,7 @@ function createAvatar(model: Object3D) {
   createSkin(hangFrom(model, avatar));
   const wardrobe = createWardrobeOnBody(avatar, model);
   const sway = createSway();
+  const pushes = createPushes();
 
   return {
     avatar,
@@ -90,6 +92,8 @@ function createAvatar(model: Object3D) {
     float: (moment: Moment, { x, y, scale }: { x: number; y: number; scale: number }) => {
       const { tip, turn, lean } = driftAt(moment);
       wardrobe.pull(sway.pullAt(moment));
+      const { push, elapsed } = pushes.pushAt(moment);
+      wardrobe.follow(push, elapsed);
       const coming = avatarComingIn(moment.entered);
       avatar.visible = coming.size > 0;
       avatar.rotation.set(tip, turn + coming.turn, lean, 'YXZ');
