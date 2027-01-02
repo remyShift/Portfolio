@@ -21,7 +21,7 @@ const BREEZE: Record<'left' | 'up' | 'front', { reach: number; pace: number }[]>
   ],
 };
 /** The air that the avatar meets as it falls from a stop to the next. `atSpeed` is where it stops to grow, in stops by second. */
-const FALL = { reach: 4, atSpeed: 2 };
+const FALL = { reach: 2, atSpeed: 1.5 };
 /** It turns to the pointer at once, which no body does. */
 const FASTEST_TURN = 2.5;
 

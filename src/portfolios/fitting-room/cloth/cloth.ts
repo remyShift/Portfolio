@@ -24,10 +24,12 @@ interface Worn {
 // Many short steps stretch a cloth less than a long one that is computed many times.
 const STEPS_BY_SECOND = 360;
 const STEP = 1 / STEPS_BY_SECOND;
-/** How much of its speed a cloth loses to the air, by second, and how much it takes from it. */
-const DRAG = 3.2;
+/** How much of the speed of the air a cloth takes, by second. */
+const AIR = 3.2;
+/** What its weave and his body take from its speed, by second: a cloth comes back where it was and stops there. */
+const FRICTION = 15;
 /** What brings a free cloth back to where it fell, as gravity does for a pendulum, and a held one. */
-const PENDULUM = 26;
+const PENDULUM = 60;
 const HELD = 4000;
 /**
  * A garment that is already where its weight took it, and that only what changes moves. Each step says where the speed of
@@ -41,7 +43,7 @@ export function createCloth(cage: Cage, { hold, wall }: Worn) {
   const held = Float32Array.from({ length: points.length / AXES }, (_, point) => hold(point));
   const pullTogether = createLinks(cage, { points, free: held.map((share) => 1 - share), step: STEP });
   const keepOut = createWalls({ points, fallen, wallOf: wall });
-  const kept = Math.exp(-DRAG * STEP);
+  const kept = Math.exp(-(AIR + FRICTION) * STEP);
   const back = fallen.map((_, index) => cameBack(held[Math.floor(index / AXES)] ?? 0));
 
   const step = ({ weight, wind, spin }: Push) => {
@@ -53,7 +55,7 @@ export function createCloth(cage: Cage, { hold, wall }: Worn) {
         const last = (next + 1) % AXES;
         const turned = spin[next]! * before[first + last]! - spin[last]! * before[first + next]!;
         const air = wind[axis]! - turned;
-        speed[index] = air + (speed[index]! + STEP * weight[axis]! - air) * kept;
+        speed[index] = (speed[index]! + STEP * (weight[axis]! + AIR * air)) * kept;
         points[index]! += STEP * speed[index]!;
       }
     }

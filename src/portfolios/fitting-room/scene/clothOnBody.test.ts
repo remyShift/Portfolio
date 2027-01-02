@@ -7,6 +7,8 @@ import { createClothOnBody } from './clothOnBody';
 const IMAGE = 1 / 60;
 const [HEM, WAIST, COLLAR] = [-2, 0.13, 1.47];
 const WEIGHTLESS: Push = { ...STILL, weight: [0, 14, 0] };
+/** What the page does to the clothes when it goes from a stop to the next at once. */
+const GUST: Push = { ...STILL, wind: [0.3, 2.2, 0.3] };
 const WIND: Push = { ...STILL, wind: [3, 0, 2] };
 
 let avatar: Object3D;
@@ -31,7 +33,16 @@ function wear(part: 'Top' | 'Trousers') {
       const out = new Vector3().fromBufferAttribute(wall, point);
       return -(wall.getW(point) + mesh.getVertexPosition(point, new Vector3()).sub(fell[point]!).dot(out));
     });
-  return { mesh, moves, pushFor, sunk };
+  /** How much longer or shorter the cloth has become between points that are next to each other, as a share. */
+  const strained = () => {
+    const corners = held.geometry.index!.array;
+    return Array.from({ length: corners.length / 3 }, (_, triangle) => {
+      const [from, to] = [corners[3 * triangle]!, corners[3 * triangle + 1]!];
+      const now = mesh.getVertexPosition(from, new Vector3()).distanceTo(mesh.getVertexPosition(to, new Vector3()));
+      return Math.abs(now / fell[from]!.distanceTo(fell[to]!) - 1);
+    }).toSorted((one, other) => one - other);
+  };
+  return { mesh, moves, pushFor, sunk, strained };
 }
 
 const most = (moves: number[]) => Math.max(...moves);
@@ -74,6 +85,41 @@ describe('a garment that moves as a cloth', () => {
     pushFor(2, STILL);
 
     expect(most(moves())).toBeLessThan(0.08);
+  });
+
+  it.each(['Top', 'Trousers'] as const)(
+    'is never rubber: it neither stretches nor shrinks as the page goes by: %s',
+    (part) => {
+      const { pushFor, strained } = wear(part);
+
+      pushFor(0.5, GUST);
+
+      const all = strained();
+      expect(all[Math.floor(0.95 * all.length)]).toBeLessThan(0.08);
+    },
+  );
+
+  it.each(['Top', 'Trousers'] as const)('settles at once after a gust, and does not swing back: %s', (part) => {
+    const { mesh, pushFor } = wear(part);
+    const middle = () => {
+      const { count } = mesh.geometry.getAttribute('position');
+      return Array.from({ length: count }, (_, point) => mesh.getVertexPosition(point, new Vector3()).y).reduce(
+        (sum, height) => sum + height / count,
+        0,
+      );
+    };
+    const fell = middle();
+    pushFor(0.5, GUST);
+    const lifted = middle() - fell;
+
+    const after = Array.from({ length: 12 }, () => {
+      pushFor(0.1, STILL);
+      return (middle() - fell) / lifted;
+    });
+
+    expect(lifted).toBeGreaterThan(0.002);
+    expect(Math.min(...after)).toBeGreaterThan(-0.08);
+    expect(after[5]).toBeLessThan(0.2);
   });
 
   it.each(['Top', 'Trousers'] as const)('lies on him and does not sink into him, even in a storm: %s', (part) => {

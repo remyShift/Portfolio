@@ -2,7 +2,7 @@ import type { Cage } from './cage';
 import { AXES } from './places';
 
 /** How little a cloth resists to being folded, next to being stretched, which it refuses. */
-const FOLDS = { near: 4e-3, far: 2e-2 };
+const FOLDS = { near: 2e-5, far: 2e-3 };
 const ENDS = 2;
 /** From the first number of a point to its last one. */
 const LAST = AXES - 1;
