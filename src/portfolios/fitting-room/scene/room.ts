@@ -93,7 +93,9 @@ function createAvatar(model: Object3D) {
       const { tip, turn, lean } = driftAt(moment);
       wardrobe.pull(sway.pullAt(moment));
       const { push, elapsed } = pushes.pushAt(moment);
+      const started = performance.now();
       wardrobe.follow(push, elapsed);
+      tellTiming(performance.now() - started);
       const coming = avatarComingIn(moment.entered);
       avatar.visible = coming.size > 0;
       avatar.rotation.set(tip, turn + coming.turn, lean, 'YXZ');
@@ -129,4 +131,27 @@ function standIn({ x, y, height }: Frame, { camera, screen }: View) {
     left: (x * pixel) / scale,
     right: ((screen.width - x) * pixel) / scale,
   };
+}
+
+/* eslint-disable */
+// Only on the trial address: how long the cloth takes, and how many images there are in a second.
+const timing = { spent: 0, images: 0, since: 0, worst: 0, sign: undefined as HTMLElement | undefined };
+function tellTiming(spent: number) {
+  if (typeof document === 'undefined') return;
+  const now = performance.now();
+  timing.since ||= now;
+  timing.spent += spent;
+  timing.images += 1;
+  timing.worst = Math.max(timing.worst, spent);
+  if (now - timing.since < 1000) return;
+  if (!timing.sign?.isConnected) {
+    timing.sign = document.createElement('p');
+    timing.sign.setAttribute('aria-hidden', 'true');
+    timing.sign.style.cssText =
+      'position:fixed;z-index:99;left:50%;bottom:44px;transform:translateX(-50%);margin:0;padding:6px 10px;background:#111;color:#fff;font:600 13px/1.3 monospace;white-space:nowrap;pointer-events:none';
+    document.body.append(timing.sign);
+  }
+  const images = Math.round((1000 * timing.images) / (now - timing.since));
+  timing.sign.textContent = `tissu ${(timing.spent / timing.images).toFixed(1)} ms (max ${timing.worst.toFixed(1)}) · ${images} images/s`;
+  Object.assign(timing, { spent: 0, images: 0, since: now, worst: 0 });
 }
